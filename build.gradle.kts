@@ -4,7 +4,7 @@ buildscript {
         // https://developer.android.com/studio/releases/gradle-plugin
         classpath("com.android.tools.build:gradle:9.5.3")
         // https://kotlinlang.org/releases.html
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
     }
 
     repositories {
