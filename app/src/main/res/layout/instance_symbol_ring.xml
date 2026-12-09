@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/instance_symbol_ring"
-    android:layout_width="3.2dp"
-    android:layout_height="3.2dp"
+    android:layout_width="6.4dp"
+    android:layout_height="6.4dp"
+    android:layout_gravity="center"
+    android:layout_marginTop="1.2dp"
     android:scaleType="fitCenter"
     android:src="@drawable/instance_ring" />

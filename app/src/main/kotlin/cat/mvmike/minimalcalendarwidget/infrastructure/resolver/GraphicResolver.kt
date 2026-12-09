@@ -233,8 +233,10 @@ object GraphicResolver {
         context: Context,
         colours: List<Colour.Hex>
     ): RemoteViews {
-        val container = getById(context, R.layout.instance_symbols)
-        val wrap = getById(context, R.layout.instance_symbols_wrap)
+        // bottom-anchored container so the bar stack sits on the same baseline
+        // as the count glyphs (▁▂▃▄) it replaces
+        val container = getById(context, R.layout.instance_symbols_bottom)
+        val wrap = getById(context, R.layout.instance_symbols_wrap_bottom)
         colours.reversed().forEach { colour ->
             val bar = getById(context, R.layout.instance_symbol_bar)
             bar.setInt(R.id.instance_symbol_bar, "setBackgroundColor", getColour(context, colour))
