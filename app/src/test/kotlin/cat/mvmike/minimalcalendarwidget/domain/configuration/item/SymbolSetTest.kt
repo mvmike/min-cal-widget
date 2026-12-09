@@ -64,33 +64,26 @@ internal class SymbolSetTest : BaseTest() {
     }
 
     @ParameterizedTest
-    @MethodSource("getSymbolSetsWithInstanceCountsAndExpectedLayouts")
-    fun getInstanceLayout_shouldReturnTextWithOneSymbolIndexPerInstance(
+    @MethodSource("getSymbolSetsWithInstanceCountsAndExpectedRows")
+    fun getInstanceRows_shouldReturnRowsOfInstanceIndicesRebuildingTheCountGlyphLayout(
         symbolSet: SymbolSet,
         count: Int,
-        expectedText: String,
-        expectedIndices: List<Int>
+        expectedRows: List<List<Int>>
     ) {
-        val layout = symbolSet.getInstanceLayout(count)
-
-        assertThat(layout).isNotNull()
-        assertThat(layout!!.first).isEqualTo(expectedText)
-        assertThat(layout.second).isEqualTo(expectedIndices)
+        assertThat(symbolSet.getInstanceRows(count)).isEqualTo(expectedRows)
     }
 
     @Test
-    fun getInstanceLayout_shouldReturnNullForZeroInstancesAndSetsWithoutLayouts() {
+    fun getInstanceRows_shouldReturnNullForZeroInstancesAndSetsWithoutArrangements() {
         SymbolSet.entries.forEach { symbolSet ->
-            assertThat(symbolSet.getInstanceLayout(0)).isNull()
+            assertThat(symbolSet.getInstanceRows(0)).isNull()
         }
-        assertThat(MINIMAL.getInstanceLayout(5)).isNull()
-        assertThat(VERTICAL.getInstanceLayout(5)).isNull()
-        assertThat(CIRCLES.getInstanceLayout(2)).isNull()
-        assertThat(BLOCKS.getInstanceLayout(2)).isNull()
-        assertThat(NUMBERS.getInstanceLayout(2)).isNull()
-        assertThat(ROMAN.getInstanceLayout(2)).isNull()
-        assertThat(BINARY.getInstanceLayout(2)).isNull()
-        assertThat(NONE.getInstanceLayout(1)).isNull()
+        assertThat(CIRCLES.getInstanceRows(2)).isNull()
+        assertThat(BLOCKS.getInstanceRows(2)).isNull()
+        assertThat(NUMBERS.getInstanceRows(2)).isNull()
+        assertThat(ROMAN.getInstanceRows(2)).isNull()
+        assertThat(BINARY.getInstanceRows(2)).isNull()
+        assertThat(NONE.getInstanceRows(1)).isNull()
     }
 
     @ParameterizedTest
@@ -104,35 +97,17 @@ internal class SymbolSetTest : BaseTest() {
         assertThat(symbolSet.maxInstances).isEqualTo(expectedMaxInstances)
     }
 
-    @ParameterizedTest
-    @CsvSource(
-        "MINIMAL,0,·",
-        "MINIMAL,2,·",
-        "CIRCLES,0,◔",
-        "CIRCLES,2,◕",
-        "NUMBERS,2,3",
-        "ROMAN,1,Ⅱ",
-        "BINARY,4,☵"
-    )
-    fun getInstanceGlyph_shouldReturnDotForArrangementSetsAndProgressionGlyphForTheRest(
-        symbolSet: SymbolSet,
-        instanceIndex: Int,
-        expectedGlyph: Char
-    ) {
-        assertThat(symbolSet.getInstanceGlyph(instanceIndex)).isEqualTo(expectedGlyph)
-    }
-
-    private fun getSymbolSetsWithInstanceCountsAndExpectedLayouts() = listOf(
+    private fun getSymbolSetsWithInstanceCountsAndExpectedRows() = listOf(
         // MINIMAL rebuilds its count glyph layouts: 1 centered, 2 stacked, 1 over 2, 2x2
-        of(MINIMAL, 1, "·", listOf(0)),
-        of(MINIMAL, 2, "·\n·", listOf(0, 2)),
-        of(MINIMAL, 3, "·\n· ·", listOf(0, 2, 4)),
-        of(MINIMAL, 4, "· ·\n· ·", listOf(0, 2, 4, 6)),
+        of(MINIMAL, 1, listOf(listOf(0))),
+        of(MINIMAL, 2, listOf(listOf(0), listOf(1))),
+        of(MINIMAL, 3, listOf(listOf(0), listOf(1, 2))),
+        of(MINIMAL, 4, listOf(listOf(0, 1), listOf(2, 3))),
         // VERTICAL stacks every dot
-        of(VERTICAL, 1, "·", listOf(0)),
-        of(VERTICAL, 2, "·\n·", listOf(0, 2)),
-        of(VERTICAL, 3, "·\n·\n·", listOf(0, 2, 4)),
-        of(VERTICAL, 4, "·\n·\n·\n·", listOf(0, 2, 4, 6))
+        of(VERTICAL, 1, listOf(listOf(0))),
+        of(VERTICAL, 2, listOf(listOf(0), listOf(1))),
+        of(VERTICAL, 3, listOf(listOf(0), listOf(1), listOf(2))),
+        of(VERTICAL, 4, listOf(listOf(0), listOf(1), listOf(2), listOf(3)))
     )
 
     private fun getSymbolSetsWithModesAndMaxInstances() = listOf(
@@ -141,7 +116,7 @@ internal class SymbolSetTest : BaseTest() {
         of(CIRCLES, InstanceMode.WEDGES, 4),
         of(BLOCKS, InstanceMode.BARS, 4),
         of(NUMBERS, InstanceMode.MIXED_ONLY, 0),
-        of(ROMAN, InstanceMode.GLYPHS, 3),
+        of(ROMAN, InstanceMode.COLUMNS, 3),
         of(BINARY, InstanceMode.MIXED_ONLY, 0),
         of(NONE, InstanceMode.MIXED_ONLY, 0)
     )

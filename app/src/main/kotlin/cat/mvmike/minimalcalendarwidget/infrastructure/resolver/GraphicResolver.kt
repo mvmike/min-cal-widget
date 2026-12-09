@@ -143,70 +143,62 @@ object GraphicResolver {
     /**
      * One view per individually-coloured instance, grouped to rebuild the symbol set's
      * count-glyph layout. Dispatches on the set's instance mode:
-     * - DOTS: a single text view with one coloured dot per instance, arranged like the
-     *   count glyphs (MINIMAL, VERTICAL)
+     * - DOTS: coloured circles arranged like the count glyphs (MINIMAL, VERTICAL)
      * - WEDGES: quarter-pie slices filling a circle clockwise, with the outline on top
      *   in the mixed colour (CIRCLES)
      * - BARS: coloured bar segments stacked bottom-up (BLOCKS)
-     * - GLYPHS: progression glyphs lined up horizontally (ROMAN)
+     * - COLUMNS: coloured vertical bars lined up side by side (ROMAN)
      */
     fun createInstanceSymbols(
         context: Context,
         symbolSet: SymbolSet,
         colours: List<Colour.Hex>,
-        textScale: Float,
         ringColour: Colour
     ): RemoteViews = when (symbolSet.instanceMode) {
-        InstanceMode.DOTS -> {
-            val (text, dotIndices) = requireNotNull(symbolSet.getInstanceLayout(colours.size))
-            val spannable = SpannableString(text).apply {
-                setExclusiveSpan(RelativeSizeSpan(symbolSet.relativeSize * textScale))
-                dotIndices.forEachIndexed { index, charIndex ->
-                    setExclusiveSpan(
-                        ForegroundColorSpan(getColour(context, colours[index])),
-                        charIndex,
-                        charIndex + 1
-                    )
-                }
-            }
-            getById(context, R.layout.cell).apply {
-                setTextViewText(R.id.cell, spannable)
-                setTextColor(R.id.cell, getColour(context, colours.first()))
-            }
-        }
+        InstanceMode.DOTS -> createInstanceDotRows(
+            context = context,
+            colours = colours,
+            rows = requireNotNull(symbolSet.getInstanceRows(colours.size))
+        )
         InstanceMode.WEDGES -> createInstanceWedges(context, colours, ringColour)
         InstanceMode.BARS -> createInstanceBars(context, colours)
-        InstanceMode.GLYPHS -> createInstanceDotRows(
-            context = context,
-            rows = listOf(colours.indices.toList()).map { row ->
-                row.map { instanceIndex ->
-                    Cell(
-                        text = symbolSet.getInstanceGlyph(instanceIndex).toString(),
-                        colour = colours[instanceIndex],
-                        relativeSize = symbolSet.relativeSize * textScale,
-                        bold = true
-                    )
-                }
-            }
-        )
+        InstanceMode.COLUMNS -> createInstanceColumns(context, colours)
         InstanceMode.MIXED_ONLY -> throw IllegalStateException("no per-instance display for ${symbolSet.name}")
     }
 
     private fun createInstanceDotRows(
         context: Context,
-        rows: List<List<Cell>>
+        colours: List<Colour.Hex>,
+        rows: List<List<Int>>
     ): RemoteViews {
         val container = getById(context, R.layout.instance_symbols)
         val wrap = getById(context, R.layout.instance_symbols_wrap)
         rows.forEach { row ->
             val rowView = getById(context, R.layout.instance_symbol_row)
-            row.forEach { cell ->
-                val symbolView = getById(context, R.layout.instance_symbol)
-                cell.addToRemoteView(context, symbolView, R.id.instance_symbol)
-                rowView.addView(R.id.instance_symbol_row, symbolView)
+            row.forEach { instanceIndex ->
+                val dot = getById(context, R.layout.instance_symbol_dot)
+                dot.setInt(R.id.instance_symbol_dot, "setColorFilter", getColour(context, colours[instanceIndex]))
+                rowView.addView(R.id.instance_symbol_row, dot)
             }
             wrap.addView(R.id.instance_symbols_wrap, rowView)
         }
+        container.addView(R.id.cell, wrap)
+        return container
+    }
+
+    private fun createInstanceColumns(
+        context: Context,
+        colours: List<Colour.Hex>
+    ): RemoteViews {
+        val container = getById(context, R.layout.instance_symbols)
+        val wrap = getById(context, R.layout.instance_symbols_wrap)
+        val rowView = getById(context, R.layout.instance_symbol_row)
+        colours.forEach { colour ->
+            val column = getById(context, R.layout.instance_symbol_column)
+            column.setInt(R.id.instance_symbol_column, "setBackgroundColor", getColour(context, colour))
+            rowView.addView(R.id.instance_symbol_row, column)
+        }
+        wrap.addView(R.id.instance_symbols_wrap, rowView)
         container.addView(R.id.cell, wrap)
         return container
     }

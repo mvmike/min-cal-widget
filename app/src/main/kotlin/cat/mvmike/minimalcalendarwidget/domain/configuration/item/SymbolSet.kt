@@ -15,8 +15,8 @@ enum class InstanceMode {
     /** One coloured bar segment per instance, stacked bottom-up. */
     BARS,
 
-    /** One coloured progression glyph per instance, lined up horizontally. */
-    GLYPHS,
+    /** One coloured vertical bar per instance, lined up side by side. */
+    COLUMNS,
 
     /** Individually-coloured instances cannot be displayed; always use the mixed colour. */
     MIXED_ONLY
@@ -61,7 +61,7 @@ enum class SymbolSet(
     ),
     ROMAN(
         relativeSize = 0.6f,
-        instanceMode = InstanceMode.GLYPHS,
+        instanceMode = InstanceMode.COLUMNS,
         maxInstances = 3,
         values = charArrayOf('Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', '∾')
     ),
@@ -86,31 +86,21 @@ enum class SymbolSet(
     }
 
     /**
-     * Text that lays out [count] individually-coloured instances with one symbol per
-     * instance, together with the character index of each instance's symbol (e.g.
-     * MINIMAL 3 -> "·\n· ·" with indices [0, 2, 4]). Null when the set has no such
-     * text layout.
+     * Rows of instance indices that rebuild the set's count-glyph layout for [count]
+     * individually-coloured instances (e.g. MINIMAL 3 -> one dot over two dots). Null
+     * when the set cannot express [count] instances this way.
      */
-    fun getInstanceLayout(count: Int): Pair<String, List<Int>>? {
-        val arrangements = arrangements
-        return when {
-            count <= 0 || arrangements == null -> null
-            else -> arrangements.getOrNull(count - 1)?.let { text ->
-                text to text
+    fun getInstanceRows(count: Int): List<List<Int>>? = when {
+        count <= 0 || arrangements == null -> null
+        else -> arrangements.getOrNull(count - 1)?.let { arrangement ->
+            var instanceIndex = 0
+            arrangement.split("\n").map { line ->
+                line
                     .withIndex()
                     .filter { it.value == values[0] }
-                    .map { it.index }
+                    .map { instanceIndex++ }
             }
         }
-    }
-
-    /**
-     * Glyph shown for a single instance within [getInstanceRows]: dot-arrangement sets
-     * repeat their dot, the remaining sets line up their progression glyphs.
-     */
-    fun getInstanceGlyph(instanceIndex: Int): Char = when (arrangements) {
-        null -> values[instanceIndex.coerceIn(0, getMaxValue())]
-        else -> values[0]
     }
 
     fun getDisplayValue() = values.joinToString(" ")

@@ -167,7 +167,6 @@ object DaysService {
                             context = context,
                             symbolSet = instancesSymbolSet,
                             colours = instanceColours,
-                            textScale = textSize.relativeValue,
                             ringColour = eventsMixedColour.getInstancesColour(widgetTheme)
                         )
                         instancesSymbolCell = null
