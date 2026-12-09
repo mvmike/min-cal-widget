@@ -117,7 +117,9 @@ internal class DaysServiceTest : BaseTest() {
         every { GraphicResolver.getColour(any<Colour.Hex>()) } returns expectedBackground
 
         val symbolsRv = mockk<RemoteViews>()
-        every { GraphicResolver.createInstanceSymbols(context, any(), any()) } returns symbolsRv
+        every {
+            GraphicResolver.createInstanceSymbols(context, any(), any(), any())
+        } returns symbolsRv
 
         val expectedTodayBorderColour = random.nextInt() or 0xFF000000.toInt()
         every {
@@ -289,18 +291,9 @@ internal class DaysServiceTest : BaseTest() {
                 expectedSymbolRowColours?.let { rowColours ->
                     GraphicResolver.createInstanceSymbols(
                         context = context,
-                        rows = requireNotNull(testProperties.instancesSymbolSet.getInstanceRows(rowColours.size))
-                            .map { row ->
-                                row.map { instanceIndex ->
-                                    Cell(
-                                        text = testProperties.instancesSymbolSet.getInstanceGlyph(instanceIndex).toString(),
-                                        colour = rowColours[instanceIndex],
-                                        relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
-                                        bold = true
-                                    )
-                                }
-                            },
-                        dotInstances = testProperties.instancesSymbolSet.isDotArrangement
+                        symbolSet = testProperties.instancesSymbolSet,
+                        colours = rowColours,
+                        textScale = testProperties.textSize.relativeValue
                     )
                 }
                 GraphicResolver.addDayToDaysRow(

@@ -4,40 +4,76 @@ package cat.mvmike.minimalcalendarwidget.domain.configuration.item
 
 private const val INSTANCES_SYMBOLS_EMPTY = ' '
 
+/** How a day with individually-coloured instances draws its symbols. */
+enum class InstanceMode {
+    /** One coloured dot per instance, arranged like the count glyphs. */
+    DOTS,
+
+    /** One coloured quarter-pie wedge per instance, filling a circle clockwise. */
+    WEDGES,
+
+    /** One coloured bar segment per instance, stacked bottom-up. */
+    BARS,
+
+    /** One coloured progression glyph per instance, lined up horizontally. */
+    GLYPHS,
+
+    /** Individually-coloured instances cannot be displayed; always use the mixed colour. */
+    MIXED_ONLY
+}
+
 enum class SymbolSet(
     val relativeSize: Float = 1f,
     private val values: CharArray,
+    val instanceMode: InstanceMode,
+    val maxInstances: Int,
     // dot-arrangement sets rebuild their count glyphs (1 centered, 2 stacked, 1 over 2, 2x2)
     // from individual dots, so up to four instances can each carry their own colour
     private val arrangements: List<String>? = null
 ) {
     MINIMAL(
+        instanceMode = InstanceMode.DOTS,
+        maxInstances = 4,
         values = charArrayOf('·', '∶', '∴', '∷', '◇', '◈'),
         arrangements = listOf("·", "·\n·", "·\n· ·", "· ·\n· ·")
     ),
     VERTICAL(
+        instanceMode = InstanceMode.DOTS,
+        maxInstances = 4,
         values = charArrayOf('·', '∶', '⁝', '⁞', '|'),
         arrangements = listOf("·", "·\n·", "·\n·\n·", "·\n·\n·\n·")
     ),
     CIRCLES(
+        instanceMode = InstanceMode.WEDGES,
+        maxInstances = 4,
         values = charArrayOf('◔', '◑', '◕', '●', '๑')
     ),
     BLOCKS(
+        instanceMode = InstanceMode.BARS,
+        maxInstances = 4,
         values = charArrayOf('▁', '▂', '▃', '▄', '▅')
     ),
     NUMBERS(
         relativeSize = 0.6f,
+        instanceMode = InstanceMode.MIXED_ONLY,
+        maxInstances = 0,
         values = charArrayOf('1', '2', '3', '4', '5', '6', '7', '8', '9', '+')
     ),
     ROMAN(
         relativeSize = 0.6f,
+        instanceMode = InstanceMode.GLYPHS,
+        maxInstances = 3,
         values = charArrayOf('Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', '∾')
     ),
     BINARY(
         relativeSize = 0.8f,
+        instanceMode = InstanceMode.BARS,
+        maxInstances = 3,
         values = charArrayOf('☱', '☲', '☳', '☴', '☵', '☶', '☷', '※')
     ),
     NONE(
+        instanceMode = InstanceMode.MIXED_ONLY,
+        maxInstances = 0,
         values = charArrayOf(' ')
     );
 
@@ -79,10 +115,6 @@ enum class SymbolSet(
     }
 
     fun getDisplayValue() = values.joinToString(" ")
-
-    /** Whether per-instance dots are drawn as fixed-size coloured circles. */
-    val isDotArrangement: Boolean
-        get() = arrangements != null
 }
 
 fun getSymbolSetDisplayValues() =

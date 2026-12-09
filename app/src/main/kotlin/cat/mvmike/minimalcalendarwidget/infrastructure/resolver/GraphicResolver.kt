@@ -16,6 +16,8 @@ import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.Cell
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.InstanceMode
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 
 object GraphicResolver {
 
@@ -138,12 +140,53 @@ object GraphicResolver {
     }
 
     /**
-     * One view per individually-coloured instance, grouped in rows that rebuild the
-     * symbol set's count-glyph layout (e.g. MINIMAL 3 -> one dot over two dots). Dot
-     * sets render fixed-size coloured circles; the remaining sets render their
-     * progression glyphs as text.
+     * One view per individually-coloured instance, grouped to rebuild the symbol set's
+     * count-glyph layout. Dispatches on the set's instance mode:
+     * - DOTS: coloured circles arranged like the count glyphs (MINIMAL, VERTICAL)
+     * - WEDGES: quarter-pie slices filling a circle clockwise (CIRCLES)
+     * - BARS: coloured bar segments stacked bottom-up (BLOCKS, BINARY)
+     * - GLYPHS: progression glyphs lined up horizontally (ROMAN)
      */
     fun createInstanceSymbols(
+        context: Context,
+        symbolSet: SymbolSet,
+        colours: List<Colour.Hex>,
+        textScale: Float
+    ): RemoteViews = when (symbolSet.instanceMode) {
+        InstanceMode.DOTS -> createInstanceDotRows(
+            context = context,
+            rows = requireNotNull(symbolSet.getInstanceRows(colours.size)).map { row ->
+                row.map { instanceIndex ->
+                    Cell(
+                        text = symbolSet.getInstanceGlyph(instanceIndex).toString(),
+                        colour = colours[instanceIndex],
+                        relativeSize = symbolSet.relativeSize * textScale,
+                        bold = true
+                    )
+                }
+            },
+            dotInstances = true
+        )
+        InstanceMode.GLYPHS -> createInstanceDotRows(
+            context = context,
+            rows = listOf(colours.indices.toList()).map { row ->
+                row.map { instanceIndex ->
+                    Cell(
+                        text = symbolSet.getInstanceGlyph(instanceIndex).toString(),
+                        colour = colours[instanceIndex],
+                        relativeSize = symbolSet.relativeSize * textScale,
+                        bold = true
+                    )
+                }
+            },
+            dotInstances = false
+        )
+        InstanceMode.WEDGES -> createInstanceWedges(context, colours)
+        InstanceMode.BARS -> createInstanceBars(context, colours)
+        InstanceMode.MIXED_ONLY -> throw IllegalStateException("no per-instance display for ${symbolSet.name}")
+    }
+
+    private fun createInstanceDotRows(
         context: Context,
         rows: List<List<Cell>>,
         dotInstances: Boolean
@@ -164,6 +207,42 @@ object GraphicResolver {
                 rowView.addView(R.id.instance_symbol_row, symbolView)
             }
             wrap.addView(R.id.instance_symbols_wrap, rowView)
+        }
+        container.addView(R.id.cell, wrap)
+        return container
+    }
+
+    private val wedgeDrawables = listOf(
+        R.drawable.instance_wedge_1,
+        R.drawable.instance_wedge_2,
+        R.drawable.instance_wedge_3,
+        R.drawable.instance_wedge_4
+    )
+
+    private fun createInstanceWedges(
+        context: Context,
+        colours: List<Colour.Hex>
+    ): RemoteViews {
+        val container = getById(context, R.layout.instance_wedges)
+        colours.take(wedgeDrawables.size).forEachIndexed { index, colour ->
+            val wedge = getById(context, R.layout.instance_symbol_wedge)
+            wedge.setImageViewResource(R.id.instance_symbol_wedge, wedgeDrawables[index])
+            wedge.setInt(R.id.instance_symbol_wedge, "setColorFilter", getColour(context, colour))
+            container.addView(R.id.cell, wedge)
+        }
+        return container
+    }
+
+    private fun createInstanceBars(
+        context: Context,
+        colours: List<Colour.Hex>
+    ): RemoteViews {
+        val container = getById(context, R.layout.instance_symbols)
+        val wrap = getById(context, R.layout.instance_symbols_wrap)
+        colours.reversed().forEach { colour ->
+            val bar = getById(context, R.layout.instance_symbol_bar)
+            bar.setInt(R.id.instance_symbol_bar, "setBackgroundColor", getColour(context, colour))
+            wrap.addView(R.id.instance_symbols_wrap, bar)
         }
         container.addView(R.id.cell, wrap)
         return container

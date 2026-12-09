@@ -44,7 +44,6 @@ object DaysService {
 
     private const val DAYS_IN_WEEK = 7
     private const val WEEK_NUMBER_RELATIVE_SIZE = 0.6f
-    private const val MAX_SHOWN_INSTANCES = 4
 
     fun draw(
         context: Context,
@@ -163,21 +162,12 @@ object DaysService {
                             )
                         }
                     }
-                    instanceColours.size <= MAX_SHOWN_INSTANCES -> {
-                        val rows = requireNotNull(instancesSymbolSet.getInstanceRows(instanceColours.size))
+                    instanceColours.size <= instancesSymbolSet.maxInstances -> {
                         instancesSymbolRemoteView = GraphicResolver.createInstanceSymbols(
                             context = context,
-                            rows = rows.map { row ->
-                                row.map { instanceIndex ->
-                                    Cell(
-                                        text = instancesSymbolSet.getInstanceGlyph(instanceIndex).toString(),
-                                        colour = instanceColours[instanceIndex],
-                                        relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
-                                        bold = true
-                                    )
-                                }
-                            },
-                            dotInstances = instancesSymbolSet.isDotArrangement
+                            symbolSet = instancesSymbolSet,
+                            colours = instanceColours,
+                            textScale = textSize.relativeValue
                         )
                         instancesSymbolCell = null
                     }

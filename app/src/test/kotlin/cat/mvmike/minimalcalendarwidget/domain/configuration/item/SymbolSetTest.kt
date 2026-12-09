@@ -7,6 +7,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.BINA
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.BLOCKS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.CIRCLES
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.MINIMAL
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.NONE
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.NUMBERS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.ROMAN
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.VERTICAL
@@ -84,12 +85,19 @@ internal class SymbolSetTest : BaseTest() {
         SymbolSet.entries
             .filterNot { it == SymbolSet.NONE }
             .forEach { symbolSet ->
-                val maxExpressible = when (symbolSet) {
-                    MINIMAL, VERTICAL -> 4
-                    else -> symbolSet.getMaxValue() + 1
-                }
-                assertThat(symbolSet.getInstanceRows(maxExpressible + 1)).isNull()
+                assertThat(symbolSet.getInstanceRows(symbolSet.getMaxValue() + 2)).isNull()
             }
+    }
+
+    @ParameterizedTest
+    @MethodSource("getSymbolSetsWithModesAndMaxInstances")
+    fun instanceModeAndMaxInstances_shouldMatchTheSetCapabilities(
+        symbolSet: SymbolSet,
+        expectedMode: InstanceMode,
+        expectedMaxInstances: Int
+    ) {
+        assertThat(symbolSet.instanceMode).isEqualTo(expectedMode)
+        assertThat(symbolSet.maxInstances).isEqualTo(expectedMaxInstances)
     }
 
     @ParameterizedTest
@@ -127,6 +135,17 @@ internal class SymbolSetTest : BaseTest() {
         of(NUMBERS, 3, listOf(listOf(0, 1, 2))),
         of(ROMAN, 3, listOf(listOf(0, 1, 2))),
         of(BINARY, 3, listOf(listOf(0, 1, 2)))
+    )
+
+    private fun getSymbolSetsWithModesAndMaxInstances() = listOf(
+        of(MINIMAL, InstanceMode.DOTS, 4),
+        of(VERTICAL, InstanceMode.DOTS, 4),
+        of(CIRCLES, InstanceMode.WEDGES, 4),
+        of(BLOCKS, InstanceMode.BARS, 4),
+        of(NUMBERS, InstanceMode.MIXED_ONLY, 0),
+        of(ROMAN, InstanceMode.GLYPHS, 3),
+        of(BINARY, InstanceMode.BARS, 3),
+        of(NONE, InstanceMode.MIXED_ONLY, 0)
     )
 
     @ParameterizedTest
