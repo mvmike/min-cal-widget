@@ -64,29 +64,33 @@ internal class SymbolSetTest : BaseTest() {
     }
 
     @ParameterizedTest
-    @MethodSource("getSymbolSetsWithInstanceCountsAndExpectedRows")
-    fun getInstanceRows_shouldReturnRowsOfInstanceIndicesRebuildingTheCountGlyphLayout(
+    @MethodSource("getSymbolSetsWithInstanceCountsAndExpectedLayouts")
+    fun getInstanceLayout_shouldReturnTextWithOneSymbolIndexPerInstance(
         symbolSet: SymbolSet,
         count: Int,
-        expectedRows: List<List<Int>>
+        expectedText: String,
+        expectedIndices: List<Int>
     ) {
-        assertThat(symbolSet.getInstanceRows(count)).isEqualTo(expectedRows)
+        val layout = symbolSet.getInstanceLayout(count)
+
+        assertThat(layout).isNotNull()
+        assertThat(layout!!.first).isEqualTo(expectedText)
+        assertThat(layout.second).isEqualTo(expectedIndices)
     }
 
     @Test
-    fun getInstanceRows_shouldReturnNullForZeroInstances() {
+    fun getInstanceLayout_shouldReturnNullForZeroInstancesAndSetsWithoutLayouts() {
         SymbolSet.entries.forEach { symbolSet ->
-            assertThat(symbolSet.getInstanceRows(0)).isNull()
+            assertThat(symbolSet.getInstanceLayout(0)).isNull()
         }
-    }
-
-    @Test
-    fun getInstanceRows_shouldReturnNullBeyondArrangedOrAvailableInstances() {
-        SymbolSet.entries
-            .filterNot { it == SymbolSet.NONE }
-            .forEach { symbolSet ->
-                assertThat(symbolSet.getInstanceRows(symbolSet.getMaxValue() + 2)).isNull()
-            }
+        assertThat(MINIMAL.getInstanceLayout(5)).isNull()
+        assertThat(VERTICAL.getInstanceLayout(5)).isNull()
+        assertThat(CIRCLES.getInstanceLayout(2)).isNull()
+        assertThat(BLOCKS.getInstanceLayout(2)).isNull()
+        assertThat(NUMBERS.getInstanceLayout(2)).isNull()
+        assertThat(ROMAN.getInstanceLayout(2)).isNull()
+        assertThat(BINARY.getInstanceLayout(2)).isNull()
+        assertThat(NONE.getInstanceLayout(1)).isNull()
     }
 
     @ParameterizedTest
@@ -118,23 +122,17 @@ internal class SymbolSetTest : BaseTest() {
         assertThat(symbolSet.getInstanceGlyph(instanceIndex)).isEqualTo(expectedGlyph)
     }
 
-    private fun getSymbolSetsWithInstanceCountsAndExpectedRows() = listOf(
+    private fun getSymbolSetsWithInstanceCountsAndExpectedLayouts() = listOf(
         // MINIMAL rebuilds its count glyph layouts: 1 centered, 2 stacked, 1 over 2, 2x2
-        of(MINIMAL, 1, listOf(listOf(0))),
-        of(MINIMAL, 2, listOf(listOf(0), listOf(1))),
-        of(MINIMAL, 3, listOf(listOf(0), listOf(1, 2))),
-        of(MINIMAL, 4, listOf(listOf(0, 1), listOf(2, 3))),
+        of(MINIMAL, 1, "·", listOf(0)),
+        of(MINIMAL, 2, "·\n·", listOf(0, 2)),
+        of(MINIMAL, 3, "·\n· ·", listOf(0, 2, 4)),
+        of(MINIMAL, 4, "· ·\n· ·", listOf(0, 2, 4, 6)),
         // VERTICAL stacks every dot
-        of(VERTICAL, 1, listOf(listOf(0))),
-        of(VERTICAL, 2, listOf(listOf(0), listOf(1))),
-        of(VERTICAL, 3, listOf(listOf(0), listOf(1), listOf(2))),
-        of(VERTICAL, 4, listOf(listOf(0), listOf(1), listOf(2), listOf(3))),
-        // the remaining sets line up their progression glyphs in a single row
-        of(CIRCLES, 3, listOf(listOf(0, 1, 2))),
-        of(BLOCKS, 3, listOf(listOf(0, 1, 2))),
-        of(NUMBERS, 3, listOf(listOf(0, 1, 2))),
-        of(ROMAN, 3, listOf(listOf(0, 1, 2))),
-        of(BINARY, 3, listOf(listOf(0, 1, 2)))
+        of(VERTICAL, 1, "·", listOf(0)),
+        of(VERTICAL, 2, "·\n·", listOf(0, 2)),
+        of(VERTICAL, 3, "·\n·\n·", listOf(0, 2, 4)),
+        of(VERTICAL, 4, "·\n·\n·\n·", listOf(0, 2, 4, 6))
     )
 
     private fun getSymbolSetsWithModesAndMaxInstances() = listOf(
@@ -144,7 +142,7 @@ internal class SymbolSetTest : BaseTest() {
         of(BLOCKS, InstanceMode.BARS, 4),
         of(NUMBERS, InstanceMode.MIXED_ONLY, 0),
         of(ROMAN, InstanceMode.GLYPHS, 3),
-        of(BINARY, InstanceMode.BARS, 3),
+        of(BINARY, InstanceMode.MIXED_ONLY, 0),
         of(NONE, InstanceMode.MIXED_ONLY, 0)
     )
 

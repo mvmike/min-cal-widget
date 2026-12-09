@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
 import android.text.style.AlignmentSpan
+import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
@@ -142,31 +143,39 @@ object GraphicResolver {
     /**
      * One view per individually-coloured instance, grouped to rebuild the symbol set's
      * count-glyph layout. Dispatches on the set's instance mode:
-     * - DOTS: coloured circles arranged like the count glyphs (MINIMAL, VERTICAL)
-     * - WEDGES: quarter-pie slices filling a circle clockwise (CIRCLES)
-     * - BARS: coloured bar segments stacked bottom-up (BLOCKS, BINARY)
+     * - DOTS: a single text view with one coloured dot per instance, arranged like the
+     *   count glyphs (MINIMAL, VERTICAL)
+     * - WEDGES: quarter-pie slices filling a circle clockwise, with the outline on top
+     *   in the mixed colour (CIRCLES)
+     * - BARS: coloured bar segments stacked bottom-up (BLOCKS)
      * - GLYPHS: progression glyphs lined up horizontally (ROMAN)
      */
     fun createInstanceSymbols(
         context: Context,
         symbolSet: SymbolSet,
         colours: List<Colour.Hex>,
-        textScale: Float
+        textScale: Float,
+        ringColour: Colour
     ): RemoteViews = when (symbolSet.instanceMode) {
-        InstanceMode.DOTS -> createInstanceDotRows(
-            context = context,
-            rows = requireNotNull(symbolSet.getInstanceRows(colours.size)).map { row ->
-                row.map { instanceIndex ->
-                    Cell(
-                        text = symbolSet.getInstanceGlyph(instanceIndex).toString(),
-                        colour = colours[instanceIndex],
-                        relativeSize = symbolSet.relativeSize * textScale,
-                        bold = true
+        InstanceMode.DOTS -> {
+            val (text, dotIndices) = requireNotNull(symbolSet.getInstanceLayout(colours.size))
+            val spannable = SpannableString(text).apply {
+                setExclusiveSpan(RelativeSizeSpan(symbolSet.relativeSize * textScale))
+                dotIndices.forEachIndexed { index, charIndex ->
+                    setExclusiveSpan(
+                        ForegroundColorSpan(getColour(context, colours[index])),
+                        charIndex,
+                        charIndex + 1
                     )
                 }
-            },
-            dotInstances = true
-        )
+            }
+            getById(context, R.layout.cell).apply {
+                setTextViewText(R.id.cell, spannable)
+                setTextColor(R.id.cell, getColour(context, colours.first()))
+            }
+        }
+        InstanceMode.WEDGES -> createInstanceWedges(context, colours, ringColour)
+        InstanceMode.BARS -> createInstanceBars(context, colours)
         InstanceMode.GLYPHS -> createInstanceDotRows(
             context = context,
             rows = listOf(colours.indices.toList()).map { row ->
@@ -178,32 +187,22 @@ object GraphicResolver {
                         bold = true
                     )
                 }
-            },
-            dotInstances = false
+            }
         )
-        InstanceMode.WEDGES -> createInstanceWedges(context, colours)
-        InstanceMode.BARS -> createInstanceBars(context, colours)
         InstanceMode.MIXED_ONLY -> throw IllegalStateException("no per-instance display for ${symbolSet.name}")
     }
 
     private fun createInstanceDotRows(
         context: Context,
-        rows: List<List<Cell>>,
-        dotInstances: Boolean
+        rows: List<List<Cell>>
     ): RemoteViews {
         val container = getById(context, R.layout.instance_symbols)
         val wrap = getById(context, R.layout.instance_symbols_wrap)
         rows.forEach { row ->
             val rowView = getById(context, R.layout.instance_symbol_row)
             row.forEach { cell ->
-                val symbolView: RemoteViews = when {
-                    dotInstances -> getById(context, R.layout.instance_symbol_dot).apply {
-                        setInt(R.id.instance_symbol_dot, "setColorFilter", getColour(context, cell.colour))
-                    }
-                    else -> getById(context, R.layout.instance_symbol).also {
-                        cell.addToRemoteView(context, it, R.id.instance_symbol)
-                    }
-                }
+                val symbolView = getById(context, R.layout.instance_symbol)
+                cell.addToRemoteView(context, symbolView, R.id.instance_symbol)
                 rowView.addView(R.id.instance_symbol_row, symbolView)
             }
             wrap.addView(R.id.instance_symbols_wrap, rowView)
@@ -221,7 +220,8 @@ object GraphicResolver {
 
     private fun createInstanceWedges(
         context: Context,
-        colours: List<Colour.Hex>
+        colours: List<Colour.Hex>,
+        ringColour: Colour
     ): RemoteViews {
         val container = getById(context, R.layout.instance_wedges)
         colours.take(wedgeDrawables.size).forEachIndexed { index, colour ->
@@ -230,6 +230,10 @@ object GraphicResolver {
             wedge.setInt(R.id.instance_symbol_wedge, "setColorFilter", getColour(context, colour))
             container.addView(R.id.cell, wedge)
         }
+        // the outline goes on top so it stays visible once the circle is fully filled
+        val ring = getById(context, R.layout.instance_symbol_ring)
+        ring.setInt(R.id.instance_symbol_ring, "setColorFilter", getColour(context, ringColour))
+        container.addView(R.id.cell, ring)
         return container
     }
 

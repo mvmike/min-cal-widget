@@ -118,7 +118,7 @@ internal class DaysServiceTest : BaseTest() {
 
         val symbolsRv = mockk<RemoteViews>()
         every {
-            GraphicResolver.createInstanceSymbols(context, any(), any(), any())
+            GraphicResolver.createInstanceSymbols(context, any(), any(), any(), any())
         } returns symbolsRv
 
         val expectedTodayBorderColour = random.nextInt() or 0xFF000000.toInt()
@@ -289,11 +289,14 @@ internal class DaysServiceTest : BaseTest() {
                     GraphicResolver.createDayLayout(context)
                 }
                 expectedSymbolRowColours?.let { rowColours ->
+                    val ringColour = requireNotNull(testProperties.eventsMixedColour)
+                        .getInstancesColour(testProperties.widgetTheme)
                     GraphicResolver.createInstanceSymbols(
                         context = context,
                         symbolSet = testProperties.instancesSymbolSet,
                         colours = rowColours,
-                        textScale = testProperties.textSize.relativeValue
+                        textScale = testProperties.textSize.relativeValue,
+                        ringColour = ringColour
                     )
                 }
                 GraphicResolver.addDayToDaysRow(

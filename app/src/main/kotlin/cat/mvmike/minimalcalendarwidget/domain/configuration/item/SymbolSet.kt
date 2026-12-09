@@ -67,8 +67,8 @@ enum class SymbolSet(
     ),
     BINARY(
         relativeSize = 0.8f,
-        instanceMode = InstanceMode.BARS,
-        maxInstances = 3,
+        instanceMode = InstanceMode.MIXED_ONLY,
+        maxInstances = 0,
         values = charArrayOf('☱', '☲', '☳', '☴', '☵', '☶', '☷', '※')
     ),
     NONE(
@@ -86,23 +86,22 @@ enum class SymbolSet(
     }
 
     /**
-     * Rows of instance indices that rebuild the set's count-glyph layout for [count]
-     * individually-coloured instances (e.g. MINIMAL 3 -> one dot over two dots). Null when
-     * the set cannot express [count] instances.
+     * Text that lays out [count] individually-coloured instances with one symbol per
+     * instance, together with the character index of each instance's symbol (e.g.
+     * MINIMAL 3 -> "·\n· ·" with indices [0, 2, 4]). Null when the set has no such
+     * text layout.
      */
-    fun getInstanceRows(count: Int): List<List<Int>>? = when {
-        count <= 0 -> null
-        arrangements != null -> arrangements.getOrNull(count - 1)?.let { arrangement ->
-            var instanceIndex = 0
-            arrangement.split("\n").map { line ->
-                line
+    fun getInstanceLayout(count: Int): Pair<String, List<Int>>? {
+        val arrangements = arrangements
+        return when {
+            count <= 0 || arrangements == null -> null
+            else -> arrangements.getOrNull(count - 1)?.let { text ->
+                text to text
                     .withIndex()
                     .filter { it.value == values[0] }
-                    .map { instanceIndex++ }
+                    .map { it.index }
             }
         }
-        count <= values.size -> listOf((0 until count).toList())
-        else -> null
     }
 
     /**
