@@ -59,6 +59,10 @@ sealed class BooleanConfigurationItem(
             key = "CALENDAR_EVENT_COLOUR_SELECTION_$calendarId"
         )
 
+    data object EventColours : BooleanConfigurationItem(
+        key = "EVENT_COLOURS"
+    )
+
     data object DefaultVisibleCalendars : BooleanConfigurationItem(
         key = "DEFAULT_VISIBLE_CALENDARS",
         defaultValue = true

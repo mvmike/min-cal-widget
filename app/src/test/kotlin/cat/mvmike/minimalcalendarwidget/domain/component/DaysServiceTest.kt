@@ -84,6 +84,7 @@ internal class DaysServiceTest : BaseTest() {
             mockFocusOnCurrentWeek(testProperties.focusOnCurrentWeek)
         }
         mockInstancesSymbolSet(testProperties.instancesSymbolSet)
+        mockEventColours(testProperties.eventColoursEnabled)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             mockGetRuntimeSDK(31)
         }
@@ -195,6 +196,7 @@ internal class DaysServiceTest : BaseTest() {
             verifyFocusOnCurrentWeek()
         }
         verifyInstancesSymbolSet()
+        verifyEventColours()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         if (testProperties.eventsMixedColour != null) {
@@ -752,6 +754,7 @@ internal class DaysServiceTest : BaseTest() {
                 calendarColourOverrides = mapOf(1 to Colour.Hex("#FF999999")),
                 calendarEventColourSelections = mapOf(1 to true, 2 to false),
                 eventsMixedColour = TextColour.CustomHex("#FFABCDEF"),
+                eventColoursEnabled = true,
                 expectedDayColours = mapOf(
                     LocalDate.parse("2018-11-27") to Colour.Hex("#FFFF0000"),
                     LocalDate.parse("2018-12-06") to deterministicColour(2),
@@ -786,6 +789,7 @@ internal class DaysServiceTest : BaseTest() {
                 calendarColourOverrides = mapOf(1 to Colour.Hex("#FF999999")),
                 calendarEventColourSelections = mapOf(1 to true, 2 to false),
                 eventsMixedColour = TextColour.CustomHex("#FFABCDEF"),
+                eventColoursEnabled = true,
                 expectedDayColours = mapOf(
                     LocalDate.parse("2018-11-27") to Colour.Hex("#FFFF0000"),
                     LocalDate.parse("2018-12-06") to deterministicColour(2),
@@ -879,6 +883,7 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val hasTodayBorder: Boolean = true,
         val eventsMixedColour: TextColour? = null,
+        val eventColoursEnabled: Boolean = false,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
         val defaultVisibleCalendars: Boolean,

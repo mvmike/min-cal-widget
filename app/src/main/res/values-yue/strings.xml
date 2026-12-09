@@ -21,6 +21,7 @@
     <string name="show_event_colours">顯示事件顏色</string>
     <!--configuration - appearance-->
     <string name="appearance">介面</string>
+    <string name="event_colours">事件顏色</string>
     <string name="theme">色系</string>
     <string name="symbol_set">公仔符號花款</string>
     <string name="symbol_colour">公仔符號色水</string>

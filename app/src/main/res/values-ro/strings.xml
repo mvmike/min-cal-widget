@@ -21,6 +21,7 @@
     <string name="show_event_colours">Afișează culorile evenimentelor</string>
     <!--configuration - appearance-->
     <string name="appearance">Aspect</string>
+    <string name="event_colours">Culorile evenimentelor</string>
     <string name="theme">Temă</string>
     <string name="symbol_set">Set de simboluri</string>
     <string name="symbol_colour">Culoare simboluri</string>

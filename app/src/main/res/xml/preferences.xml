@@ -53,6 +53,11 @@
             android:key="WIDGET_THEME"
             android:title="@string/theme" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_palette"
+            android:key="EVENT_COLOURS"
+            android:title="@string/event_colours" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:icon="@drawable/ic_glyphs"
             android:key="INSTANCES_SYMBOL_SET"

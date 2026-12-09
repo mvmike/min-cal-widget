@@ -21,6 +21,7 @@
     <string name="show_event_colours">Zobrazit barvy událostí</string>
     <!--configuration - appearance-->
     <string name="appearance">Vzhled</string>
+    <string name="event_colours">Barvy událostí</string>
     <string name="theme">Téma</string>
     <string name="symbol_set">Sada symbolů</string>
     <string name="symbol_colour">Barva symbolů</string>

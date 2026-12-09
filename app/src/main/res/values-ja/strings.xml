@@ -21,6 +21,7 @@
     <string name="show_event_colours">予定の色を表示</string>
     <!--configuration - appearance-->
     <string name="appearance">外観</string>
+    <string name="event_colours">予定の色</string>
     <string name="theme">テーマ</string>
     <string name="symbol_set">予定のシンボル</string>
     <string name="symbol_colour">シンボルの色</string>

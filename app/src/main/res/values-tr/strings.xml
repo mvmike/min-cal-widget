@@ -21,6 +21,7 @@
     <string name="show_event_colours">Olay renklerini göster</string>
     <!--configuration - appearance-->
     <string name="appearance">Dış Görünüş</string>
+    <string name="event_colours">Etkinlik renkleri</string>
     <string name="theme">Tema</string>
     <string name="symbol_set">Sembol seti</string>
     <string name="symbol_colour">Sembol rengi</string>

@@ -21,6 +21,7 @@
     <string name="show_event_colours">Vis hendelsesfarger</string>
     <!--configuration - appearance-->
     <string name="appearance">Utseende</string>
+    <string name="event_colours">Hendelsesfarger</string>
     <string name="theme">Drakt</string>
     <string name="symbol_set">Symbolsett</string>
     <string name="symbol_colour">Symbolfarge</string>

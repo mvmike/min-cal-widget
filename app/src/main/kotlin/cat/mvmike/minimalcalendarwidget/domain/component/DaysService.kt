@@ -131,8 +131,11 @@ object DaysService {
                 val instancesSymbolSetIsEmpty = instanceSet.isEmpty() || instancesSymbolSet == SymbolSet.NONE
                 val numberOfInstances = instanceSet
                     .getNumberOfInstances(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
+                val eventColoursEnabled = BooleanConfigurationItem.EventColours.get(context, appWidgetId)
                 val instanceColours = when {
-                    instancesSymbolSetIsEmpty || eventColourCalendarIds.isEmpty() -> null
+                    !eventColoursEnabled ||
+                        instancesSymbolSetIsEmpty ||
+                        eventColourCalendarIds.isEmpty() -> null
                     else -> instanceSet.getInstancesColoursOfDay(
                         day = currentDay,
                         systemZoneId = systemZoneId,

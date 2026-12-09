@@ -21,6 +21,7 @@
     <string name="show_event_colours">Afficher les couleurs des évènements</string>
     <!--configuration - appearance-->
     <string name="appearance">Apparence</string>
+    <string name="event_colours">Couleurs des évènements</string>
     <string name="theme">Thème</string>
     <string name="symbol_set">Symboles</string>
     <string name="symbol_colour">Couleur des symboles</string>

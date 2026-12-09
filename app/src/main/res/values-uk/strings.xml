@@ -21,6 +21,7 @@
     <string name="show_event_colours">Показувати кольори подій</string>
     <!--configuration - appearance-->
     <string name="appearance">Вигляд</string>
+    <string name="event_colours">Кольори подій</string>
     <string name="theme">Тема</string>
     <string name="symbol_set">Набір символів</string>
     <string name="symbol_colour">Колір символів</string>

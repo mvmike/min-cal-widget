@@ -21,6 +21,7 @@
     <string name="show_event_colours">واقعے دے رنگ وکھاؤ</string>
     <!--configuration - appearance-->
     <string name="appearance">ویکھݨ</string>
+    <string name="event_colours">واقعات دے رنگ</string>
     <string name="theme">تھیم</string>
     <string name="symbol_set">اشارے دا سیٹ</string>
     <string name="symbol_colour">اشارے دا رنگ</string>

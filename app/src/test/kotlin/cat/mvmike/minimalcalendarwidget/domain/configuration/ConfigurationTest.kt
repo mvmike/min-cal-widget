@@ -769,6 +769,7 @@ internal class ConfigurationTest : BaseTest() {
         of(ColourConfigurationItem.InstancesColour, "INSTANCES_COLOUR"),
         of(ColourConfigurationItem.InstancesTodayColour, "INSTANCES_TODAY_COLOUR"),
         of(ColourConfigurationItem.EventsMixedColour, "EVENTS_MIXED_COLOUR"),
+        of(BooleanConfigurationItem.EventColours, "EVENT_COLOURS"),
         of(CalendarColourConfigurationItem.CalendarColourOverride(7), "CALENDAR_COLOUR_OVERRIDE_7"),
         of(PercentageConfigurationItem.WidgetTransparency, "WIDGET_TRANSPARENCY"),
         of(PercentageConfigurationItem.WidgetTextSize, "WIDGET_TEXT_SIZE")
