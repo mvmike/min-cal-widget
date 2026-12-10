@@ -119,17 +119,77 @@ object GraphicResolver {
         context: Context,
         weekRowRemoteView: RemoteViews,
         backgroundColour: Int?,
-        cells: List<Pair<RemoteViews?, Cell>>
+        cells: List<Pair<RemoteViews?, Cell?>>,
+        borderColour: Int? = null
     ) {
         val dayRowRemoteView = getById(context, R.layout.row)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {
-                cell.addToRemoteView(context, it, R.id.cell)
+                cell?.addToRemoteView(context, it, R.id.cell)
                 dayRowRemoteView.addView(R.id.row, it)
             }
         }
-        weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
+        when {
+            borderColour != null ->
+                weekRowRemoteView.addView(R.id.row, wrapInBorder(context, dayRowRemoteView, borderColour))
+            else -> weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
+        }
+    }
+
+    /**
+     * One view per individually-coloured instance, grouped in rows that rebuild the
+     * symbol set's count-glyph layout (e.g. MINIMAL 3 -> one dot over two dots). Dot
+     * sets render fixed-size coloured circles; the remaining sets render their
+     * progression glyphs as text.
+     */
+    fun createInstanceSymbols(
+        context: Context,
+        rows: List<List<Cell>>,
+        dotInstances: Boolean
+    ): RemoteViews {
+        val container = getById(context, R.layout.instance_symbols)
+        val wrap = getById(context, R.layout.instance_symbols_wrap)
+        rows.forEach { row ->
+            val rowView = getById(context, R.layout.instance_symbol_row)
+            row.forEach { cell ->
+                val symbolView: RemoteViews = when {
+                    dotInstances -> getById(context, R.layout.instance_symbol_dot).apply {
+                        setInt(R.id.instance_symbol_dot, "setColorFilter", getColour(context, cell.colour))
+                    }
+                    else -> getById(context, R.layout.instance_symbol).also {
+                        cell.addToRemoteView(context, it, R.id.instance_symbol)
+                    }
+                }
+                rowView.addView(R.id.instance_symbol_row, symbolView)
+            }
+            wrap.addView(R.id.instance_symbols_wrap, rowView)
+        }
+        container.addView(R.id.cell, wrap)
+        return container
+    }
+
+    // ring of opaque strips around the day row, so the border colour never sits behind
+    // the translucent cell backgrounds and the widget transparency is preserved
+    private fun wrapInBorder(
+        context: Context,
+        dayRowRemoteView: RemoteViews,
+        borderColour: Int
+    ): RemoteViews {
+        val topStrip = getById(context, R.layout.border_strip_edge)
+        val bottomStrip = getById(context, R.layout.border_strip_edge)
+        val leftStrip = getById(context, R.layout.border_strip_side)
+        val rightStrip = getById(context, R.layout.border_strip_side)
+        listOf(topStrip, bottomStrip, leftStrip, rightStrip).forEach { strip ->
+            borderColour.setAsBackground(strip, R.id.border_strip)
+        }
+
+        val middleRow = getById(context, R.layout.row_border_middle)
+        listOf(leftStrip, dayRowRemoteView, rightStrip).forEach { middleRow.addView(R.id.row, it) }
+
+        val borderRow = getById(context, R.layout.row_border)
+        listOf(topStrip, middleRow, bottomStrip).forEach { borderRow.addView(R.id.row, it) }
+        return borderRow
     }
 
     // COLOUR
@@ -156,11 +216,6 @@ object GraphicResolver {
         viewId: Int
     ) = remoteViews.setInt(viewId, "setBackgroundColor", this)
 
-    private fun Int.setAsBackgroundResource(
-        remoteViews: RemoteViews,
-        viewId: Int
-    ) = remoteViews.setInt(viewId, "setBackgroundResource", this)
-
     private fun Int.setAsColorFilter(
         remoteViews: RemoteViews,
         viewId: Int
@@ -185,7 +240,7 @@ object GraphicResolver {
         }
         remoteView.setTextViewText(viewId, spannableString)
         remoteView.setTextColor(viewId, getColour(context, colour))
-        highlightDrawable?.setAsBackgroundResource(remoteView, viewId)
+        background?.setAsBackground(remoteView, viewId)
     }
 
     private fun SpannableString.setExclusiveSpan(

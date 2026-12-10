@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/instance_symbol_dot"
+    android:layout_width="2.8dp"
+    android:layout_height="2.8dp"
+    android:layout_marginHorizontal="0.75dp"
+    android:layout_marginBottom="1.4dp"
+    android:contentDescription="@string/app_name"
+    android:scaleType="fitCenter"
+    android:src="@drawable/instance_dot" />
