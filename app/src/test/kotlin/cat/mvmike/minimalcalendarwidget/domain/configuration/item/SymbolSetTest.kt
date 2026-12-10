@@ -3,11 +3,20 @@
 package cat.mvmike.minimalcalendarwidget.domain.configuration.item
 
 import cat.mvmike.minimalcalendarwidget.BaseTest
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.BINARY
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.BLOCKS
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.CIRCLES
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.MINIMAL
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.NUMBERS
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.ROMAN
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet.VERTICAL
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.MethodSource
 
 internal class SymbolSetTest : BaseTest() {
 
@@ -52,6 +61,73 @@ internal class SymbolSetTest : BaseTest() {
     ) {
         assertThat(symbolSet.get(numberOfInstances)).isEqualTo(expectedCharacter)
     }
+
+    @ParameterizedTest
+    @MethodSource("getSymbolSetsWithInstanceCountsAndExpectedRows")
+    fun getInstanceRows_shouldReturnRowsOfInstanceIndicesRebuildingTheCountGlyphLayout(
+        symbolSet: SymbolSet,
+        count: Int,
+        expectedRows: List<List<Int>>
+    ) {
+        assertThat(symbolSet.getInstanceRows(count)).isEqualTo(expectedRows)
+    }
+
+    @Test
+    fun getInstanceRows_shouldReturnNullForZeroInstances() {
+        SymbolSet.entries.forEach { symbolSet ->
+            assertThat(symbolSet.getInstanceRows(0)).isNull()
+        }
+    }
+
+    @Test
+    fun getInstanceRows_shouldReturnNullBeyondArrangedOrAvailableInstances() {
+        SymbolSet.entries
+            .filterNot { it == SymbolSet.NONE }
+            .forEach { symbolSet ->
+                val maxExpressible = when (symbolSet) {
+                    MINIMAL, VERTICAL -> 4
+                    else -> symbolSet.getMaxValue() + 1
+                }
+                assertThat(symbolSet.getInstanceRows(maxExpressible + 1)).isNull()
+            }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "MINIMAL,0,·",
+        "MINIMAL,2,·",
+        "CIRCLES,0,◔",
+        "CIRCLES,2,◕",
+        "NUMBERS,2,3",
+        "ROMAN,1,Ⅱ",
+        "BINARY,4,☵"
+    )
+    fun getInstanceGlyph_shouldReturnDotForArrangementSetsAndProgressionGlyphForTheRest(
+        symbolSet: SymbolSet,
+        instanceIndex: Int,
+        expectedGlyph: Char
+    ) {
+        assertThat(symbolSet.getInstanceGlyph(instanceIndex)).isEqualTo(expectedGlyph)
+    }
+
+    private fun getSymbolSetsWithInstanceCountsAndExpectedRows() = listOf(
+        // MINIMAL rebuilds its count glyph layouts: 1 centered, 2 stacked, 1 over 2, 2x2
+        of(MINIMAL, 1, listOf(listOf(0))),
+        of(MINIMAL, 2, listOf(listOf(0), listOf(1))),
+        of(MINIMAL, 3, listOf(listOf(0), listOf(1, 2))),
+        of(MINIMAL, 4, listOf(listOf(0, 1), listOf(2, 3))),
+        // VERTICAL stacks every dot
+        of(VERTICAL, 1, listOf(listOf(0))),
+        of(VERTICAL, 2, listOf(listOf(0), listOf(1))),
+        of(VERTICAL, 3, listOf(listOf(0), listOf(1), listOf(2))),
+        of(VERTICAL, 4, listOf(listOf(0), listOf(1), listOf(2), listOf(3))),
+        // the remaining sets line up their progression glyphs in a single row
+        of(CIRCLES, 3, listOf(listOf(0, 1, 2))),
+        of(BLOCKS, 3, listOf(listOf(0, 1, 2))),
+        of(NUMBERS, 3, listOf(listOf(0, 1, 2))),
+        of(ROMAN, 3, listOf(listOf(0, 1, 2))),
+        of(BINARY, 3, listOf(listOf(0, 1, 2)))
+    )
 
     @ParameterizedTest
     @CsvSource(
