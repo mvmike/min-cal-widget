@@ -54,9 +54,17 @@
             android:title="@string/theme" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
             android:icon="@drawable/ic_palette"
+            android:key="ENABLE_COLOR_SUPPORT"
+            android:title="@string/enable_color_support" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_glyphs"
             android:key="EVENT_COLOURS"
-            android:title="@string/event_colours" />
+            android:summary="@string/custom_rendering_summary"
+            android:title="@string/custom_rendering" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:icon="@drawable/ic_glyphs"

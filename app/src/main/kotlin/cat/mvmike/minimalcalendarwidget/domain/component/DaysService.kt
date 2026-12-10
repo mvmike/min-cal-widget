@@ -25,7 +25,6 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Transparency
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TransparencyRange
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.withTransparency
-import cat.mvmike.minimalcalendarwidget.domain.deterministicColour
 import cat.mvmike.minimalcalendarwidget.domain.getCalendars
 import cat.mvmike.minimalcalendarwidget.domain.getColourOrDefault
 import cat.mvmike.minimalcalendarwidget.domain.getInstances
@@ -77,6 +76,9 @@ object DaysService {
             to = initialLocalDate.plusDays(numberOfDays)
         )
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val customRendering = BooleanConfigurationItem.CustomRendering.get(context, appWidgetId)
+        val enableColorSupport = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+        val symbolSize = instancesSymbolSet.relativeSize * textSize.relativeValue
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
@@ -129,57 +131,53 @@ object DaysService {
                     dayOfWeek = currentDay.getDayOfWeek()
                 )
                 val instancesSymbolSetIsEmpty = instanceSet.isEmpty() || instancesSymbolSet == SymbolSet.NONE
-                val numberOfInstances = instanceSet
-                    .getNumberOfInstances(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
-                val eventColoursEnabled = BooleanConfigurationItem.EventColours.get(context, appWidgetId)
-                val instanceColours = when {
-                    !eventColoursEnabled ||
-                        instancesSymbolSetIsEmpty ||
-                        eventColourCalendarIds.isEmpty() -> null
-                    else -> instanceSet.getInstancesColoursOfDay(
-                        day = currentDay,
-                        systemZoneId = systemZoneId,
-                        includeDeclinedEvents = showDeclinedEvents,
-                        visibleCalendarIds = visibleCalendarIds,
-                        eventColourCalendarIds = eventColourCalendarIds,
-                        calendarColours = calendarColours
-                    )
+                val dayInstances = if (instancesSymbolSetIsEmpty) {
+                    emptyList()
+                } else {
+                    instanceSet
+                        .getInstancesOfDay(
+                            day = currentDay,
+                            systemZoneId = systemZoneId,
+                            includeDeclinedEvents = showDeclinedEvents,
+                            visibleCalendarIds = visibleCalendarIds
+                        ).toList()
                 }
-                // events of a day are shown one per glyph (each with its own colour) while they
-                // fit; beyond that the day falls back to the count glyph in the mixed colour
+                val instanceColours = if (enableColorSupport) {
+                    dayInstances.map { instance ->
+                        val eventColour = instance.color?.takeIf { instance.calendarId in eventColourCalendarIds }
+                        eventColour?.toHexColour() ?: calendarColours.getValue(instance.calendarId)
+                    }
+                } else {
+                    emptyList()
+                }
+                val hasMixedColours = instanceColours.distinct().size > 1
                 val instancesSymbolCell: Cell?
                 val instancesSymbolRemoteView: RemoteViews?
                 when {
-                    instanceColours == null || instanceColours.distinct().size <= 1 -> {
-                        instancesSymbolRemoteView = when {
-                            instancesSymbolSetIsEmpty -> null
-                            else -> GraphicResolver.createDayLayout(context)
-                        }
-                        instancesSymbolCell = when {
-                            instancesSymbolRemoteView == null -> null
-                            else -> Cell(
-                                text = instancesSymbolSet.get(numberOfInstances).toString(),
-                                colour = instanceColours?.firstOrNull() ?: defaultInstancesColour,
-                                relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
-                                bold = true
-                            )
-                        }
+                    instancesSymbolSetIsEmpty -> {
+                        instancesSymbolRemoteView = null
+                        instancesSymbolCell = null
                     }
-                    instanceColours.size <= instancesSymbolSet.maxInstances -> {
+                    customRendering && hasMixedColours && dayInstances.size <= instancesSymbolSet.maxInstances -> {
                         instancesSymbolRemoteView = GraphicResolver.createInstanceSymbols(
                             context = context,
                             symbolSet = instancesSymbolSet,
                             colours = instanceColours,
-                            ringColour = eventsMixedColour.getInstancesColour(widgetTheme)
+                            ringColour = eventsMixedColour.getInstancesColour(widgetTheme),
+                            relativeSize = symbolSize
                         )
                         instancesSymbolCell = null
                     }
                     else -> {
                         instancesSymbolRemoteView = GraphicResolver.createDayLayout(context)
                         instancesSymbolCell = Cell(
-                            text = instancesSymbolSet.get(numberOfInstances).toString(),
-                            colour = eventsMixedColour.getInstancesColour(widgetTheme),
-                            relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
+                            text = instancesSymbolSet.get(dayInstances.size).toString(),
+                            colour = if (hasMixedColours) {
+                                eventsMixedColour.getInstancesColour(widgetTheme)
+                            } else {
+                                instanceColours.firstOrNull() ?: defaultInstancesColour
+                            },
+                            relativeSize = symbolSize,
                             bold = true
                         )
                     }
@@ -272,34 +270,15 @@ object DaysService {
         }
     }
 
-    internal fun Set<Instance>.getNumberOfInstances(
+    internal fun Set<Instance>.getInstancesOfDay(
         day: Day,
         systemZoneId: ZoneId,
         includeDeclinedEvents: Boolean,
         visibleCalendarIds: Set<Int>
-    ) = count {
+    ) = filter {
         it.calendarId in visibleCalendarIds
             && (includeDeclinedEvents || !it.isDeclined)
             && it.isInDay(day.dayLocalDate, systemZoneId)
-    }
-
-    private fun Set<Instance>.getInstancesColoursOfDay(
-        day: Day,
-        systemZoneId: ZoneId,
-        includeDeclinedEvents: Boolean,
-        visibleCalendarIds: Set<Int>,
-        eventColourCalendarIds: Set<Int>,
-        calendarColours: Map<Int, Colour.Hex>
-    ): List<Colour.Hex> = filter {
-        it.calendarId in visibleCalendarIds
-            && (includeDeclinedEvents || !it.isDeclined)
-            && it.isInDay(day.dayLocalDate, systemZoneId)
-    }.map { instance ->
-        when (instance.calendarId) {
-            in eventColourCalendarIds -> instance.color?.toHexColour()
-            else -> null
-        } ?: calendarColours[instance.calendarId]
-            ?: deterministicColour(instance.calendarId)
     }
 
     private fun Int.hasVisibleAlpha() = (this ushr 24) != 0

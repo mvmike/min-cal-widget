@@ -21,7 +21,9 @@
     <string name="show_event_colours">Montri kolorojn de eventoj</string>
     <!--configuration - appearance-->
     <string name="appearance">Aspekto</string>
-    <string name="event_colours">Eventaj koloroj</string>
+    <string name="enable_color_support">Ebligi kolor-subtenon</string>
+    <string name="custom_rendering">Propra bildigo</string>
+    <string name="custom_rendering_summary">Kolorigi subtenatajn simbolojn laŭ ĉiu evento.</string>
     <string name="theme">Etoso</string>
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>

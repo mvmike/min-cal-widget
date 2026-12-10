@@ -270,11 +270,17 @@ open class BaseTest {
     protected fun verifyCalendarEventColourSelection(calendarId: Int, appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.CalendarEventColourSelection(calendarId), appWidgetId)
 
-    protected fun mockEventColours(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
-        mockBooleanConfigurationItem(BooleanConfigurationItem.EventColours, enabled, appWidgetId)
+    protected fun mockCustomRendering(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.CustomRendering, enabled, appWidgetId)
 
-    protected fun verifyEventColours(appWidgetId: Int = this.appWidgetId) =
-        verifyBooleanConfigurationItem(BooleanConfigurationItem.EventColours, appWidgetId)
+    protected fun verifyCustomRendering(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.CustomRendering, appWidgetId)
+
+    protected fun mockEnableColorSupport(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.EnableColorSupport, enabled, appWidgetId)
+
+    protected fun verifyEnableColorSupport(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.EnableColorSupport, appWidgetId)
 
     protected fun mockCalendarColourOverride(colour: Colour.Hex?, calendarId: Int, appWidgetId: Int = this.appWidgetId) {
         mockSharedPreferences(appWidgetId)

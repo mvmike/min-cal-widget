@@ -13,7 +13,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
-import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getNumberOfInstances
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesOfDay
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -84,15 +84,15 @@ internal class DaysServiceTest : BaseTest() {
             mockFocusOnCurrentWeek(testProperties.focusOnCurrentWeek)
         }
         mockInstancesSymbolSet(testProperties.instancesSymbolSet)
-        mockEventColours(testProperties.eventColoursEnabled)
+        mockCustomRendering(testProperties.customRendering)
+        mockEnableColorSupport(testProperties.enableColorSupport)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             mockGetRuntimeSDK(31)
         }
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
-        testProperties.eventsMixedColour?.let {
-            mockInstancesColour(it, ColourConfigurationItem.EventsMixedColour)
-        }
+        val mixedColour = testProperties.eventsMixedColour ?: testProperties.instancesColour
+        mockInstancesColour(mixedColour, ColourConfigurationItem.EventsMixedColour)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
@@ -119,7 +119,7 @@ internal class DaysServiceTest : BaseTest() {
 
         val symbolsRv = mockk<RemoteViews>()
         every {
-            GraphicResolver.createInstanceSymbols(context, any(), any(), any())
+            GraphicResolver.createInstanceSymbols(context, any(), any(), any(), any())
         } returns symbolsRv
 
         val expectedTodayBorderColour = random.nextInt() or 0xFF000000.toInt()
@@ -196,11 +196,14 @@ internal class DaysServiceTest : BaseTest() {
             verifyFocusOnCurrentWeek()
         }
         verifyInstancesSymbolSet()
-        verifyEventColours()
+        verifyCustomRendering()
+        verifyEnableColorSupport()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         if (testProperties.eventsMixedColour != null) {
             verifyInstancesColour(ColourConfigurationItem.EventsMixedColour)
+        } else {
+            verify(atLeast = 0, atMost = 1) { sharedPreferences.getString(ColourConfigurationItem.EventsMixedColour.key, null) }
         }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
@@ -247,9 +250,13 @@ internal class DaysServiceTest : BaseTest() {
             val cellDay = testProperties.widgetTheme.getCellDay(expectedDayProperties.isInMonth, expectedDayProperties.dayOfWeek)
             val expectedDayBackground = cellDay.background?.let { expectedBackground }
             val expectedSymbolRowColours = testProperties.expectedDaySpanColours[expectedDayProperties.toLocalDate(systemZoneId)]
-            val expectedSymbolColour = expectedSymbolRowColours?.first()
-                ?: testProperties.expectedDayColours?.get(expectedDayProperties.toLocalDate(systemZoneId))
-                ?: testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+                ?.takeIf { testProperties.enableColorSupport }
+            val date = expectedDayProperties.toLocalDate(systemZoneId)
+            val expectedSymbolColour = if (testProperties.expectedDayColours != null) {
+                testProperties.expectedDayColours[date] ?: testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+            } else {
+                expectedFixtureColour(testProperties, date)
+            }
             val instancesSymbolViewExpected = when {
                 expectedSymbolRowColours != null -> true
                 testProperties.instancesSymbolSet == SymbolSet.NONE -> false
@@ -297,7 +304,8 @@ internal class DaysServiceTest : BaseTest() {
                         context = context,
                         symbolSet = testProperties.instancesSymbolSet,
                         colours = rowColours,
-                        ringColour = ringColour
+                        ringColour = ringColour,
+                        relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize
                     )
                 }
                 GraphicResolver.addDayToDaysRow(
@@ -478,9 +486,11 @@ internal class DaysServiceTest : BaseTest() {
         val visibleCalendarIds = getSystemCalendars().filter { it.isVisible }.map { it.id }.toSet()
 
         val numberOfInstancesWithDeclinedEvents = systemInstances
-            .getNumberOfInstances(day, systemZoneId, true, visibleCalendarIds)
+            .getInstancesOfDay(day, systemZoneId, true, visibleCalendarIds)
+            .size
         val numberOfInstancesWithoutDeclinedEvents = systemInstances
-            .getNumberOfInstances(day, systemZoneId, false, visibleCalendarIds)
+            .getInstancesOfDay(day, systemZoneId, false, visibleCalendarIds)
+            .size
 
         assertThat(numberOfInstancesWithDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithDeclinedEvents)
         assertThat(numberOfInstancesWithoutDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithoutDeclinedEvents)
@@ -629,6 +639,24 @@ internal class DaysServiceTest : BaseTest() {
         }.map { it.id }
         .toSet()
 
+    private fun expectedFixtureColour(
+        testProperties: DrawDaysUseCaseTestProperties,
+        date: LocalDate
+    ): Colour {
+        val calendarIds = getVisibleCalendarIds(testProperties)
+        val dayCalendars = testProperties.systemInstances
+            .filter { testProperties.showDeclinedEvents || !it.isDeclined }
+            .filter { it.isInDay(date, systemZoneId) }
+            .map { it.calendarId }
+            .filter { it in calendarIds }
+            .toSet()
+        if (!testProperties.enableColorSupport && dayCalendars.isNotEmpty()) {
+            return testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+        }
+        return dayCalendars.singleOrNull()?.let { deterministicColour(it) }
+            ?: testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+    }
+
     private fun getDaysDrawInputVariablesAndExpectedOutput() = Variant.entries.flatMap { variant ->
         listOf(
             DrawDaysUseCaseTestProperties(
@@ -754,7 +782,7 @@ internal class DaysServiceTest : BaseTest() {
                 calendarColourOverrides = mapOf(1 to Colour.Hex("#FF999999")),
                 calendarEventColourSelections = mapOf(1 to true, 2 to false),
                 eventsMixedColour = TextColour.CustomHex("#FFABCDEF"),
-                eventColoursEnabled = true,
+                customRendering = true,
                 expectedDayColours = mapOf(
                     LocalDate.parse("2018-11-27") to Colour.Hex("#FFFF0000"),
                     LocalDate.parse("2018-12-06") to deterministicColour(2),
@@ -764,6 +792,30 @@ internal class DaysServiceTest : BaseTest() {
                 expectedDaySpanColours = mapOf(
                     LocalDate.parse("2018-12-05") to listOf(Colour.Hex("#FFFF0000"), deterministicColour(2))
                 )
+            ),
+            DrawDaysUseCaseTestProperties(
+                systemLocalDate = systemLocalDate,
+                systemInstances = getEventColourInstances(),
+                systemCalendars = getEventColourCalendars(),
+                firstDayOfWeek = MONDAY,
+                widgetTheme = Theme.DARK,
+                transparency = Transparency(32),
+                textSize = TextSize(32),
+                focusOnCurrentWeek = false,
+                instancesColour = TextColour.CustomHex("#FF00CCCC"),
+                instancesSymbolSet = SymbolSet.MINIMAL,
+                showDeclinedEvents = false,
+                defaultVisibleCalendars = true,
+                visibleCalendarIds = setOf(1, 2),
+                showWeekNumber = false,
+                expectedFirstDay = LocalDate.parse("2018-11-26"),
+                expectedInstancesQueryInitEpochMillis = 1543179600000,
+                expectedInstancesQueryEndEpochMillis = 1546808400000,
+                expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_MINIMAL_event_colours.csv",
+                calendarColourOverrides = mapOf(1 to Colour.Hex("#FF999999")),
+                calendarEventColourSelections = mapOf(1 to true, 2 to false),
+                customRendering = true,
+                enableColorSupport = false
             ),
             DrawDaysUseCaseTestProperties(
                 systemLocalDate = systemLocalDate,
@@ -789,15 +841,12 @@ internal class DaysServiceTest : BaseTest() {
                 calendarColourOverrides = mapOf(1 to Colour.Hex("#FF999999")),
                 calendarEventColourSelections = mapOf(1 to true, 2 to false),
                 eventsMixedColour = TextColour.CustomHex("#FFABCDEF"),
-                eventColoursEnabled = true,
                 expectedDayColours = mapOf(
                     LocalDate.parse("2018-11-27") to Colour.Hex("#FFFF0000"),
+                    LocalDate.parse("2018-12-05") to Colour.Hex("#FFABCDEF"),
                     LocalDate.parse("2018-12-06") to deterministicColour(2),
                     LocalDate.parse("2018-12-07") to Colour.Hex("#FFABCDEF"),
                     LocalDate.parse("2018-12-12") to deterministicColour(2)
-                ),
-                expectedDaySpanColours = mapOf(
-                    LocalDate.parse("2018-12-05") to listOf(Colour.Hex("#FFFF0000"), deterministicColour(2))
                 )
             ),
             DrawDaysUseCaseTestProperties(
@@ -883,7 +932,8 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val hasTodayBorder: Boolean = true,
         val eventsMixedColour: TextColour? = null,
-        val eventColoursEnabled: Boolean = false,
+        val customRendering: Boolean = false,
+        val enableColorSupport: Boolean = true,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
         val defaultVisibleCalendars: Boolean,

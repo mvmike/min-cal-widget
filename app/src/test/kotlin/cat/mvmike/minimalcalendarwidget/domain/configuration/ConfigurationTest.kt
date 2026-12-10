@@ -83,6 +83,48 @@ internal class ConfigurationTest : BaseTest() {
             verify { editor wasNot Called }
         }
 
+        @Test
+        fun getCustomRendering_shouldDefaultToEnabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.CustomRendering.key, true)
+            } returns true
+
+            val result = BooleanConfigurationItem.CustomRendering.get(context, appWidgetId)
+
+            assertThat(result).isTrue()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.CustomRendering.key, true) }
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getEnableColorSupport_shouldReturnSharedPreferencesValue(enableColorSupport: Boolean) {
+            mockEnableColorSupport(enableColorSupport)
+
+            val result = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(enableColorSupport)
+            verifyEnableColorSupport()
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getEnableColorSupport_shouldDefaultToEnabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.EnableColorSupport.key, true)
+            } returns true
+
+            val result = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+
+            assertThat(result).isTrue()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.EnableColorSupport.key, true) }
+            verify { editor wasNot Called }
+        }
+
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
         fun getFocusOnCurrentWeek_shouldReturnSharedPreferencesValue(focusOnCurrentWeek: Boolean) {
@@ -322,7 +364,10 @@ internal class ConfigurationTest : BaseTest() {
             of(EnumConfigurationItem.WidgetTheme, listOf("DARK", "LIGHT")),
             of(EnumConfigurationItem.WidgetCalendar, listOf("GREGORIAN", "HOLOCENE")),
             of(EnumConfigurationItem.FirstDayOfWeek, listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")),
-            of(EnumConfigurationItem.InstancesSymbolSet, listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "NONE"))
+            of(
+                EnumConfigurationItem.InstancesSymbolSet,
+                listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "BRAILLE", "BRAILLE_COLUMNS", "NONE")
+            )
         )
 
         private fun getEnumConfigurationItemsWithValue() = listOf(
@@ -761,6 +806,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.FocusOnCurrentWeek, "FOCUS_ON_CURRENT_WEEK"),
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
+        of(BooleanConfigurationItem.EnableColorSupport, "ENABLE_COLOR_SUPPORT"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),
@@ -769,7 +815,7 @@ internal class ConfigurationTest : BaseTest() {
         of(ColourConfigurationItem.InstancesColour, "INSTANCES_COLOUR"),
         of(ColourConfigurationItem.InstancesTodayColour, "INSTANCES_TODAY_COLOUR"),
         of(ColourConfigurationItem.EventsMixedColour, "EVENTS_MIXED_COLOUR"),
-        of(BooleanConfigurationItem.EventColours, "EVENT_COLOURS"),
+        of(BooleanConfigurationItem.CustomRendering, "EVENT_COLOURS"),
         of(CalendarColourConfigurationItem.CalendarColourOverride(7), "CALENDAR_COLOUR_OVERRIDE_7"),
         of(PercentageConfigurationItem.WidgetTransparency, "WIDGET_TRANSPARENCY"),
         of(PercentageConfigurationItem.WidgetTextSize, "WIDGET_TEXT_SIZE")

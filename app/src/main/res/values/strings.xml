@@ -22,7 +22,9 @@
     <string name="show_event_colours">Show event colours</string>
     <!--configuration - appearance-->
     <string name="appearance">Appearance</string>
-    <string name="event_colours">Event colours</string>
+    <string name="enable_color_support">Enable color support</string>
+    <string name="custom_rendering">Custom rendering</string>
+    <string name="custom_rendering_summary">Colour supported symbols per event.</string>
     <string name="theme">Theme</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>

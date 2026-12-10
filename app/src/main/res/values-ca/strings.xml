@@ -21,7 +21,9 @@
     <string name="show_event_colours">Mostra els colors dels esdeveniments</string>
     <!--configuration - appearance-->
     <string name="appearance">Aparença</string>
-    <string name="event_colours">Colors dels esdeveniments</string>
+    <string name="enable_color_support">Activa la compatibilitat amb els colors</string>
+    <string name="custom_rendering">Renderització personalitzada</string>
+    <string name="custom_rendering_summary">Acoloreix els símbols compatibles segons cada esdeveniment.</string>
     <string name="theme">Tema</string>
     <string name="symbol_set">Tipus símbols</string>
     <string name="symbol_colour">Color símbols</string>

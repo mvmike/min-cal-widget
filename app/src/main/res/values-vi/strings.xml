@@ -21,7 +21,9 @@
     <string name="show_event_colours">Hiển thị màu sự kiện</string>
     <!--configuration - appearance-->
     <string name="appearance">Diện mạo</string>
-    <string name="event_colours">Màu sự kiện</string>
+    <string name="enable_color_support">Bật hỗ trợ màu</string>
+    <string name="custom_rendering">Kết xuất tùy chỉnh</string>
+    <string name="custom_rendering_summary">Tô màu các biểu tượng được hỗ trợ cho từng sự kiện.</string>
     <string name="theme">Chủ đề</string>
     <string name="symbol_set">Bộ ký hiệu</string>
     <string name="symbol_colour">Màu ký hiệu</string>

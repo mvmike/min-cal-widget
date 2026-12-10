@@ -21,7 +21,9 @@
     <string name="show_event_colours">Vis hendelsesfarger</string>
     <!--configuration - appearance-->
     <string name="appearance">Utseende</string>
-    <string name="event_colours">Hendelsesfarger</string>
+    <string name="enable_color_support">Aktiver fargestøtte</string>
+    <string name="custom_rendering">Tilpasset visning</string>
+    <string name="custom_rendering_summary">Fargelegg støttede symboler per hendelse.</string>
     <string name="theme">Drakt</string>
     <string name="symbol_set">Symbolsett</string>
     <string name="symbol_colour">Symbolfarge</string>

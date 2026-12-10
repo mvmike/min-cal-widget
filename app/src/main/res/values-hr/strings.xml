@@ -21,7 +21,9 @@
     <string name="show_event_colours">Prikaži boje događaja</string>
     <!--configuration - appearance-->
     <string name="appearance">Izgled</string>
-    <string name="event_colours">Boje događaja</string>
+    <string name="enable_color_support">Omogući podršku za boje</string>
+    <string name="custom_rendering">Prilagođeni prikaz</string>
+    <string name="custom_rendering_summary">Obojite podržane simbole za svaki događaj.</string>
     <string name="theme">Tema</string>
     <string name="symbol_set">Skup simbola</string>
     <string name="symbol_colour">Boja simbola</string>

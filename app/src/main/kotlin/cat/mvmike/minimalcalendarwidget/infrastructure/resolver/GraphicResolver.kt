@@ -3,6 +3,10 @@
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -10,8 +14,10 @@ import android.text.style.AlignmentSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
@@ -140,133 +146,96 @@ object GraphicResolver {
         }
     }
 
-    /**
-     * One view per individually-coloured instance, grouped to rebuild the symbol set's
-     * count-glyph layout. Dispatches on the set's instance mode:
-     * - DOTS: coloured circles arranged like the count glyphs (MINIMAL, VERTICAL)
-     * - WEDGES: quarter-pie slices filling a circle clockwise, with the outline on top
-     *   in the mixed colour (CIRCLES)
-     * - BARS: coloured bar segments stacked bottom-up (BLOCKS)
-     * - COLUMNS: coloured vertical bars lined up side by side (ROMAN)
-     */
+    /** Colour regions of the original glyph while retaining its size, baseline and antialiasing. */
     fun createInstanceSymbols(
         context: Context,
         symbolSet: SymbolSet,
         colours: List<Colour.Hex>,
-        ringColour: Colour
-    ): RemoteViews = when (symbolSet.instanceMode) {
-        InstanceMode.DOTS -> createInstanceDotRows(
-            context = context,
-            colours = colours,
-            rows = requireNotNull(symbolSet.getInstanceRows(colours.size))
-        )
-        InstanceMode.WEDGES -> createInstanceWedges(context, colours, ringColour)
-        InstanceMode.BARS -> createInstanceBars(context, colours)
-        InstanceMode.COLUMNS -> createInstanceColumns(context, colours)
-        InstanceMode.MIXED_ONLY -> throw IllegalStateException("no per-instance display for ${symbolSet.name}")
+        ringColour: Colour,
+        relativeSize: Float
+    ): RemoteViews {
+        val glyph = symbolSet.get(colours.size).toString()
+        val cell = Cell(glyph, ringColour, relativeSize, bold = true)
+        val textView = (LayoutInflater.from(context).inflate(R.layout.cell, null) as TextView).apply {
+            text = cell.styledText()
+            setTextColor(Color.WHITE)
+            measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            // Some fallback glyphs (notably blocks) extend below the font's measured line box.
+            val extraHeight = 2 * textSize.toInt()
+            measure(
+                View.MeasureSpec.makeMeasureSpec(measuredWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(measuredHeight + extraHeight, View.MeasureSpec.EXACTLY)
+            )
+            layout(0, 0, measuredWidth, measuredHeight)
+        }
+        val bitmap = Bitmap.createBitmap(textView.width, textView.height, Bitmap.Config.ARGB_8888)
+        bitmap.density = context.resources.displayMetrics.densityDpi
+        textView.draw(Canvas(bitmap))
+        colourGlyph(bitmap, symbolSet, colours.map { getColour(it) }, getColour(context, ringColour))
+
+        return getById(context, R.layout.instance_symbol).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+            setContentDescription(R.id.cell, glyph)
+        }
     }
 
-    private fun createInstanceDotRows(
-        context: Context,
-        colours: List<Colour.Hex>,
-        rows: List<List<Int>>
-    ): RemoteViews {
-        val container = getById(context, R.layout.instance_symbols)
-        val wrap = getById(context, R.layout.instance_symbols_wrap)
-        rows.forEach { row ->
-            val rowView = getById(context, R.layout.instance_symbol_row)
-            row.forEach { instanceIndex ->
-                val dot = getById(context, R.layout.instance_symbol_dot)
-                dot.setInt(R.id.instance_symbol_dot, "setColorFilter", getColour(context, colours[instanceIndex]))
-                rowView.addView(R.id.instance_symbol_row, dot)
+    private fun colourGlyph(
+        bitmap: Bitmap,
+        symbolSet: SymbolSet,
+        colours: List<Int>,
+        outlineColour: Int
+    ) {
+        val width = bitmap.width
+        val height = bitmap.height
+        val pixels = IntArray(width * height)
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+        val bounds = Rect()
+        pixels.forEachIndexed { index, pixel ->
+            if (Color.alpha(pixel) != 0) {
+                val x = index % width
+                val y = index / width
+                bounds.union(x, y, x + 1, y + 1)
             }
-            wrap.addView(R.id.instance_symbols_wrap, rowView)
         }
-        container.addView(R.id.cell, wrap)
-        return container
+
+        val rows = symbolSet.getInstanceRows(colours.size).orEmpty()
+        pixels.forEachIndexed { index, pixel ->
+            val coverage = Color.alpha(pixel)
+            if (coverage != 0) {
+                val x = (index % width + 0.5f - bounds.left) / bounds.width()
+                val y = (index / width + 0.5f - bounds.top) / bounds.height()
+                val instanceIndex = when (symbolSet.instanceMode) {
+                    InstanceMode.DOTS -> {
+                        val row = rows[(y * rows.size).toInt()]
+                        row[(x * row.size).toInt()]
+                    }
+                    InstanceMode.WEDGES -> when {
+                        x >= 0.5f -> if (y < 0.5f) 0 else 1
+                        else -> if (y >= 0.5f) 2 else 3
+                    }
+                    InstanceMode.BARS -> colours.lastIndex - (y * colours.size).toInt()
+                    InstanceMode.COLUMNS -> (x * colours.size).toInt()
+                    InstanceMode.MIXED_ONLY -> error("no per-instance display for ${symbolSet.name}")
+                }
+                // In an unfilled circle quadrant the glyph only has outline pixels.
+                val colour = colours.getOrElse(instanceIndex) { outlineColour }
+                val alpha = coverage * Color.alpha(colour) / 255
+                pixels[index] = (colour and 0x00FFFFFF) or (alpha shl 24)
+            }
+        }
+        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
     }
 
-    private fun createInstanceColumns(
-        context: Context,
-        colours: List<Colour.Hex>
-    ): RemoteViews {
-        val container = getById(context, R.layout.instance_symbols)
-        val wrap = getById(context, R.layout.instance_symbols_wrap)
-        val rowView = getById(context, R.layout.instance_symbol_row)
-        colours.forEach { colour ->
-            val column = getById(context, R.layout.instance_symbol_column)
-            column.setInt(R.id.instance_symbol_column, "setBackgroundColor", getColour(context, colour))
-            rowView.addView(R.id.instance_symbol_row, column)
-        }
-        wrap.addView(R.id.instance_symbols_wrap, rowView)
-        container.addView(R.id.cell, wrap)
-        return container
-    }
-
-    private val wedgeDrawables = listOf(
-        R.drawable.instance_wedge_1,
-        R.drawable.instance_wedge_2,
-        R.drawable.instance_wedge_3,
-        R.drawable.instance_wedge_4
-    )
-
-    private fun createInstanceWedges(
-        context: Context,
-        colours: List<Colour.Hex>,
-        ringColour: Colour
-    ): RemoteViews {
-        val container = getById(context, R.layout.instance_wedges)
-        colours.take(wedgeDrawables.size).forEachIndexed { index, colour ->
-            val wedge = getById(context, R.layout.instance_symbol_wedge)
-            wedge.setImageViewResource(R.id.instance_symbol_wedge, wedgeDrawables[index])
-            wedge.setInt(R.id.instance_symbol_wedge, "setColorFilter", getColour(context, colour))
-            container.addView(R.id.cell, wedge)
-        }
-        // the outline goes on top so it stays visible once the circle is fully filled
-        val ring = getById(context, R.layout.instance_symbol_ring)
-        ring.setInt(R.id.instance_symbol_ring, "setColorFilter", getColour(context, ringColour))
-        container.addView(R.id.cell, ring)
-        return container
-    }
-
-    private fun createInstanceBars(
-        context: Context,
-        colours: List<Colour.Hex>
-    ): RemoteViews {
-        // bottom-anchored container so the bar stack sits on the same baseline
-        // as the count glyphs (▁▂▃▄) it replaces
-        val container = getById(context, R.layout.instance_symbols_bottom)
-        val wrap = getById(context, R.layout.instance_symbols_wrap_bottom)
-        colours.reversed().forEach { colour ->
-            val bar = getById(context, R.layout.instance_symbol_bar)
-            bar.setInt(R.id.instance_symbol_bar, "setBackgroundColor", getColour(context, colour))
-            wrap.addView(R.id.instance_symbols_wrap, bar)
-        }
-        container.addView(R.id.cell, wrap)
-        return container
-    }
-
-    // ring of opaque strips around the day row, so the border colour never sits behind
-    // the translucent cell backgrounds and the widget transparency is preserved
+    // Overlay the border so the day and symbol keep the same space as in an unmarked cell.
     private fun wrapInBorder(
         context: Context,
         dayRowRemoteView: RemoteViews,
         borderColour: Int
-    ): RemoteViews {
-        val topStrip = getById(context, R.layout.border_strip_edge)
-        val bottomStrip = getById(context, R.layout.border_strip_edge)
-        val leftStrip = getById(context, R.layout.border_strip_side)
-        val rightStrip = getById(context, R.layout.border_strip_side)
-        listOf(topStrip, bottomStrip, leftStrip, rightStrip).forEach { strip ->
-            borderColour.setAsBackground(strip, R.id.border_strip)
+    ): RemoteViews = getById(context, R.layout.row_border).apply {
+        addView(R.id.border_content, dayRowRemoteView)
+        listOf(R.id.border_top, R.id.border_bottom, R.id.border_start, R.id.border_end).forEach { stripId ->
+            borderColour.setAsBackground(this, stripId)
         }
-
-        val middleRow = getById(context, R.layout.row_border_middle)
-        listOf(leftStrip, dayRowRemoteView, rightStrip).forEach { middleRow.addView(R.id.row, it) }
-
-        val borderRow = getById(context, R.layout.row_border)
-        listOf(topStrip, middleRow, bottomStrip).forEach { borderRow.addView(R.id.row, it) }
-        return borderRow
     }
 
     // COLOUR
@@ -310,14 +279,15 @@ object GraphicResolver {
         remoteView: RemoteViews,
         viewId: Int
     ) {
-        val spannableString = SpannableString(text).apply {
-            setExclusiveSpan(RelativeSizeSpan(relativeSize))
-            alignment?.let { setExclusiveSpan(AlignmentSpan.Standard(it)) }
-            if (bold) setExclusiveSpan(StyleSpan(Typeface.BOLD))
-        }
-        remoteView.setTextViewText(viewId, spannableString)
+        remoteView.setTextViewText(viewId, styledText())
         remoteView.setTextColor(viewId, getColour(context, colour))
         background?.setAsBackground(remoteView, viewId)
+    }
+
+    private fun Cell.styledText() = SpannableString(text).apply {
+        setExclusiveSpan(RelativeSizeSpan(relativeSize))
+        alignment?.let { setExclusiveSpan(AlignmentSpan.Standard(it)) }
+        if (bold) setExclusiveSpan(StyleSpan(Typeface.BOLD))
     }
 
     private fun SpannableString.setExclusiveSpan(

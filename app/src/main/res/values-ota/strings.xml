@@ -21,6 +21,9 @@
     <string name="show_event_colours">ئىشلەر رەڭلىرىنى كۆرسەت</string>
     <!--configuration - appearance-->
     <string name="appearance">دیش گورونوش</string>
+    <string name="enable_color_support">Enable color support</string>
+    <string name="custom_rendering">Custom rendering</string>
+    <string name="custom_rendering_summary">Colour supported symbols per event.</string>
     <string name="theme">تەما</string>
     <string name="symbol_set">سەمبول سەتی</string>
     <string name="symbol_colour">سەمبول رنگی</string>

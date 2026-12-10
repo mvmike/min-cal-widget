@@ -21,7 +21,9 @@
     <string name="show_event_colours">הצג צבעי אירועים</string>
     <!--configuration - appearance-->
     <string name="appearance">נראות</string>
-    <string name="event_colours">צבעי אירועים</string>
+    <string name="enable_color_support">הפעלת תמיכה בצבע</string>
+    <string name="custom_rendering">תצוגה מותאמת אישית</string>
+    <string name="custom_rendering_summary">צביעת סמלים נתמכים לפי כל אירוע.</string>
     <string name="theme">עיצוב</string>
     <string name="symbol_set">סט סמלים</string>
     <string name="symbol_colour">צבע הסמל</string>

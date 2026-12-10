@@ -59,8 +59,15 @@ sealed class BooleanConfigurationItem(
             key = "CALENDAR_EVENT_COLOUR_SELECTION_$calendarId"
         )
 
-    data object EventColours : BooleanConfigurationItem(
-        key = "EVENT_COLOURS"
+    // Keep the stored key so existing widgets retain their rendering preference.
+    data object CustomRendering : BooleanConfigurationItem(
+        key = "EVENT_COLOURS",
+        defaultValue = true
+    )
+
+    data object EnableColorSupport : BooleanConfigurationItem(
+        key = "ENABLE_COLOR_SUPPORT",
+        defaultValue = true
     )
 
     data object DefaultVisibleCalendars : BooleanConfigurationItem(

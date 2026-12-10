@@ -21,7 +21,9 @@
     <string name="show_event_colours">Gebeurteniskleuren weergeven</string>
     <!--configuration - appearance-->
     <string name="appearance">Udseende</string>
-    <string name="event_colours">Gebeurteniskleuren</string>
+    <string name="enable_color_support">Kleurondersteuning inschakelen</string>
+    <string name="custom_rendering">Aangepaste weergave</string>
+    <string name="custom_rendering_summary">Ondersteunde symbolen per afspraak kleuren.</string>
     <string name="theme">Thema</string>
     <string name="symbol_set">Symboolset</string>
     <string name="symbol_colour">Symboolkleur</string>

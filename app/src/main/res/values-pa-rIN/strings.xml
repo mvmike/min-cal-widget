@@ -21,7 +21,9 @@
     <string name="show_event_colours">ਘਟਨਾਵਾਂ ਦੇ ਰੰਗ ਵੇਖੋ</string>
     <!--configuration - appearance-->
     <string name="appearance">ਵੇਖਣ</string>
-    <string name="event_colours">ਘਟਨਾਵਾਂ ਦੇ ਰੰਗ</string>
+    <string name="enable_color_support">ਰੰਗ ਸਹਾਇਤਾ ਚਾਲੂ ਕਰੋ</string>
+    <string name="custom_rendering">ਕਸਟਮ ਰੈਂਡਰਿੰਗ</string>
+    <string name="custom_rendering_summary">ਹਰ ਘਟਨਾ ਲਈ ਸਮਰਥਿਤ ਚਿੰਨ੍ਹਾਂ ਨੂੰ ਰੰਗੋ।</string>
     <string name="theme">ਥੀਮ</string>
     <string name="symbol_set">ਚਿੰਨ੍ਹ</string>
     <string name="symbol_colour">ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>

@@ -21,7 +21,9 @@
     <string name="show_event_colours">Ereignisfarben anzeigen</string>
     <!--configuration - appearance-->
     <string name="appearance">Aussehen</string>
-    <string name="event_colours">Ereignisfarben</string>
+    <string name="enable_color_support">Farbunterstützung aktivieren</string>
+    <string name="custom_rendering">Benutzerdefinierte Darstellung</string>
+    <string name="custom_rendering_summary">Unterstützte Symbole pro Ereignis färben.</string>
     <string name="theme">Thema</string>
     <string name="symbol_set">Zeichensatz</string>
     <string name="symbol_colour">Farbe des Symbols</string>

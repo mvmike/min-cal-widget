@@ -21,7 +21,9 @@
     <string name="show_event_colours">Erakutsi gertaeren koloreak</string>
     <!--configuration - appearance-->
     <string name="appearance">Itxura</string>
-    <string name="event_colours">Gertaeren koloreak</string>
+    <string name="enable_color_support">Gaitu kolore-euskarria</string>
+    <string name="custom_rendering">Errendatze pertsonalizatua</string>
+    <string name="custom_rendering_summary">Koloreztatu onartutako sinboloak gertaera bakoitzeko.</string>
     <string name="theme">Gaia</string>
     <string name="symbol_set">Sinbolo multzoa</string>
     <string name="symbol_colour">Sinbolo kolorea</string>

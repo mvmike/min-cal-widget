@@ -21,7 +21,9 @@
     <string name="show_event_colours">显示事件颜色</string>
     <!--configuration - appearance-->
     <string name="appearance">外观</string>
-    <string name="event_colours">事件颜色</string>
+    <string name="enable_color_support">启用颜色支持</string>
+    <string name="custom_rendering">自定义绘制</string>
+    <string name="custom_rendering_summary">按每个活动为支持的符号着色。</string>
     <string name="theme">主题</string>
     <string name="symbol_set">符号样式</string>
     <string name="symbol_colour">符号颜色</string>
