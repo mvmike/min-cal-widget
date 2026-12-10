@@ -27,21 +27,20 @@ enum class SymbolSet(
     private val values: CharArray,
     val instanceMode: InstanceMode,
     val maxInstances: Int,
-    // dot-arrangement sets rebuild their count glyphs (1 centered, 2 stacked, 1 over 2, 2x2)
-    // from individual dots, so up to four instances can each carry their own colour
+    // Each digit is an event index, listed in its visual row from left to right.
     private val arrangements: List<String>? = null
 ) {
     MINIMAL(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 4,
         values = charArrayOf('·', '∶', '∴', '∷', '◇', '◈'),
-        arrangements = listOf("·", "·\n·", "·\n· ·", "· ·\n· ·")
+        arrangements = listOf("0", "0\n1", "0\n12", "01\n23")
     ),
     VERTICAL(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 4,
         values = charArrayOf('·', '∶', '⁝', '⁞', '|'),
-        arrangements = listOf("·", "·\n·", "·\n·\n·", "·\n·\n·\n·")
+        arrangements = listOf("0", "0\n1", "0\n1\n2", "0\n1\n2\n3")
     ),
     CIRCLES(
         instanceMode = InstanceMode.WEDGES,
@@ -71,6 +70,36 @@ enum class SymbolSet(
         maxInstances = 0,
         values = charArrayOf('☱', '☲', '☳', '☴', '☵', '☶', '☷', '※')
     ),
+    BRAILLE(
+        instanceMode = InstanceMode.DOTS,
+        maxInstances = 8,
+        values = charArrayOf('⠁', '⠉', '⠋', '⠛', '⠟', '⠿', '⡿', '⣿', '⧗'),
+        arrangements = listOf(
+            "0",
+            "01",
+            "01\n2",
+            "01\n23",
+            "01\n23\n4",
+            "01\n23\n45",
+            "01\n23\n45\n6",
+            "01\n23\n45\n67"
+        )
+    ),
+    BRAILLE_COLUMNS(
+        instanceMode = InstanceMode.DOTS,
+        maxInstances = 8,
+        values = charArrayOf('⠁', '⠃', '⠇', '⡇', '⡏', '⡟', '⡿', '⣿', '⧗'),
+        arrangements = listOf(
+            "0",
+            "0\n1",
+            "0\n1\n2",
+            "0\n1\n2\n3",
+            "04\n1\n2\n3",
+            "04\n15\n2\n3",
+            "04\n15\n26\n3",
+            "04\n15\n26\n37"
+        )
+    ),
     NONE(
         instanceMode = InstanceMode.MIXED_ONLY,
         maxInstances = 0,
@@ -93,13 +122,7 @@ enum class SymbolSet(
     fun getInstanceRows(count: Int): List<List<Int>>? = when {
         count <= 0 || arrangements == null -> null
         else -> arrangements.getOrNull(count - 1)?.let { arrangement ->
-            var instanceIndex = 0
-            arrangement.split("\n").map { line ->
-                line
-                    .withIndex()
-                    .filter { it.value == values[0] }
-                    .map { instanceIndex++ }
-            }
+            arrangement.lines().map { row -> row.map(Char::digitToInt) }
         }
     }
 
