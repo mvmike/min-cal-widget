@@ -16,12 +16,16 @@
     <string name="visible_calendar_selection">Selectați calendarele vizibile</string>
     <string name="visible_calendar_selection_default">"Calendare vizibile implicite"</string>
     <string name="visible_calendar_selection_custom">"Selecție personalizată"</string>
+    <string name="calendar_colour">Culoarea calendarului</string>
+    <string name="reset_calendar_colour">Resetează culoarea</string>
+    <string name="show_event_colours">Afișează culorile evenimentelor</string>
     <!--configuration - appearance-->
     <string name="appearance">Aspect</string>
     <string name="theme">Temă</string>
     <string name="symbol_set">Set de simboluri</string>
     <string name="symbol_colour">Culoare simboluri</string>
-    <string name="today_symbol_colour">Culoare simboluri de azi</string>
+    <string name="today_marking">Marcarea zilei de azi</string>
+    <string name="mixed_symbol_colour">Culoare simboluri mixte</string>
     <string name="transparency">Transparență</string>
     <string name="text_size">Dimensiunea textului</string>
     <!--configuration - about-->

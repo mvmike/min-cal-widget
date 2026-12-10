@@ -17,7 +17,9 @@ Minimal calendar widget that's always on current date
   - theme
   - symbol set
   - symbol set colours
-  - today's symbol colour
+  - today's marking (coloured border around today's cell)
+  - mixed symbol colour for days whose events have different colours
+  - per calendar colours (inherited from the calendar provider, overridable) with opt-in per calendar event colours
   - transparency
   - text size
 

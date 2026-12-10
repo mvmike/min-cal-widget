@@ -16,12 +16,16 @@
     <string name="visible_calendar_selection">בחר לוחות שנה גלויים</string>
     <string name="visible_calendar_selection_default">"לוחות שנה גלויים כברירת מחדל"</string>
     <string name="visible_calendar_selection_custom">"בחירה מותאמת אישית"</string>
+    <string name="calendar_colour">צבע היומן</string>
+    <string name="reset_calendar_colour">אפס צבע</string>
+    <string name="show_event_colours">הצג צבעי אירועים</string>
     <!--configuration - appearance-->
     <string name="appearance">נראות</string>
     <string name="theme">עיצוב</string>
     <string name="symbol_set">סט סמלים</string>
     <string name="symbol_colour">צבע הסמל</string>
-    <string name="today_symbol_colour">צבע הסמל של היום</string>
+    <string name="today_marking">סימון של היום</string>
+    <string name="mixed_symbol_colour">צבע סמלים מעורבים</string>
     <string name="transparency">שקיפות</string>
     <string name="text_size">גודל טקסט</string>
     <!--configuration - about-->

@@ -16,12 +16,16 @@
     <string name="visible_calendar_selection">Elektu videblajn kalendarojn</string>
     <string name="visible_calendar_selection_default">"Defaŭltaj videblaj kalendaroj"</string>
     <string name="visible_calendar_selection_custom">"Personigita elekto"</string>
+    <string name="calendar_colour">Koloro de kalendaro</string>
+    <string name="reset_calendar_colour">Restarigi koloron</string>
+    <string name="show_event_colours">Montri kolorojn de eventoj</string>
     <!--configuration - appearance-->
     <string name="appearance">Aspekto</string>
     <string name="theme">Etoso</string>
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>
-    <string name="today_symbol_colour">Koloro de hodiaŭaj simboloj</string>
+    <string name="today_marking">Marko de hodiaŭ</string>
+    <string name="mixed_symbol_colour">Koloro de miksitaj simboloj</string>
     <string name="transparency">Travidebleco</string>
     <string name="text_size">Teksta grandeco</string>
     <!--configuration - about-->

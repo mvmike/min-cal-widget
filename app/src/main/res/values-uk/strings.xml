@@ -16,12 +16,16 @@
     <string name="visible_calendar_selection">Виберіть видимі календарі</string>
     <string name="visible_calendar_selection_default">"Видимі календарі за замовчуванням"</string>
     <string name="visible_calendar_selection_custom">"Настроюваний вибір"</string>
+    <string name="calendar_colour">Колір календаря</string>
+    <string name="reset_calendar_colour">Скинути колір</string>
+    <string name="show_event_colours">Показувати кольори подій</string>
     <!--configuration - appearance-->
     <string name="appearance">Вигляд</string>
     <string name="theme">Тема</string>
     <string name="symbol_set">Набір символів</string>
     <string name="symbol_colour">Колір символів</string>
-    <string name="today_symbol_colour">Колір символів сьогодні</string>
+    <string name="today_marking">Позначення сьогодні</string>
+    <string name="mixed_symbol_colour">Колір змішаних символів</string>
     <string name="transparency">Прозорість</string>
     <string name="text_size">Розмір тексту</string>
     <!--configuration - about-->
