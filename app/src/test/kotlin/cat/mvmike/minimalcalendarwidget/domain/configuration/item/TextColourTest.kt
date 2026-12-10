@@ -179,6 +179,25 @@ internal class TextColourTest : BaseTest() {
         assertThat(result).isEqualTo(expectedDisplayValue)
     }
 
+    @ParameterizedTest
+    @MethodSource("getStoredValuesWithExpectedHexColour")
+    fun hexColourFromStoredValue_shouldReturnHexOnlyForValidHexValues(
+        storedValue: String?,
+        expectedHexColour: Colour.Hex?
+    ) {
+        assertThat(hexColourFromStoredValue(storedValue)).isEqualTo(expectedHexColour)
+    }
+
+    private fun getStoredValuesWithExpectedHexColour() = listOf(
+        of(null, null),
+        of("#FF123456", Colour.Hex("#FF123456")),
+        of("#ff123456", Colour.Hex("#FF123456")),
+        of("#123456", Colour.Hex("#123456")),
+        of("INVALID_HEX", null),
+        of(SYSTEM_ACCENT_KEY, null),
+        of(INSTANCES_TODAY_DEFAULT_KEY, null)
+    )
+
     private fun getSystemAccentThemedInstancesColours() = listOf(
         of(Theme.DARK, R.color.instances_system_accent_light),
         of(Theme.LIGHT, R.color.instances_system_accent_dark)

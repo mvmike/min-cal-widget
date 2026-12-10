@@ -84,6 +84,12 @@ fun textColourFromStoredValue(
     else -> default
 }
 
+internal fun hexColourFromStoredValue(value: String?): Colour.Hex? = when {
+    value == null -> null
+    HEX_COLOUR_REGEX.matches(value) -> Colour.Hex(value.uppercase())
+    else -> null
+}
+
 fun isSystemAccentAvailable() =
     SystemResolver.getRuntimeSDK() >= Build.VERSION_CODES.S
 

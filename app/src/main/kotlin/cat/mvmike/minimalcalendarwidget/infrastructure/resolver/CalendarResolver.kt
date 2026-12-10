@@ -28,7 +28,8 @@ internal val instanceQueryFields = arrayOf(
     Instances.END,
     Instances.EVENT_TIMEZONE,
     Instances.SELF_ATTENDEE_STATUS,
-    Events.ALL_DAY
+    Events.ALL_DAY,
+    Events.EVENT_COLOR
 )
 
 internal val calendarQueryFields = arrayOf(
@@ -36,10 +37,13 @@ internal val calendarQueryFields = arrayOf(
     Calendars.ACCOUNT_NAME,
     Calendars.CALENDAR_DISPLAY_NAME,
     Calendars.IS_PRIMARY,
-    Calendars.VISIBLE
+    Calendars.VISIBLE,
+    Calendars.CALENDAR_COLOR
 )
 
 private const val CALENDAR_CONTRACT_TRUE = 1
+
+private const val CALENDAR_CONTRACT_NO_COLOR = 0
 
 private const val SORT_ORDER_DESC = "DESC"
 
@@ -89,6 +93,7 @@ object CalendarResolver {
         val zoneId = toZoneIdOrDefault(getString(4))
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
+        val eventColor = getColorOrNull(7)
 
         when {
             isAllDay -> AllDayInstance(
@@ -96,14 +101,16 @@ object CalendarResolver {
                 calendarId = calendarId,
                 isDeclined = isDeclined,
                 start = LocalDateTime.ofInstant(start, zoneId).toLocalDate(),
-                end = LocalDateTime.ofInstant(end, zoneId).toLocalDate()
+                end = LocalDateTime.ofInstant(end, zoneId).toLocalDate(),
+                color = eventColor
             )
             else -> TimedInstance(
                 id = id,
                 calendarId = calendarId,
                 isDeclined = isDeclined,
                 start = ZonedDateTime.ofInstant(start, zoneId),
-                end = ZonedDateTime.ofInstant(end, zoneId)
+                end = ZonedDateTime.ofInstant(end, zoneId),
+                color = eventColor
             )
         }
     }.getOrNull()
@@ -114,9 +121,32 @@ object CalendarResolver {
             accountName = getString(1),
             displayName = getString(2),
             isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
-            isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE
+            isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
+            color = getColorOrNull(5)
         )
     }.getOrNull()
+
+    // 0 is used by the calendar provider as an absent colour
+    private fun Cursor.getColorOrNull(columnIndex: Int): Int? =
+        getInt(columnIndex).takeIf { it != CALENDAR_CONTRACT_NO_COLOR }
+
+    /**
+     * Whether the given calendar provides individual event colours (e.g. Google Calendar),
+     * which only some calendar providers do.
+     */
+    fun hasEventColours(
+        context: Context,
+        calendarId: Int
+    ): Boolean = runCatching {
+        context.contentResolver
+            .query(
+                Events.CONTENT_URI,
+                arrayOf(Events._ID),
+                "${Events.CALENDAR_ID} = ? AND ${Events.EVENT_COLOR} != ?",
+                arrayOf("$calendarId", "$CALENDAR_CONTRACT_NO_COLOR"),
+                null
+            )?.use { it.moveToFirst() && !it.isNull(0) }
+    }.getOrNull() == true
 
     private fun toZoneIdOrDefault(zoneId: String?): ZoneId = zoneId?.let {
         runCatching {

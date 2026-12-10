@@ -11,6 +11,7 @@ import android.content.SharedPreferences
 import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Percentage
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem
+import cat.mvmike.minimalcalendarwidget.domain.configuration.CalendarColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem
@@ -82,6 +83,7 @@ open class BaseTest {
 
         // needed to assert default value based on runtimeSDK
         ColourConfigurationItem.InstancesColour.let {}
+        ColourConfigurationItem.EventsMixedColour.let {}
         mockkObject(
             CalendarResolver,
             GraphicResolver,
@@ -174,6 +176,7 @@ open class BaseTest {
         every { editor.putBoolean(any(), any()) } returns editor
         every { editor.putString(any(), any()) } returns editor
         every { editor.putInt(any(), any()) } returns editor
+        every { editor.remove(any()) } returns editor
         every { editor.clear() } returns editor
         every { editor.commit() } returns true
         justRun { editor.apply() }
@@ -260,6 +263,26 @@ open class BaseTest {
 
     protected fun verifyCalendarVisibilitySelection(calendarId: Int, appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.CalendarVisibilitySelection(calendarId), appWidgetId)
+
+    protected fun mockCalendarEventColourSelection(calendarId: Int, calendarEventColourSelection: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.CalendarEventColourSelection(calendarId), calendarEventColourSelection, appWidgetId)
+
+    protected fun verifyCalendarEventColourSelection(calendarId: Int, appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.CalendarEventColourSelection(calendarId), appWidgetId)
+
+    protected fun mockCalendarColourOverride(colour: Colour.Hex?, calendarId: Int, appWidgetId: Int = this.appWidgetId) {
+        mockSharedPreferences(appWidgetId)
+        every {
+            sharedPreferences.getString(CalendarColourConfigurationItem.CalendarColourOverride(calendarId).key, null)
+        } returns colour?.value
+    }
+
+    protected fun verifyCalendarColourOverride(calendarId: Int, appWidgetId: Int = this.appWidgetId) {
+        verifySharedPreferencesAccess(appWidgetId)
+        verify {
+            sharedPreferences.getString(CalendarColourConfigurationItem.CalendarColourOverride(calendarId).key, null)
+        }
+    }
 
     protected fun mockDefaultVisibleCalendars(defaultVisibleCalendars: Boolean, appWidgetId: Int = this.appWidgetId) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.DefaultVisibleCalendars, defaultVisibleCalendars, appWidgetId)

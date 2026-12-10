@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Percentage
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -17,6 +18,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.getCalendarDis
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.getDisplayValue
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.getSymbolSetDisplayValues
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.getThemeDisplayValues
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.hexColourFromStoredValue
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.instancesDefaultTextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.textColourFromStoredValue
 import cat.mvmike.minimalcalendarwidget.domain.getDayOfWeekDisplayValues
@@ -49,6 +51,12 @@ sealed class BooleanConfigurationItem(
         val calendarId: Int
     ) : BooleanConfigurationItem(
             key = "CALENDAR_VISIBILITY_SELECTION_$calendarId"
+        )
+
+    data class CalendarEventColourSelection(
+        val calendarId: Int
+    ) : BooleanConfigurationItem(
+            key = "CALENDAR_EVENT_COLOUR_SELECTION_$calendarId"
         )
 
     data object DefaultVisibleCalendars : BooleanConfigurationItem(
@@ -180,6 +188,9 @@ sealed class ColourConfigurationItem(
     fun set(context: Context, appWidgetId: Int, value: TextColour) =
         getConfiguration(context, appWidgetId).edit { putString(key, value.getStoredValue()) }
 
+    fun clear(context: Context, appWidgetId: Int) =
+        getConfiguration(context, appWidgetId).edit { remove(key) }
+
     data object InstancesColour : ColourConfigurationItem(
         key = "INSTANCES_COLOUR",
         defaultValue = instancesDefaultTextColour()
@@ -189,6 +200,41 @@ sealed class ColourConfigurationItem(
         key = "INSTANCES_TODAY_COLOUR",
         defaultValue = TextColour.InstancesTodayDefault
     )
+
+    data object EventsMixedColour : ColourConfigurationItem(
+        key = "EVENTS_MIXED_COLOUR",
+        defaultValue = instancesDefaultTextColour()
+    ) {
+        // unset mixed colour follows the instances colour
+        override fun get(context: Context, appWidgetId: Int): TextColour =
+            textColourFromStoredValue(
+                getConfiguration(context, appWidgetId).getString(key, null),
+                default = InstancesColour.get(context, appWidgetId)
+            )
+    }
+}
+
+sealed class CalendarColourConfigurationItem(
+    override val key: String
+) : ConfigurationItem<Colour.Hex?>(
+        key = key,
+        defaultValue = null
+    ) {
+
+    override fun get(context: Context, appWidgetId: Int): Colour.Hex? =
+        hexColourFromStoredValue(getConfiguration(context, appWidgetId).getString(key, null))
+
+    fun set(context: Context, appWidgetId: Int, colour: Colour.Hex) =
+        getConfiguration(context, appWidgetId).edit { putString(key, colour.value.uppercase()) }
+
+    fun reset(context: Context, appWidgetId: Int) =
+        getConfiguration(context, appWidgetId).edit { remove(key) }
+
+    data class CalendarColourOverride(
+        val calendarId: Int
+    ) : CalendarColourConfigurationItem(
+            key = "CALENDAR_COLOUR_OVERRIDE_$calendarId"
+        )
 }
 
 sealed class PercentageConfigurationItem<E : Percentage>(
