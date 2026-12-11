@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Vybrat viditelné kalendáře</string>
     <string name="visible_calendar_selection_default">"Výchozí viditelné kalendáře"</string>
     <string name="visible_calendar_selection_custom">"Vlastní výběr"</string>
+    <string name="calendar_colour">Barva kalendáře</string>
+    <string name="reset_calendar_colour">Obnovit barvu</string>
+    <string name="show_event_colours">Zobrazit barvy událostí</string>
     <!--configuration - appearance-->
     <string name="appearance">Vzhled</string>
+    <string name="enable_color_support">Povolit podporu barev</string>
+    <string name="custom_rendering">Vlastní vykreslování</string>
+    <string name="custom_rendering_summary">Obarvit podporované symboly podle jednotlivých událostí.</string>
     <string name="theme">Téma</string>
+    <string name="bold_symbols">Tučné symboly</string>
+    <string name="bold_symbols_summary">Zvětší tečky a kruhy v podporovaných sadách symbolů.</string>
     <string name="symbol_set">Sada symbolů</string>
     <string name="symbol_colour">Barva symbolů</string>
-    <string name="today_symbol_colour">Barva symbolů dneška</string>
+    <string name="today_marking">Označení dneška</string>
+    <string name="mixed_symbol_colour">Barva smíšených symbolů</string>
     <string name="transparency">Průhlednost</string>
     <string name="text_size">Velikost textu</string>
     <!--configuration - about-->

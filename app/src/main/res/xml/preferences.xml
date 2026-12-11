@@ -53,6 +53,26 @@
             android:key="WIDGET_THEME"
             android:title="@string/theme" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_palette"
+            android:key="ENABLE_COLOR_SUPPORT"
+            android:title="@string/enable_color_support" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_glyphs"
+            android:key="EVENT_COLOURS"
+            android:summary="@string/custom_rendering_summary"
+            android:title="@string/custom_rendering" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_glyphs"
+            android:key="BOLD_SYMBOLS"
+            android:summary="@string/bold_symbols_summary"
+            android:title="@string/bold_symbols" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:icon="@drawable/ic_glyphs"
             android:key="INSTANCES_SYMBOL_SET"
@@ -66,7 +86,12 @@
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
             android:icon="@drawable/ic_palette"
             android:key="INSTANCES_TODAY_COLOUR"
-            android:title="@string/today_symbol_colour" />
+            android:title="@string/today_marking" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
+            android:icon="@drawable/ic_palette"
+            android:key="EVENTS_MIXED_COLOUR"
+            android:title="@string/mixed_symbol_colour" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
             android:icon="@drawable/ic_gradient"

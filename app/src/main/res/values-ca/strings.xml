@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Seleccionar calendaris visibles</string>
     <string name="visible_calendar_selection_default">"Calendaris visibles predeterminats"</string>
     <string name="visible_calendar_selection_custom">"Selecció personalitzada"</string>
+    <string name="calendar_colour">Color del calendari</string>
+    <string name="reset_calendar_colour">Restableix el color</string>
+    <string name="show_event_colours">Mostra els colors dels esdeveniments</string>
     <!--configuration - appearance-->
     <string name="appearance">Aparença</string>
+    <string name="enable_color_support">Activa la compatibilitat amb els colors</string>
+    <string name="custom_rendering">Renderització personalitzada</string>
+    <string name="custom_rendering_summary">Acoloreix els símbols compatibles segons cada esdeveniment.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Símbols en negreta</string>
+    <string name="bold_symbols_summary">Amplia els punts i els cercles dels conjunts de símbols compatibles.</string>
     <string name="symbol_set">Tipus símbols</string>
     <string name="symbol_colour">Color símbols</string>
-    <string name="today_symbol_colour">Color símbols d\'avui</string>
+    <string name="today_marking">Marca d\'avui</string>
+    <string name="mixed_symbol_colour">Color dels símbols barrejats</string>
     <string name="transparency">Transparència</string>
     <string name="text_size">Mida del text</string>
     <!--configuration - about-->

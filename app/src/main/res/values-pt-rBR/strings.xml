@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Selecionar calendários visíveis</string>
     <string name="visible_calendar_selection_default">"Calendários visíveis padrão"</string>
     <string name="visible_calendar_selection_custom">"Seleção personalizada"</string>
+    <string name="calendar_colour">Cor do calendário</string>
+    <string name="reset_calendar_colour">Redefinir cor</string>
+    <string name="show_event_colours">Mostrar as cores dos eventos</string>
     <!--configuration - appearance-->
     <string name="appearance">Aparência</string>
+    <string name="enable_color_support">Ativar suporte a cores</string>
+    <string name="custom_rendering">Renderização personalizada</string>
+    <string name="custom_rendering_summary">Colorir símbolos compatíveis para cada evento.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Símbolos em negrito</string>
+    <string name="bold_symbols_summary">Amplia os pontos e círculos nos conjuntos de símbolos compatíveis.</string>
     <string name="symbol_set">Símbolos tipo</string>
     <string name="symbol_colour">Símbolos cor</string>
-    <string name="today_symbol_colour">Cor dos símbolos de hoje</string>
+    <string name="today_marking">Marcação de hoje</string>
+    <string name="mixed_symbol_colour">Cor de símbolos mistos</string>
     <string name="transparency">Transparência</string>
     <string name="text_size">Tamanho do texto</string>
     <!--configuration - about-->

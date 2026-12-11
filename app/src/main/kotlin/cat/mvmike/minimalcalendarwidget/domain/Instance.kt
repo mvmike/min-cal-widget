@@ -13,7 +13,8 @@ import java.time.temporal.ChronoUnit
 sealed class Instance(
     open val id: Int,
     open val calendarId: Int,
-    open val isDeclined: Boolean
+    open val isDeclined: Boolean,
+    open val color: Int? = null
 ) {
     abstract fun isInDay(
         day: LocalDate,
@@ -25,11 +26,13 @@ sealed class Instance(
         override val calendarId: Int,
         override val isDeclined: Boolean,
         val start: ZonedDateTime,
-        val end: ZonedDateTime
+        val end: ZonedDateTime,
+        override val color: Int? = null
     ) : Instance(
             id = id,
             calendarId = calendarId,
-            isDeclined = isDeclined
+            isDeclined = isDeclined,
+            color = color
         ) {
         override fun isInDay(day: LocalDate, dayZoneId: ZoneId): Boolean {
             val startOfDay = day.atStartOfDay(dayZoneId)
@@ -46,11 +49,13 @@ sealed class Instance(
         override val calendarId: Int,
         override val isDeclined: Boolean,
         val start: LocalDate,
-        val end: LocalDate
+        val end: LocalDate,
+        override val color: Int? = null
     ) : Instance(
             id = id,
             calendarId = calendarId,
-            isDeclined = isDeclined
+            isDeclined = isDeclined,
+            color = color
         ) {
         override fun isInDay(day: LocalDate, dayZoneId: ZoneId): Boolean =
             !start.isAfter(day) && !end.isBefore(day)

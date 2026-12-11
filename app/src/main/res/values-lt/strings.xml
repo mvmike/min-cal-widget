@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Pasirinkite matomus kalendorius</string>
     <string name="visible_calendar_selection_default">"Numatytieji matomi kalendoriai"</string>
     <string name="visible_calendar_selection_custom">"Pasirinktinis pasirinkimas"</string>
+    <string name="calendar_colour">Kalendoriaus spalva</string>
+    <string name="reset_calendar_colour">Atkurti spalvą</string>
+    <string name="show_event_colours">Rodyti įvykių spalvas</string>
     <!--configuration - appearance-->
     <string name="appearance">Išvaizda</string>
+    <string name="enable_color_support">Įjungti spalvų palaikymą</string>
+    <string name="custom_rendering">Pasirinktinis atvaizdavimas</string>
+    <string name="custom_rendering_summary">Palaikomus simbolius spalvinti pagal kiekvieną įvykį.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Pusjuodžiai simboliai</string>
+    <string name="bold_symbols_summary">Padidina taškus ir apskritimus palaikomuose simbolių rinkiniuose.</string>
     <string name="symbol_set">Simbolių rinkinys</string>
     <string name="symbol_colour">Simbolių spalva</string>
-    <string name="today_symbol_colour">Šiandienos simbolių spalva</string>
+    <string name="today_marking">Šiandienos žymėjimas</string>
+    <string name="mixed_symbol_colour">Mišrių simbolių spalva</string>
     <string name="transparency">Skaidrumas</string>
     <string name="text_size">Teksto dydis</string>
     <!--configuration - about-->

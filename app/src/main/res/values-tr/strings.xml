@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Görünür takvimleri seçin</string>
     <string name="visible_calendar_selection_default">"Varsayılan görünür takvimler"</string>
     <string name="visible_calendar_selection_custom">"Özel seçim"</string>
+    <string name="calendar_colour">Takvim rengi</string>
+    <string name="reset_calendar_colour">Rengi sıfırla</string>
+    <string name="show_event_colours">Olay renklerini göster</string>
     <!--configuration - appearance-->
     <string name="appearance">Dış Görünüş</string>
+    <string name="enable_color_support">Renk desteğini etkinleştir</string>
+    <string name="custom_rendering">Özel çizim</string>
+    <string name="custom_rendering_summary">Desteklenen simgeleri her etkinlik için renklendir.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Kalın simgeler</string>
+    <string name="bold_symbols_summary">Desteklenen sembol kümelerindeki noktaları ve daireleri büyütür.</string>
     <string name="symbol_set">Sembol seti</string>
     <string name="symbol_colour">Sembol rengi</string>
-    <string name="today_symbol_colour">Bugünün sembol rengi</string>
+    <string name="today_marking">Bugünün işaretlemesi</string>
+    <string name="mixed_symbol_colour">Karışık sembol rengi</string>
     <string name="transparency">Şeffaflık</string>
     <string name="text_size">Yazı Boyutu</string>
     <!--configuration - about-->

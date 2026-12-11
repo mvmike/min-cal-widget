@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">دکھائی دین والے کیلنڈر چݨو</string>
     <string name="visible_calendar_selection_default">"ڈیفالٹ دکھائی دین والے کیلنڈر"</string>
     <string name="visible_calendar_selection_custom">"کسٹم چون"</string>
+    <string name="calendar_colour">کیلنڈر دا رنگ</string>
+    <string name="reset_calendar_colour">رنگ مڑ سیٹ کرو</string>
+    <string name="show_event_colours">واقعے دے رنگ وکھاؤ</string>
     <!--configuration - appearance-->
     <string name="appearance">ویکھݨ</string>
+    <string name="enable_color_support">رنگ سپورٹ فعال کرو</string>
+    <string name="custom_rendering">اپنی مرضی دی پیشکش</string>
+    <string name="custom_rendering_summary">ہر واقعے دے مطابق معاون علامتاں نوں رنگ دو۔</string>
     <string name="theme">تھیم</string>
+    <string name="bold_symbols">موٹے نشان</string>
+    <string name="bold_symbols_summary">معاون علامتی مجموعیاں وچ نقطیاں تے دائرے وڈے کردا اے۔</string>
     <string name="symbol_set">اشارے دا سیٹ</string>
     <string name="symbol_colour">اشارے دا رنگ</string>
-    <string name="today_symbol_colour">اج دے اشارے دا رنگ</string>
+    <string name="today_marking">اج دی نشاندہی</string>
+    <string name="mixed_symbol_colour">ملائے اشارے دا رنگ</string>
     <string name="transparency">پاردرشتہ</string>
     <string name="text_size">متن کا سائز</string>
     <!--configuration - about-->

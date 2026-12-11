@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">揀顯示邊啲日曆</string>
     <string name="visible_calendar_selection_default">"預設顯示嘅日曆"</string>
     <string name="visible_calendar_selection_custom">"自定選擇"</string>
+    <string name="calendar_colour">日曆顏色</string>
+    <string name="reset_calendar_colour">重設顏色</string>
+    <string name="show_event_colours">顯示事件顏色</string>
     <!--configuration - appearance-->
     <string name="appearance">介面</string>
+    <string name="enable_color_support">啟用顏色支援</string>
+    <string name="custom_rendering">自訂繪製</string>
+    <string name="custom_rendering_summary">按每個活動為支援的符號著色。</string>
     <string name="theme">色系</string>
+    <string name="bold_symbols">粗體符號</string>
+    <string name="bold_symbols_summary">放大支援符號集中的點和圓形。</string>
     <string name="symbol_set">公仔符號花款</string>
     <string name="symbol_colour">公仔符號色水</string>
-    <string name="today_symbol_colour">今日公仔符號色水</string>
+    <string name="today_marking">今日標記</string>
+    <string name="mixed_symbol_colour">混合公仔符號色水</string>
     <string name="transparency">通透度</string>
     <string name="text_size">啲字嘅大細</string>
     <!--configuration - about-->

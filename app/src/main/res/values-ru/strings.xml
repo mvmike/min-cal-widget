@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Выберите видимые календари</string>
     <string name="visible_calendar_selection_default">"Видимые календари по умолчанию"</string>
     <string name="visible_calendar_selection_custom">"Пользовательский выбор"</string>
+    <string name="calendar_colour">Цвет календаря</string>
+    <string name="reset_calendar_colour">Сбросить цвет</string>
+    <string name="show_event_colours">Показывать цвета событий</string>
     <!--configuration - appearance-->
     <string name="appearance">Внешний вид</string>
+    <string name="enable_color_support">Включить поддержку цветов</string>
+    <string name="custom_rendering">Пользовательская отрисовка</string>
+    <string name="custom_rendering_summary">Раскрашивать поддерживаемые символы для каждого события.</string>
     <string name="theme">Тема</string>
+    <string name="bold_symbols">Жирные символы</string>
+    <string name="bold_symbols_summary">Увеличивает точки и круги в поддерживаемых наборах символов.</string>
     <string name="symbol_set">Набор символов</string>
     <string name="symbol_colour">Цвет символов</string>
-    <string name="today_symbol_colour">Цвет символов сегодня</string>
+    <string name="today_marking">Выделение сегодняшнего дня</string>
+    <string name="mixed_symbol_colour">Цвет смешанных символов</string>
     <string name="transparency">Прозрачность</string>
     <string name="text_size">Размер текста</string>
     <!--configuration - about-->

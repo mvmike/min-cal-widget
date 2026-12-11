@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">گورونور تقویملری سچیڭ</string>
     <string name="visible_calendar_selection_default">"وارصاییلان گورونور تقویملر"</string>
     <string name="visible_calendar_selection_custom">"اوزل سچیم"</string>
+    <string name="calendar_colour">تقویم رنگی</string>
+    <string name="reset_calendar_colour">رنگنى قايتۇرۇش</string>
+    <string name="show_event_colours">ئىشلەر رەڭلىرىنى كۆرسەت</string>
     <!--configuration - appearance-->
     <string name="appearance">دیش گورونوش</string>
+    <string name="enable_color_support">Enable color support</string>
+    <string name="custom_rendering">Custom rendering</string>
+    <string name="custom_rendering_summary">Colour supported symbols per event.</string>
     <string name="theme">تەما</string>
+    <string name="bold_symbols">Kalın semboller</string>
+    <string name="bold_symbols_summary">Desteklenen sembol kümelerindeki noktaları ve daireleri büyütür.</string>
     <string name="symbol_set">سەمبول سەتی</string>
     <string name="symbol_colour">سەمبول رنگی</string>
-    <string name="today_symbol_colour">بوكونكى سەمبول رنگی</string>
+    <string name="today_marking">بوكونكى بەلگە</string>
+    <string name="mixed_symbol_colour">ئارلاشمىش سەمبول رنگى</string>
     <string name="transparency">شفافلق</string>
     <string name="text_size">یازی بویودی</string>
     <!--configuration - about-->

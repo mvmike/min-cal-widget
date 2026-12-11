@@ -132,6 +132,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returns instanceCursors[1].zoneId
         every { cursor.getInt(5) } returns instanceCursors[1].status
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
+        every { cursor.getInt(7) } returns instanceCursors[1].eventColor
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -163,6 +164,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } throws RuntimeException("some weird error") andThen calendarCursors[1].displayName
         every { cursor.getInt(3) } returns calendarCursors[1].isPrimary
         every { cursor.getInt(4) } returns calendarCursors[1].isVisible
+        every { cursor.getInt(5) } returns calendarCursors[1].calendarColor
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)
@@ -196,6 +198,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returnsMany instanceCursors.map { it.zoneId }
         every { cursor.getInt(5) } returnsMany instanceCursors.map { it.status }
         every { cursor.getInt(6) } returnsMany instanceCursors.map { it.allDay }
+        every { cursor.getInt(7) } returnsMany instanceCursors.map { it.eventColor }
         justRun { cursor.close() }
         mockGetSystemZoneId()
 
@@ -257,6 +260,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } returnsMany calendarCursors.map { it.displayName }
         every { cursor.getInt(3) } returnsMany calendarCursors.map { it.isPrimary }
         every { cursor.getInt(4) } returnsMany calendarCursors.map { it.isVisible }
+        every { cursor.getInt(5) } returnsMany calendarCursors.map { it.calendarColor }
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)
@@ -297,6 +301,168 @@ internal class CalendarResolverTest : BaseTest() {
         verify { cursor.close() }
     }
 
+    @Test
+    fun getInstances_shouldFetchEventColours() {
+        val colouredInstances = listOf(
+            InstanceCursor(1, 10, 1657097518736, 1659775918428, "Europe/Moscow", ATTENDEE_STATUS_ACCEPTED, 0, eventColor = 0xFFFF0000.toInt()),
+            InstanceCursor(2, 20, 1657097518736, 1659775918428, "Europe/Moscow", ATTENDEE_STATUS_ACCEPTED, 0, eventColor = 0)
+        )
+        mockkStatic(CalendarContract.Instances::class)
+        every {
+            CalendarContract.Instances.query(context.contentResolver, instanceQueryFields, begin, end)
+        } returns cursor
+        every { cursor.moveToNext() } returnsMany colouredInstances.map { true }.plus(false)
+        every { cursor.getInt(0) } returnsMany colouredInstances.map { it.id }
+        every { cursor.getInt(1) } returnsMany colouredInstances.map { it.calendarId }
+        every { cursor.getLong(2) } returnsMany colouredInstances.map { it.start }
+        every { cursor.getLong(3) } returnsMany colouredInstances.map { it.end }
+        every { cursor.getString(4) } returnsMany colouredInstances.map { it.zoneId }
+        every { cursor.getInt(5) } returnsMany colouredInstances.map { it.status }
+        every { cursor.getInt(6) } returnsMany colouredInstances.map { it.allDay }
+        every { cursor.getInt(7) } returnsMany colouredInstances.map { it.eventColor }
+        justRun { cursor.close() }
+        mockGetSystemZoneId()
+
+        val result = CalendarResolver.getInstances(context, begin, end)
+
+        assertThat(result).containsExactlyInAnyOrder(
+            TimedInstance(
+                id = 1,
+                calendarId = 10,
+                isDeclined = false,
+                start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
+                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
+                color = 0xFFFF0000.toInt()
+            ),
+            TimedInstance(
+                id = 2,
+                calendarId = 20,
+                isDeclined = false,
+                start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
+                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
+                color = null
+            )
+        )
+        verify { context.contentResolver }
+        verify { CalendarResolver.getInstances(context, begin, end) }
+        verify(exactly = colouredInstances.size + 1) { cursor.moveToNext() }
+        verify { cursor.close() }
+    }
+
+    @Test
+    fun getCalendars_shouldFetchCalendarColours() {
+        val colouredCalendars = listOf(
+            CalendarCursor(1, "First Account", "Calendar 1", 1, 1, calendarColor = 0xFF215487.toInt()),
+            CalendarCursor(2, "First Account", "Calendar 2", 0, 1, calendarColor = 0)
+        )
+        every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
+        every {
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+        } returns cursor
+        every { cursor.moveToNext() } returnsMany colouredCalendars.map { true }.plus(false)
+        every { cursor.getInt(0) } returnsMany colouredCalendars.map { it.id }
+        every { cursor.getString(1) } returnsMany colouredCalendars.map { it.accountName }
+        every { cursor.getString(2) } returnsMany colouredCalendars.map { it.displayName }
+        every { cursor.getInt(3) } returnsMany colouredCalendars.map { it.isPrimary }
+        every { cursor.getInt(4) } returnsMany colouredCalendars.map { it.isVisible }
+        every { cursor.getInt(5) } returnsMany colouredCalendars.map { it.calendarColor }
+        justRun { cursor.close() }
+
+        val result = CalendarResolver.getCalendars(context)
+
+        assertThat(result).containsExactly(
+            Calendar(
+                id = 1,
+                accountName = "First Account",
+                displayName = "Calendar 1",
+                isPrimary = true,
+                isVisible = true,
+                color = 0xFF215487.toInt()
+            ),
+            Calendar(
+                id = 2,
+                accountName = "First Account",
+                displayName = "Calendar 2",
+                isPrimary = false,
+                isVisible = true,
+                color = null
+            )
+        )
+        verify { context.contentResolver }
+        verify { CalendarResolver.getCalendars(context) }
+        verify(exactly = colouredCalendars.size + 1) { cursor.moveToNext() }
+        verify { cursor.close() }
+    }
+
+    @Test
+    fun hasEventColours_shouldReturnWhetherCalendarProvidesEventColours() {
+        val eventColourCursor = mockk<Cursor>()
+        every {
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events._ID),
+                "calendar_id = ? AND eventColor != ?",
+                arrayOf("7", "0"),
+                null
+            )
+        } returns eventColourCursor
+        every { eventColourCursor.moveToFirst() } returns true
+        every { eventColourCursor.isNull(0) } returns false
+        justRun { eventColourCursor.close() }
+
+        val result = CalendarResolver.hasEventColours(context, 7)
+
+        assertThat(result).isTrue()
+        verify { context.contentResolver }
+        verify { CalendarResolver.hasEventColours(context, 7) }
+        verify { eventColourCursor.moveToFirst() }
+        verify { eventColourCursor.isNull(0) }
+        verify { eventColourCursor.close() }
+    }
+
+    @Test
+    fun hasEventColours_shouldReturnFalseWhenCalendarProvidesNoEventColours() {
+        val eventColourCursor = mockk<Cursor>()
+        every {
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events._ID),
+                "calendar_id = ? AND eventColor != ?",
+                arrayOf("7", "0"),
+                null
+            )
+        } returns eventColourCursor
+        every { eventColourCursor.moveToFirst() } returns false
+        justRun { eventColourCursor.close() }
+
+        val result = CalendarResolver.hasEventColours(context, 7)
+
+        assertThat(result).isFalse()
+        verify { context.contentResolver }
+        verify { CalendarResolver.hasEventColours(context, 7) }
+        verify { eventColourCursor.moveToFirst() }
+        verify { eventColourCursor.close() }
+    }
+
+    @Test
+    fun hasEventColours_shouldReturnFalseWhenQueryCannotBeExecuted() {
+        every {
+            context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events._ID),
+                "calendar_id = ? AND eventColor != ?",
+                arrayOf("7", "0"),
+                null
+            )
+        } throws RuntimeException("some exception when querying events")
+
+        val result = CalendarResolver.hasEventColours(context, 7)
+
+        assertThat(result).isFalse()
+        verify { context.contentResolver }
+        verify { CalendarResolver.hasEventColours(context, 7) }
+    }
+
     private data class InstanceCursor(
         val id: Int,
         val calendarId: Int,
@@ -304,7 +470,8 @@ internal class CalendarResolverTest : BaseTest() {
         val end: Long,
         val zoneId: String?,
         val status: Int,
-        val allDay: Int
+        val allDay: Int,
+        val eventColor: Int = 0
     )
 
     private data class CalendarCursor(
@@ -312,6 +479,7 @@ internal class CalendarResolverTest : BaseTest() {
         val accountName: String,
         val displayName: String,
         val isPrimary: Int,
-        val isVisible: Int
+        val isVisible: Int,
+        val calendarColor: Int = 0
     )
 }

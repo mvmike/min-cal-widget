@@ -163,14 +163,27 @@ class SettingsFragment :
             configurationItem = ColourConfigurationItem.InstancesColour,
             titleRes = R.string.symbol_colour,
             neutralButtonTextRes = R.string.system_accent.takeIf { isSystemAccentAvailable() },
-            neutralButtonColour = TextColour.SystemAccent
+            neutralButtonAction = { c, appWidgetId ->
+                ColourConfigurationItem.InstancesColour.set(c, appWidgetId, TextColour.SystemAccent)
+            }
         )
         fillColourPreference(
             context = context,
             configurationItem = ColourConfigurationItem.InstancesTodayColour,
-            titleRes = R.string.today_symbol_colour,
+            titleRes = R.string.today_marking,
             neutralButtonTextRes = R.string.default_colour,
-            neutralButtonColour = TextColour.InstancesTodayDefault
+            neutralButtonAction = { c, appWidgetId ->
+                ColourConfigurationItem.InstancesTodayColour.set(c, appWidgetId, TextColour.InstancesTodayDefault)
+            }
+        )
+        fillColourPreference(
+            context = context,
+            configurationItem = ColourConfigurationItem.EventsMixedColour,
+            titleRes = R.string.mixed_symbol_colour,
+            neutralButtonTextRes = R.string.default_colour,
+            neutralButtonAction = { c, appWidgetId ->
+                ColourConfigurationItem.EventsMixedColour.clear(c, appWidgetId)
+            }
         )
     }
 
@@ -179,7 +192,7 @@ class SettingsFragment :
         configurationItem: ColourConfigurationItem,
         titleRes: Int,
         neutralButtonTextRes: Int?,
-        neutralButtonColour: TextColour
+        neutralButtonAction: ((Context, Int) -> Unit)?
     ) = configurationItem.key.asPreference()?.setOnPreferenceClickListener {
         val builder = ColorPickerDialog
             .Builder(context)
@@ -208,13 +221,9 @@ class SettingsFragment :
             builder.colorPickerView.setInitialColor(GraphicResolver.getColour(context, it))
         }
 
-        if (neutralButtonTextRes != null) {
+        if (neutralButtonTextRes != null && neutralButtonAction != null) {
             builder.setNeutralButton(neutralButtonTextRes) { _, _ ->
-                configurationItem.set(
-                    context,
-                    appWidgetId,
-                    neutralButtonColour
-                )
+                neutralButtonAction.invoke(context, appWidgetId)
             }
         }
 
@@ -264,6 +273,7 @@ class SettingsFragment :
 
         updateColourPreference(context, ColourConfigurationItem.InstancesColour)
         updateColourPreference(context, ColourConfigurationItem.InstancesTodayColour)
+        updateColourPreference(context, ColourConfigurationItem.EventsMixedColour)
 
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.isChecked = it.get(context, appWidgetId)
@@ -303,7 +313,10 @@ class SettingsFragment :
         BooleanConfigurationItem.ShowDeclinedEvents,
         BooleanConfigurationItem.FocusOnCurrentWeek,
         BooleanConfigurationItem.ShowWeekNumber,
-        BooleanConfigurationItem.AllowPagination
+        BooleanConfigurationItem.AllowPagination,
+        BooleanConfigurationItem.EnableColorSupport,
+        BooleanConfigurationItem.CustomRendering,
+        BooleanConfigurationItem.BoldSymbols
     )
 
     private fun percentageConfigurationItems() = setOf(

@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Odaberite vidljive kalendare</string>
     <string name="visible_calendar_selection_default">"Zadani vidljivi kalendari"</string>
     <string name="visible_calendar_selection_custom">"Prilagođeni odabir"</string>
+    <string name="calendar_colour">Boja kalendara</string>
+    <string name="reset_calendar_colour">Poništi boju</string>
+    <string name="show_event_colours">Prikaži boje događaja</string>
     <!--configuration - appearance-->
     <string name="appearance">Izgled</string>
+    <string name="enable_color_support">Omogući podršku za boje</string>
+    <string name="custom_rendering">Prilagođeni prikaz</string>
+    <string name="custom_rendering_summary">Obojite podržane simbole za svaki događaj.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Podebljani simboli</string>
+    <string name="bold_symbols_summary">Povećava točke i krugove u podržanim skupovima simbola.</string>
     <string name="symbol_set">Skup simbola</string>
     <string name="symbol_colour">Boja simbola</string>
-    <string name="today_symbol_colour">Boja današnjih simbola</string>
+    <string name="today_marking">Današnja oznaka</string>
+    <string name="mixed_symbol_colour">Boja miješanih simbola</string>
     <string name="transparency">Prozirnost</string>
     <string name="text_size">Veličina teksta</string>
     <!--configuration - about-->

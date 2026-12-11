@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">ਦਿਖਾਈ ਦੇਣ ਵਾਲੇ ਕੈਲੰਡਰ ਚੁਣੋ</string>
     <string name="visible_calendar_selection_default">"ਡਿਫੌਲਟ ਦਿਖਾਈ ਦੇਣ ਵਾਲੇ ਕੈਲੰਡਰ"</string>
     <string name="visible_calendar_selection_custom">"ਕਸਟਮ ਚੋਣ"</string>
+    <string name="calendar_colour">ਕੈਲੰਡਰ ਦਾ ਰੰਗ</string>
+    <string name="reset_calendar_colour">ਰੰਗ ਮੁੜ ਸੈੱਟ ਕਰੋ</string>
+    <string name="show_event_colours">ਘਟਨਾਵਾਂ ਦੇ ਰੰਗ ਵੇਖੋ</string>
     <!--configuration - appearance-->
     <string name="appearance">ਵੇਖਣ</string>
+    <string name="enable_color_support">ਰੰਗ ਸਹਾਇਤਾ ਚਾਲੂ ਕਰੋ</string>
+    <string name="custom_rendering">ਕਸਟਮ ਰੈਂਡਰਿੰਗ</string>
+    <string name="custom_rendering_summary">ਹਰ ਘਟਨਾ ਲਈ ਸਮਰਥਿਤ ਚਿੰਨ੍ਹਾਂ ਨੂੰ ਰੰਗੋ।</string>
     <string name="theme">ਥੀਮ</string>
+    <string name="bold_symbols">ਮੋਟੇ ਚਿੰਨ੍ਹ</string>
+    <string name="bold_symbols_summary">ਸਮਰਥਿਤ ਚਿੰਨ੍ਹ ਸਮੂਹਾਂ ਵਿੱਚ ਬਿੰਦੀਆਂ ਅਤੇ ਚੱਕਰਾਂ ਨੂੰ ਵੱਡਾ ਕਰਦਾ ਹੈ।</string>
     <string name="symbol_set">ਚਿੰਨ੍ਹ</string>
     <string name="symbol_colour">ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>
-    <string name="today_symbol_colour">ਅੱਜ ਦੇ ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>
+    <string name="today_marking">ਅੱਜ ਦੀ ਨਿਸ਼ਾਨਦੇਹੀ</string>
+    <string name="mixed_symbol_colour">ਮਿਸ਼ਰਤ ਚਿੰਨ੍ਹਾਂ ਦਾ ਰੰਗ</string>
     <string name="transparency">ਪਾਰਦਰਸ਼ਤਾ</string>
     <string name="text_size">ਟੈਕਸਟ ਦਾ ਆਕਾਰ</string>
     <!--configuration - about-->

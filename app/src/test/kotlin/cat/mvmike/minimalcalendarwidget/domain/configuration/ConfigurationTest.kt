@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.R
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -79,6 +80,75 @@ internal class ConfigurationTest : BaseTest() {
 
             assertThat(result).isEqualTo(showDeclinedEvents)
             verifyShowDeclinedEvents()
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getCustomRendering_shouldDefaultToEnabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.CustomRendering.key, true)
+            } returns true
+
+            val result = BooleanConfigurationItem.CustomRendering.get(context, appWidgetId)
+
+            assertThat(result).isTrue()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.CustomRendering.key, true) }
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getBoldSymbols_shouldDefaultToDisabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.BoldSymbols.key, false)
+            } returns false
+
+            val result = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
+
+            assertThat(result).isFalse()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.BoldSymbols.key, false) }
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getBoldSymbols_shouldReturnSharedPreferencesValue(boldSymbols: Boolean) {
+            mockBoldSymbols(boldSymbols)
+
+            val result = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(boldSymbols)
+            verifyBoldSymbols()
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getEnableColorSupport_shouldReturnSharedPreferencesValue(enableColorSupport: Boolean) {
+            mockEnableColorSupport(enableColorSupport)
+
+            val result = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(enableColorSupport)
+            verifyEnableColorSupport()
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getEnableColorSupport_shouldDefaultToEnabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.EnableColorSupport.key, true)
+            } returns true
+
+            val result = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+
+            assertThat(result).isTrue()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.EnableColorSupport.key, true) }
             verify { editor wasNot Called }
         }
 
@@ -321,7 +391,10 @@ internal class ConfigurationTest : BaseTest() {
             of(EnumConfigurationItem.WidgetTheme, listOf("DARK", "LIGHT")),
             of(EnumConfigurationItem.WidgetCalendar, listOf("GREGORIAN", "HOLOCENE")),
             of(EnumConfigurationItem.FirstDayOfWeek, listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")),
-            of(EnumConfigurationItem.InstancesSymbolSet, listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "NONE"))
+            of(
+                EnumConfigurationItem.InstancesSymbolSet,
+                listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "BRAILLE", "BRAILLE_COLUMNS", "NONE")
+            )
         )
 
         private fun getEnumConfigurationItemsWithValue() = listOf(
@@ -456,6 +529,18 @@ internal class ConfigurationTest : BaseTest() {
             verify { editor.apply() }
         }
 
+        @Test
+        fun clearColourConfigurationItem_shouldRemoveStoredValue() {
+            mockSharedPreferences()
+
+            ColourConfigurationItem.EventsMixedColour.clear(context, appWidgetId)
+
+            verifySharedPreferencesAccess()
+            verifySharedPreferencesEdit()
+            verify { editor.remove(ColourConfigurationItem.EventsMixedColour.key) }
+            verify { editor.apply() }
+        }
+
         private fun getInstancesColours() = listOf(
             TextColour.SystemAccent,
             TextColour.CustomHex("#FF123456")
@@ -465,6 +550,101 @@ internal class ConfigurationTest : BaseTest() {
             TextColour.InstancesTodayDefault,
             TextColour.CustomHex("#FF123456")
         )
+    }
+
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    inner class CalendarColourConfigurationItems {
+
+        @Test
+        fun getCalendarColourOverride_shouldReturnNullWhenNothingIsStored() {
+            mockSharedPreferences()
+            every { sharedPreferences.getString(calendarColourOverride.key, null) } returns null
+
+            val result = calendarColourOverride.get(context, appWidgetId)
+
+            assertThat(result).isNull()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getString(calendarColourOverride.key, null) }
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getCalendarColourOverride_shouldReturnHexColourForStoredValue() {
+            mockSharedPreferences()
+            every { sharedPreferences.getString(calendarColourOverride.key, null) } returns "#FF123456"
+
+            val result = calendarColourOverride.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(Colour.Hex("#FF123456"))
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getString(calendarColourOverride.key, null) }
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun getCalendarColourOverride_shouldReturnNullForInvalidStoredValue() {
+            mockSharedPreferences()
+            every { sharedPreferences.getString(calendarColourOverride.key, null) } returns "not a colour"
+
+            val result = calendarColourOverride.get(context, appWidgetId)
+
+            assertThat(result).isNull()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getString(calendarColourOverride.key, null) }
+            verify { editor wasNot Called }
+        }
+
+        @Test
+        fun setCalendarColourOverride_shouldPersistUppercasedHexColour() {
+            mockSharedPreferences()
+            every { editor.putString(calendarColourOverride.key, "#FF123456") } returns editor
+
+            calendarColourOverride.set(context, appWidgetId, Colour.Hex("#ff123456"))
+
+            verifySharedPreferencesAccess()
+            verifySharedPreferencesEdit()
+            verify { editor.putString(calendarColourOverride.key, "#FF123456") }
+            verify { editor.apply() }
+        }
+
+        @Test
+        fun resetCalendarColourOverride_shouldRemoveStoredValue() {
+            mockSharedPreferences()
+
+            calendarColourOverride.reset(context, appWidgetId)
+
+            verifySharedPreferencesAccess()
+            verifySharedPreferencesEdit()
+            verify { editor.remove(calendarColourOverride.key) }
+            verify { editor.apply() }
+        }
+
+        @Test
+        fun getEventsMixedColour_shouldFallBackToInstancesColourWhenNothingIsStored() {
+            mockInstancesColour(TextColour.CustomHex("#FF00CCCC"))
+            every { sharedPreferences.getString(ColourConfigurationItem.EventsMixedColour.key, null) } returns null
+
+            val result = ColourConfigurationItem.EventsMixedColour.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(TextColour.CustomHex("#FF00CCCC"))
+            verifyInstancesColour(ColourConfigurationItem.EventsMixedColour)
+            verifyInstancesColour()
+        }
+
+        @Test
+        fun getEventsMixedColour_shouldReturnStoredValue() {
+            mockInstancesColour(TextColour.CustomHex("#FF00CCCC"))
+            mockInstancesColour(TextColour.CustomHex("#FFABCDEF"), ColourConfigurationItem.EventsMixedColour)
+
+            val result = ColourConfigurationItem.EventsMixedColour.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(TextColour.CustomHex("#FFABCDEF"))
+            verifyInstancesColour(ColourConfigurationItem.EventsMixedColour)
+            verifyInstancesColour()
+        }
+
+        private val calendarColourOverride = CalendarColourConfigurationItem.CalendarColourOverride(7)
     }
 
     @ParameterizedTest
@@ -647,11 +827,13 @@ internal class ConfigurationTest : BaseTest() {
 
     private fun getConfigurationItemsWithPersistedKey() = listOf(
         of(BooleanConfigurationItem.CalendarVisibilitySelection(7), "CALENDAR_VISIBILITY_SELECTION_7"),
+        of(BooleanConfigurationItem.CalendarEventColourSelection(7), "CALENDAR_EVENT_COLOUR_SELECTION_7"),
         of(BooleanConfigurationItem.DefaultVisibleCalendars, "DEFAULT_VISIBLE_CALENDARS"),
         of(BooleanConfigurationItem.ShowDeclinedEvents, "SHOW_DECLINED_EVENTS"),
         of(BooleanConfigurationItem.FocusOnCurrentWeek, "FOCUS_ON_CURRENT_WEEK"),
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
+        of(BooleanConfigurationItem.EnableColorSupport, "ENABLE_COLOR_SUPPORT"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),
@@ -659,6 +841,9 @@ internal class ConfigurationTest : BaseTest() {
         of(EnumConfigurationItem.InstancesSymbolSet, "INSTANCES_SYMBOL_SET"),
         of(ColourConfigurationItem.InstancesColour, "INSTANCES_COLOUR"),
         of(ColourConfigurationItem.InstancesTodayColour, "INSTANCES_TODAY_COLOUR"),
+        of(ColourConfigurationItem.EventsMixedColour, "EVENTS_MIXED_COLOUR"),
+        of(BooleanConfigurationItem.CustomRendering, "EVENT_COLOURS"),
+        of(CalendarColourConfigurationItem.CalendarColourOverride(7), "CALENDAR_COLOUR_OVERRIDE_7"),
         of(PercentageConfigurationItem.WidgetTransparency, "WIDGET_TRANSPARENCY"),
         of(PercentageConfigurationItem.WidgetTextSize, "WIDGET_TEXT_SIZE")
     )

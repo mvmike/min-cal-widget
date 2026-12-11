@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Selecteer zichtbare kalenders</string>
     <string name="visible_calendar_selection_default">"Standaard zichtbare kalenders"</string>
     <string name="visible_calendar_selection_custom">"Aangepaste selectie"</string>
+    <string name="calendar_colour">Agendakleur</string>
+    <string name="reset_calendar_colour">Kleur herstellen</string>
+    <string name="show_event_colours">Gebeurteniskleuren weergeven</string>
     <!--configuration - appearance-->
     <string name="appearance">Udseende</string>
+    <string name="enable_color_support">Kleurondersteuning inschakelen</string>
+    <string name="custom_rendering">Aangepaste weergave</string>
+    <string name="custom_rendering_summary">Ondersteunde symbolen per afspraak kleuren.</string>
     <string name="theme">Thema</string>
+    <string name="bold_symbols">Vette symbolen</string>
+    <string name="bold_symbols_summary">Vergroot stippen en cirkels in ondersteunde symboolsets.</string>
     <string name="symbol_set">Symboolset</string>
     <string name="symbol_colour">Symboolkleur</string>
-    <string name="today_symbol_colour">Symboolkleur van vandaag</string>
+    <string name="today_marking">Markering van vandaag</string>
+    <string name="mixed_symbol_colour">Gemengde symboolkleur</string>
     <string name="transparency">Transparantie</string>
     <string name="text_size">Lettergrootte</string>
     <!--configuration - about-->

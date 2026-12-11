@@ -17,12 +17,21 @@
     <string name="visible_calendar_selection">Select visible calendars</string>
     <string name="visible_calendar_selection_default">"Default visible calendars"</string>
     <string name="visible_calendar_selection_custom">"Custom selection"</string>
+    <string name="calendar_colour">Calendar colour</string>
+    <string name="reset_calendar_colour">Reset colour</string>
+    <string name="show_event_colours">Show event colours</string>
     <!--configuration - appearance-->
     <string name="appearance">Appearance</string>
+    <string name="enable_color_support">Enable color support</string>
+    <string name="custom_rendering">Custom rendering</string>
+    <string name="custom_rendering_summary">Colour supported symbols per event.</string>
+    <string name="bold_symbols">Bold symbols</string>
+    <string name="bold_symbols_summary">Enlarge dots and circles in supported symbol sets.</string>
     <string name="theme">Theme</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>
-    <string name="today_symbol_colour">Today\'s symbol colour</string>
+    <string name="today_marking">Today\'s marking</string>
+    <string name="mixed_symbol_colour">Mixed symbol colour</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

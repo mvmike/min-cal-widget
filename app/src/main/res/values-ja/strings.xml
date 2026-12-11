@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">表示するカレンダーを選択</string>
     <string name="visible_calendar_selection_default">"デフォルトの表示カレンダー"</string>
     <string name="visible_calendar_selection_custom">"カスタム選択"</string>
+    <string name="calendar_colour">カレンダーの色</string>
+    <string name="reset_calendar_colour">色をリセット</string>
+    <string name="show_event_colours">予定の色を表示</string>
     <!--configuration - appearance-->
     <string name="appearance">外観</string>
+    <string name="enable_color_support">色のサポートを有効にする</string>
+    <string name="custom_rendering">カスタム描画</string>
+    <string name="custom_rendering_summary">対応シンボルを予定ごとに色付けします。</string>
     <string name="theme">テーマ</string>
+    <string name="bold_symbols">太字の記号</string>
+    <string name="bold_symbols_summary">対応する記号セットの点と円を大きくします。</string>
     <string name="symbol_set">予定のシンボル</string>
     <string name="symbol_colour">シンボルの色</string>
-    <string name="today_symbol_colour">今日のシンボルの色</string>
+    <string name="today_marking">今日のマーキング</string>
+    <string name="mixed_symbol_colour">混合シンボルの色</string>
     <string name="transparency">透明度</string>
     <string name="text_size">テキストサイズ</string>
     <!--configuration - about-->

@@ -16,12 +16,21 @@
     <string name="visible_calendar_selection">Hautatu ikusgai dauden egutegiak</string>
     <string name="visible_calendar_selection_default">"Lehenetsitako ikusgai dauden egutegiak"</string>
     <string name="visible_calendar_selection_custom">"Hautapen pertsonalizatua"</string>
+    <string name="calendar_colour">Egutegi kolorea</string>
+    <string name="reset_calendar_colour">Berrezarri kolorea</string>
+    <string name="show_event_colours">Erakutsi gertaeren koloreak</string>
     <!--configuration - appearance-->
     <string name="appearance">Itxura</string>
+    <string name="enable_color_support">Gaitu kolore-euskarria</string>
+    <string name="custom_rendering">Errendatze pertsonalizatua</string>
+    <string name="custom_rendering_summary">Koloreztatu onartutako sinboloak gertaera bakoitzeko.</string>
     <string name="theme">Gaia</string>
+    <string name="bold_symbols">Ikur lodiak</string>
+    <string name="bold_symbols_summary">Handitu onartutako ikur-multzoetako puntuak eta zirkuluak.</string>
     <string name="symbol_set">Sinbolo multzoa</string>
     <string name="symbol_colour">Sinbolo kolorea</string>
-    <string name="today_symbol_colour">Gaurko sinbolo kolorea</string>
+    <string name="today_marking">Gaurko marka</string>
+    <string name="mixed_symbol_colour">Nahastutako sinbolo kolorea</string>
     <string name="transparency">Gardentasuna</string>
     <string name="text_size">Testuaren tamaina</string>
     <!--configuration - about-->
