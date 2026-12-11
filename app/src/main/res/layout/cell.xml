@@ -6,4 +6,4 @@
     android:layout_weight="1"
     android:fontFamily="sans-serif-light"
     android:gravity="center"
-    android:textSize="12sp" />
+    android:textSize="@dimen/cell_text_size" />

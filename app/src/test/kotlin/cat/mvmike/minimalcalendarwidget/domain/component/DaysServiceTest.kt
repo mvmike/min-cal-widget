@@ -263,9 +263,11 @@ internal class DaysServiceTest : BaseTest() {
             } else {
                 expectedFixtureColour(testProperties, date)
             }
-            val shouldUseBoldRendering = testProperties.boldSymbols &&
-                testProperties.instancesSymbolSet.supportsBoldRendering &&
-                expectedDayProperties.instancesSymbol.isNotBlank()
+            val boldInstanceCount = (1..testProperties.instancesSymbolSet.maxInstances)
+                .firstOrNull {
+                    testProperties.instancesSymbolSet.get(it).toString() == expectedDayProperties.instancesSymbol
+                }?.takeIf { testProperties.boldSymbols && testProperties.instancesSymbolSet.supportsBoldRendering }
+            val shouldUseBoldRendering = boldInstanceCount != null
             val instancesSymbolViewExpected = when {
                 expectedSymbolRowColours != null -> true
                 testProperties.instancesSymbolSet == SymbolSet.NONE -> false
@@ -310,7 +312,7 @@ internal class DaysServiceTest : BaseTest() {
                         GraphicResolver.createBoldSymbol(
                             context = context,
                             symbolSet = testProperties.instancesSymbolSet,
-                            instanceCount = any(),
+                            instanceCount = requireNotNull(boldInstanceCount),
                             colour = expectedSymbolColour,
                             relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize
                         )
@@ -327,7 +329,7 @@ internal class DaysServiceTest : BaseTest() {
                         colours = rowColours,
                         ringColour = ringColour,
                         relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
-                        stretchToCell = testProperties.boldSymbols && testProperties.instancesSymbolSet.supportsBoldRendering
+                        bold = shouldUseBoldRendering
                     )
                 }
                 GraphicResolver.addDayToDaysRow(
@@ -936,7 +938,9 @@ internal class DaysServiceTest : BaseTest() {
                 expectedInstancesQueryEndEpochMillis = 1546808400000,
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_MINIMAL_default_visible_calendars.csv"
             )
-        ).map {
+        ).flatMap {
+            if (it.expectedDaySpanColours.isNotEmpty()) listOf(it, it.copy(boldSymbols = true)) else listOf(it)
+        }.map {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay
                 Variant.WEEK -> it.expectedFirstDay.plusWeeks(1)

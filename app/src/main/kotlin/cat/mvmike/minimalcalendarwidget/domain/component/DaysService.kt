@@ -154,7 +154,7 @@ object DaysService {
                 val hasMixedColours = instanceColours.distinct().size > 1
                 val useBoldRendering = boldSymbols &&
                     instancesSymbolSet.supportsBoldRendering &&
-                    dayInstances.isNotEmpty()
+                    dayInstances.size in 1..instancesSymbolSet.maxInstances
                 val symbolColour = when {
                     hasMixedColours -> eventsMixedColour.getInstancesColour(widgetTheme)
                     else -> instanceColours.firstOrNull() ?: defaultInstancesColour
@@ -173,7 +173,7 @@ object DaysService {
                             colours = instanceColours,
                             ringColour = eventsMixedColour.getInstancesColour(widgetTheme),
                             relativeSize = symbolSize,
-                            stretchToCell = useBoldRendering
+                            bold = useBoldRendering
                         )
                         instancesSymbolCell = null
                     }
