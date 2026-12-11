@@ -27,24 +27,28 @@ enum class SymbolSet(
     private val values: CharArray,
     val instanceMode: InstanceMode,
     val maxInstances: Int,
+    val supportsBoldRendering: Boolean = false,
     // Each digit is an event index, listed in its visual row from left to right.
     private val arrangements: List<String>? = null
 ) {
     MINIMAL(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 4,
+        supportsBoldRendering = true,
         values = charArrayOf('·', '∶', '∴', '∷', '◇', '◈'),
         arrangements = listOf("0", "0\n1", "0\n12", "01\n23")
     ),
     VERTICAL(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 4,
+        supportsBoldRendering = true,
         values = charArrayOf('·', '∶', '⁝', '⁞', '|'),
         arrangements = listOf("0", "0\n1", "0\n1\n2", "0\n1\n2\n3")
     ),
     CIRCLES(
         instanceMode = InstanceMode.WEDGES,
         maxInstances = 4,
+        supportsBoldRendering = true,
         values = charArrayOf('◔', '◑', '◕', '●', '๑')
     ),
     BLOCKS(
@@ -73,6 +77,7 @@ enum class SymbolSet(
     BRAILLE(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 8,
+        supportsBoldRendering = true,
         values = charArrayOf('⠁', '⠉', '⠋', '⠛', '⠟', '⠿', '⡿', '⣿', '⧗'),
         arrangements = listOf(
             "0",
@@ -88,6 +93,7 @@ enum class SymbolSet(
     BRAILLE_COLUMNS(
         instanceMode = InstanceMode.DOTS,
         maxInstances = 8,
+        supportsBoldRendering = true,
         values = charArrayOf('⠁', '⠃', '⠇', '⡇', '⡏', '⡟', '⡿', '⣿', '⧗'),
         arrangements = listOf(
             "0",

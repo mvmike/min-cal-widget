@@ -25,6 +25,8 @@
     <string name="enable_color_support">Enable color support</string>
     <string name="custom_rendering">Custom rendering</string>
     <string name="custom_rendering_summary">Colour supported symbols per event.</string>
+    <string name="bold_symbols">Bold symbols</string>
+    <string name="bold_symbols_summary">Enlarge dots and circles in supported symbol sets.</string>
     <string name="theme">Theme</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>

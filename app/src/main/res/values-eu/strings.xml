@@ -25,6 +25,8 @@
     <string name="custom_rendering">Errendatze pertsonalizatua</string>
     <string name="custom_rendering_summary">Koloreztatu onartutako sinboloak gertaera bakoitzeko.</string>
     <string name="theme">Gaia</string>
+    <string name="bold_symbols">Ikur lodiak</string>
+    <string name="bold_symbols_summary">Handitu onartutako ikur-multzoetako puntuak eta zirkuluak.</string>
     <string name="symbol_set">Sinbolo multzoa</string>
     <string name="symbol_colour">Sinbolo kolorea</string>
     <string name="today_marking">Gaurko marka</string>

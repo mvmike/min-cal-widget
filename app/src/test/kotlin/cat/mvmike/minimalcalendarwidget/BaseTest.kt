@@ -276,6 +276,12 @@ open class BaseTest {
     protected fun verifyCustomRendering(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.CustomRendering, appWidgetId)
 
+    protected fun mockBoldSymbols(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, enabled, appWidgetId)
+
+    protected fun verifyBoldSymbols(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, appWidgetId)
+
     protected fun mockEnableColorSupport(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.EnableColorSupport, enabled, appWidgetId)
 

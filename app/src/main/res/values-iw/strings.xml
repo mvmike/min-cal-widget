@@ -25,6 +25,8 @@
     <string name="custom_rendering">תצוגה מותאמת אישית</string>
     <string name="custom_rendering_summary">צביעת סמלים נתמכים לפי כל אירוע.</string>
     <string name="theme">עיצוב</string>
+    <string name="bold_symbols">סמלים מודגשים</string>
+    <string name="bold_symbols_summary">הגדלת הנקודות והעיגולים בערכות הסמלים הנתמכות.</string>
     <string name="symbol_set">סט סמלים</string>
     <string name="symbol_colour">צבע הסמל</string>
     <string name="today_marking">סימון של היום</string>

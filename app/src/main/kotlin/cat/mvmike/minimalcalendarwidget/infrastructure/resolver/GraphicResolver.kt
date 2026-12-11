@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.SpannableString
@@ -14,6 +15,7 @@ import android.text.style.AlignmentSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.RemoteViews
@@ -27,6 +29,10 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.InstanceMode
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 
 object GraphicResolver {
+
+    private const val FULL_CELL_SYMBOL_SOURCE_SIZE_SP = 20f
+    private const val BOLD_DOT_CANVAS_SIZE_DP = 16f
+    private const val BOLD_DOT_GAP_PX = 1.5f
 
     // ADD VISUAL COMPONENTS TO WIDGET
 
@@ -152,30 +158,140 @@ object GraphicResolver {
         symbolSet: SymbolSet,
         colours: List<Colour.Hex>,
         ringColour: Colour,
-        relativeSize: Float
+        relativeSize: Float,
+        stretchToCell: Boolean = false
     ): RemoteViews {
         val glyph = symbolSet.get(colours.size).toString()
+        if (stretchToCell && symbolSet.instanceMode == InstanceMode.DOTS) {
+            return createBoldDotSymbol(
+                context = context,
+                symbolSet = symbolSet,
+                instanceCount = colours.size,
+                colours = colours.map { getColour(it) },
+                glyph = glyph
+            )
+        }
         val cell = Cell(glyph, ringColour, relativeSize, bold = true)
+        val bitmap = createGlyphBitmap(
+            context = context,
+            cell = cell,
+            textColour = Color.WHITE,
+            sourceTextSizeSp = FULL_CELL_SYMBOL_SOURCE_SIZE_SP.takeIf { stretchToCell },
+            includeOverflowHeight = !stretchToCell
+        )
+        colourGlyph(bitmap, symbolSet, colours.map { getColour(it) }, getColour(context, ringColour))
+
+        return getById(context, getInstanceSymbolLayout(symbolSet, stretchToCell)).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+            setContentDescription(R.id.cell, glyph)
+        }
+    }
+
+    /** Render a supported symbol at the full size of its day cell. */
+    fun createBoldSymbol(
+        context: Context,
+        symbolSet: SymbolSet,
+        instanceCount: Int,
+        colour: Colour,
+        relativeSize: Float
+    ): RemoteViews {
+        val glyph = symbolSet.get(instanceCount).toString()
+        val instanceRows = symbolSet.getInstanceRows(instanceCount)
+        if (symbolSet.instanceMode == InstanceMode.DOTS && instanceRows != null) {
+            return createBoldDotSymbol(
+                context = context,
+                symbolSet = symbolSet,
+                instanceCount = instanceCount,
+                colours = List(instanceCount) { getColour(context, colour) },
+                glyph = glyph
+            )
+        }
+        val bitmap = createGlyphBitmap(
+            context = context,
+            cell = Cell(glyph, colour, relativeSize, bold = true),
+            textColour = getColour(context, colour),
+            sourceTextSizeSp = FULL_CELL_SYMBOL_SOURCE_SIZE_SP,
+            includeOverflowHeight = false
+        )
+        return getById(context, R.layout.instance_symbol_full_cell).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+            setContentDescription(R.id.cell, glyph)
+        }
+    }
+
+    private fun createBoldDotSymbol(
+        context: Context,
+        symbolSet: SymbolSet,
+        instanceCount: Int,
+        colours: List<Int>,
+        glyph: String
+    ): RemoteViews {
+        val rows = requireNotNull(symbolSet.getInstanceRows(instanceCount))
+        val maxRows = requireNotNull(symbolSet.getInstanceRows(symbolSet.maxInstances))
+        val maxColumns = maxRows.maxOf { it.size }
+        val densityScale = context.resources.displayMetrics.density
+        val canvasSize = (BOLD_DOT_CANVAS_SIZE_DP * densityScale).toInt().coerceAtLeast(1)
+        val dotSize = minOf(
+            (canvasSize - BOLD_DOT_GAP_PX * (maxColumns - 1)) / maxColumns,
+            (canvasSize - BOLD_DOT_GAP_PX * (maxRows.size - 1)) / maxRows.size
+        )
+        val bitmap = Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888)
+        bitmap.density = context.resources.displayMetrics.densityDpi
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rowsHeight = rows.size * dotSize + (rows.size - 1) * BOLD_DOT_GAP_PX
+        val top = (canvasSize - rowsHeight) / 2f
+        rows.forEachIndexed { rowIndex, row ->
+            val rowWidth = row.size * dotSize + (row.size - 1) * BOLD_DOT_GAP_PX
+            val left = (canvasSize - rowWidth) / 2f
+            row.forEachIndexed { columnIndex, instanceIndex ->
+                paint.color = colours[instanceIndex]
+                canvas.drawCircle(
+                    left + columnIndex * (dotSize + BOLD_DOT_GAP_PX) + dotSize / 2f,
+                    top + rowIndex * (dotSize + BOLD_DOT_GAP_PX) + dotSize / 2f,
+                    dotSize / 2f,
+                    paint
+                )
+            }
+        }
+        return getById(context, R.layout.instance_symbol_bold_dots).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+            setContentDescription(R.id.cell, glyph)
+        }
+    }
+
+    private fun getInstanceSymbolLayout(
+        symbolSet: SymbolSet,
+        expanded: Boolean
+    ) = when {
+        !expanded -> R.layout.instance_symbol
+        symbolSet.instanceMode == InstanceMode.DOTS -> R.layout.instance_symbol_bold_dots
+        else -> R.layout.instance_symbol_full_cell
+    }
+
+    private fun createGlyphBitmap(
+        context: Context,
+        cell: Cell,
+        textColour: Int,
+        sourceTextSizeSp: Float? = null,
+        includeOverflowHeight: Boolean
+    ): Bitmap {
         val textView = (LayoutInflater.from(context).inflate(R.layout.cell, null) as TextView).apply {
+            sourceTextSizeSp?.let { setTextSize(TypedValue.COMPLEX_UNIT_SP, it) }
             text = cell.styledText()
-            setTextColor(Color.WHITE)
+            setTextColor(textColour)
             measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
             // Some fallback glyphs (notably blocks) extend below the font's measured line box.
-            val extraHeight = 2 * textSize.toInt()
+            val extraHeight = if (includeOverflowHeight) 2 * textSize.toInt() else 0
             measure(
                 View.MeasureSpec.makeMeasureSpec(measuredWidth, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(measuredHeight + extraHeight, View.MeasureSpec.EXACTLY)
             )
             layout(0, 0, measuredWidth, measuredHeight)
         }
-        val bitmap = Bitmap.createBitmap(textView.width, textView.height, Bitmap.Config.ARGB_8888)
-        bitmap.density = context.resources.displayMetrics.densityDpi
-        textView.draw(Canvas(bitmap))
-        colourGlyph(bitmap, symbolSet, colours.map { getColour(it) }, getColour(context, ringColour))
-
-        return getById(context, R.layout.instance_symbol).apply {
-            setImageViewBitmap(R.id.cell, bitmap)
-            setContentDescription(R.id.cell, glyph)
+        return Bitmap.createBitmap(textView.width, textView.height, Bitmap.Config.ARGB_8888).also { bitmap ->
+            bitmap.density = context.resources.displayMetrics.densityDpi
+            textView.draw(Canvas(bitmap))
         }
     }
 

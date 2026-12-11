@@ -25,6 +25,8 @@
     <string name="custom_rendering">ਕਸਟਮ ਰੈਂਡਰਿੰਗ</string>
     <string name="custom_rendering_summary">ਹਰ ਘਟਨਾ ਲਈ ਸਮਰਥਿਤ ਚਿੰਨ੍ਹਾਂ ਨੂੰ ਰੰਗੋ।</string>
     <string name="theme">ਥੀਮ</string>
+    <string name="bold_symbols">ਮੋਟੇ ਚਿੰਨ੍ਹ</string>
+    <string name="bold_symbols_summary">ਸਮਰਥਿਤ ਚਿੰਨ੍ਹ ਸਮੂਹਾਂ ਵਿੱਚ ਬਿੰਦੀਆਂ ਅਤੇ ਚੱਕਰਾਂ ਨੂੰ ਵੱਡਾ ਕਰਦਾ ਹੈ।</string>
     <string name="symbol_set">ਚਿੰਨ੍ਹ</string>
     <string name="symbol_colour">ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>
     <string name="today_marking">ਅੱਜ ਦੀ ਨਿਸ਼ਾਨਦੇਹੀ</string>

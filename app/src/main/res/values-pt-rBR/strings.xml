@@ -25,6 +25,8 @@
     <string name="custom_rendering">Renderização personalizada</string>
     <string name="custom_rendering_summary">Colorir símbolos compatíveis para cada evento.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Símbolos em negrito</string>
+    <string name="bold_symbols_summary">Amplia os pontos e círculos nos conjuntos de símbolos compatíveis.</string>
     <string name="symbol_set">Símbolos tipo</string>
     <string name="symbol_colour">Símbolos cor</string>
     <string name="today_marking">Marcação de hoje</string>

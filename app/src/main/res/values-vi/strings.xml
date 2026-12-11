@@ -25,6 +25,8 @@
     <string name="custom_rendering">Kết xuất tùy chỉnh</string>
     <string name="custom_rendering_summary">Tô màu các biểu tượng được hỗ trợ cho từng sự kiện.</string>
     <string name="theme">Chủ đề</string>
+    <string name="bold_symbols">Ký hiệu đậm</string>
+    <string name="bold_symbols_summary">Phóng to dấu chấm và hình tròn trong các bộ ký hiệu được hỗ trợ.</string>
     <string name="symbol_set">Bộ ký hiệu</string>
     <string name="symbol_colour">Màu ký hiệu</string>
     <string name="today_marking">Đánh dấu hôm nay</string>

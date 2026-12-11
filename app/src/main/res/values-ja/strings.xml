@@ -25,6 +25,8 @@
     <string name="custom_rendering">カスタム描画</string>
     <string name="custom_rendering_summary">対応シンボルを予定ごとに色付けします。</string>
     <string name="theme">テーマ</string>
+    <string name="bold_symbols">太字の記号</string>
+    <string name="bold_symbols_summary">対応する記号セットの点と円を大きくします。</string>
     <string name="symbol_set">予定のシンボル</string>
     <string name="symbol_colour">シンボルの色</string>
     <string name="today_marking">今日のマーキング</string>

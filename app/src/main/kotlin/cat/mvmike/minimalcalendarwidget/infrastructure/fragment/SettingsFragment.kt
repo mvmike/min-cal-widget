@@ -315,7 +315,8 @@ class SettingsFragment :
         BooleanConfigurationItem.ShowWeekNumber,
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.EnableColorSupport,
-        BooleanConfigurationItem.CustomRendering
+        BooleanConfigurationItem.CustomRendering,
+        BooleanConfigurationItem.BoldSymbols
     )
 
     private fun percentageConfigurationItems() = setOf(

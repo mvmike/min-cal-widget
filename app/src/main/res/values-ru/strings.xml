@@ -25,6 +25,8 @@
     <string name="custom_rendering">Пользовательская отрисовка</string>
     <string name="custom_rendering_summary">Раскрашивать поддерживаемые символы для каждого события.</string>
     <string name="theme">Тема</string>
+    <string name="bold_symbols">Жирные символы</string>
+    <string name="bold_symbols_summary">Увеличивает точки и круги в поддерживаемых наборах символов.</string>
     <string name="symbol_set">Набор символов</string>
     <string name="symbol_colour">Цвет символов</string>
     <string name="today_marking">Выделение сегодняшнего дня</string>

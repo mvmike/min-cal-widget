@@ -25,6 +25,8 @@
     <string name="custom_rendering">自訂繪製</string>
     <string name="custom_rendering_summary">依照每個活動為支援的符號著色。</string>
     <string name="theme">佈景主題</string>
+    <string name="bold_symbols">粗體符號</string>
+    <string name="bold_symbols_summary">放大支援符號集中的點和圓形。</string>
     <string name="symbol_set">符號集</string>
     <string name="symbol_colour">符號色彩</string>
     <string name="today_marking">今日標記</string>

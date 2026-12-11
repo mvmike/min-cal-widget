@@ -25,6 +25,8 @@
     <string name="custom_rendering">Özel çizim</string>
     <string name="custom_rendering_summary">Desteklenen simgeleri her etkinlik için renklendir.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Kalın simgeler</string>
+    <string name="bold_symbols_summary">Desteklenen sembol kümelerindeki noktaları ve daireleri büyütür.</string>
     <string name="symbol_set">Sembol seti</string>
     <string name="symbol_colour">Sembol rengi</string>
     <string name="today_marking">Bugünün işaretlemesi</string>

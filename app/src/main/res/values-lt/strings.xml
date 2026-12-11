@@ -25,6 +25,8 @@
     <string name="custom_rendering">Pasirinktinis atvaizdavimas</string>
     <string name="custom_rendering_summary">Palaikomus simbolius spalvinti pagal kiekvieną įvykį.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Pusjuodžiai simboliai</string>
+    <string name="bold_symbols_summary">Padidina taškus ir apskritimus palaikomuose simbolių rinkiniuose.</string>
     <string name="symbol_set">Simbolių rinkinys</string>
     <string name="symbol_colour">Simbolių spalva</string>
     <string name="today_marking">Šiandienos žymėjimas</string>

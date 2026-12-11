@@ -98,6 +98,33 @@ internal class ConfigurationTest : BaseTest() {
             verify { editor wasNot Called }
         }
 
+        @Test
+        fun getBoldSymbols_shouldDefaultToDisabled() {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getBoolean(BooleanConfigurationItem.BoldSymbols.key, false)
+            } returns false
+
+            val result = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
+
+            assertThat(result).isFalse()
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getBoolean(BooleanConfigurationItem.BoldSymbols.key, false) }
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getBoldSymbols_shouldReturnSharedPreferencesValue(boldSymbols: Boolean) {
+            mockBoldSymbols(boldSymbols)
+
+            val result = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(boldSymbols)
+            verifyBoldSymbols()
+            verify { editor wasNot Called }
+        }
+
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
         fun getEnableColorSupport_shouldReturnSharedPreferencesValue(enableColorSupport: Boolean) {

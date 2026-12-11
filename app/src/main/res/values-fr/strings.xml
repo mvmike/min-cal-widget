@@ -25,6 +25,8 @@
     <string name="custom_rendering">Rendu personnalisé</string>
     <string name="custom_rendering_summary">Colorer les symboles compatibles pour chaque évènement.</string>
     <string name="theme">Thème</string>
+    <string name="bold_symbols">Symboles en gras</string>
+    <string name="bold_symbols_summary">Agrandit les points et les cercles des ensembles de symboles compatibles.</string>
     <string name="symbol_set">Symboles</string>
     <string name="symbol_colour">Couleur des symboles</string>
     <string name="today_marking">Marquage d\'aujourd\'hui</string>

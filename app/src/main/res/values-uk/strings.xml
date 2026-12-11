@@ -25,6 +25,8 @@
     <string name="custom_rendering">Власне відтворення</string>
     <string name="custom_rendering_summary">Розфарбовувати підтримувані символи для кожної події.</string>
     <string name="theme">Тема</string>
+    <string name="bold_symbols">Жирні символи</string>
+    <string name="bold_symbols_summary">Збільшує крапки й кола в підтримуваних наборах символів.</string>
     <string name="symbol_set">Набір символів</string>
     <string name="symbol_colour">Колір символів</string>
     <string name="today_marking">Позначення сьогодні</string>

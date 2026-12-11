@@ -25,6 +25,8 @@
     <string name="custom_rendering">Prilagođeni prikaz</string>
     <string name="custom_rendering_summary">Obojite podržane simbole za svaki događaj.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Podebljani simboli</string>
+    <string name="bold_symbols_summary">Povećava točke i krugove u podržanim skupovima simbola.</string>
     <string name="symbol_set">Skup simbola</string>
     <string name="symbol_colour">Boja simbola</string>
     <string name="today_marking">Današnja oznaka</string>

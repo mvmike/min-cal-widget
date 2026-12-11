@@ -25,6 +25,8 @@
     <string name="custom_rendering">Vlastní vykreslování</string>
     <string name="custom_rendering_summary">Obarvit podporované symboly podle jednotlivých událostí.</string>
     <string name="theme">Téma</string>
+    <string name="bold_symbols">Tučné symboly</string>
+    <string name="bold_symbols_summary">Zvětší tečky a kruhy v podporovaných sadách symbolů.</string>
     <string name="symbol_set">Sada symbolů</string>
     <string name="symbol_colour">Barva symbolů</string>
     <string name="today_marking">Označení dneška</string>

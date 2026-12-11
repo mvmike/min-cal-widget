@@ -78,6 +78,7 @@ object DaysService {
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
         val customRendering = BooleanConfigurationItem.CustomRendering.get(context, appWidgetId)
         val enableColorSupport = BooleanConfigurationItem.EnableColorSupport.get(context, appWidgetId)
+        val boldSymbols = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
         val symbolSize = instancesSymbolSet.relativeSize * textSize.relativeValue
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
@@ -151,6 +152,13 @@ object DaysService {
                     emptyList()
                 }
                 val hasMixedColours = instanceColours.distinct().size > 1
+                val useBoldRendering = boldSymbols &&
+                    instancesSymbolSet.supportsBoldRendering &&
+                    dayInstances.isNotEmpty()
+                val symbolColour = when {
+                    hasMixedColours -> eventsMixedColour.getInstancesColour(widgetTheme)
+                    else -> instanceColours.firstOrNull() ?: defaultInstancesColour
+                }
                 val instancesSymbolCell: Cell?
                 val instancesSymbolRemoteView: RemoteViews?
                 when {
@@ -164,6 +172,17 @@ object DaysService {
                             symbolSet = instancesSymbolSet,
                             colours = instanceColours,
                             ringColour = eventsMixedColour.getInstancesColour(widgetTheme),
+                            relativeSize = symbolSize,
+                            stretchToCell = useBoldRendering
+                        )
+                        instancesSymbolCell = null
+                    }
+                    useBoldRendering -> {
+                        instancesSymbolRemoteView = GraphicResolver.createBoldSymbol(
+                            context = context,
+                            symbolSet = instancesSymbolSet,
+                            instanceCount = dayInstances.size,
+                            colour = symbolColour,
                             relativeSize = symbolSize
                         )
                         instancesSymbolCell = null
@@ -172,11 +191,7 @@ object DaysService {
                         instancesSymbolRemoteView = GraphicResolver.createDayLayout(context)
                         instancesSymbolCell = Cell(
                             text = instancesSymbolSet.get(dayInstances.size).toString(),
-                            colour = if (hasMixedColours) {
-                                eventsMixedColour.getInstancesColour(widgetTheme)
-                            } else {
-                                instanceColours.firstOrNull() ?: defaultInstancesColour
-                            },
+                            colour = symbolColour,
                             relativeSize = symbolSize,
                             bold = true
                         )

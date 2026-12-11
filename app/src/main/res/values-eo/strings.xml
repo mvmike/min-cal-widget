@@ -25,6 +25,8 @@
     <string name="custom_rendering">Propra bildigo</string>
     <string name="custom_rendering_summary">Kolorigi subtenatajn simbolojn laŭ ĉiu evento.</string>
     <string name="theme">Etoso</string>
+    <string name="bold_symbols">Grasaj simboloj</string>
+    <string name="bold_symbols_summary">Pligrandigas punktojn kaj cirklojn en subtenataj simbolaroj.</string>
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>
     <string name="today_marking">Marko de hodiaŭ</string>

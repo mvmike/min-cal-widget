@@ -184,6 +184,26 @@ internal class SymbolSetTest : BaseTest() {
 
     @ParameterizedTest
     @CsvSource(
+        "MINIMAL,true",
+        "VERTICAL,true",
+        "CIRCLES,true",
+        "BLOCKS,false",
+        "NUMBERS,false",
+        "ROMAN,false",
+        "BINARY,false",
+        "BRAILLE,true",
+        "BRAILLE_COLUMNS,true",
+        "NONE,false"
+    )
+    fun supportsBoldRendering_shouldMatchTheDotAndCircleSymbolSets(
+        symbolSet: SymbolSet,
+        expected: Boolean
+    ) {
+        assertThat(symbolSet.supportsBoldRendering).isEqualTo(expected)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
         "MINIMAL,· ∶ ∴ ∷ ◇ ◈",
         "VERTICAL,· ∶ ⁝ ⁞ |",
         "CIRCLES,◔ ◑ ◕ ● ๑",

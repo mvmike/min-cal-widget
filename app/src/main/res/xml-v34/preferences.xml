@@ -71,6 +71,13 @@
             android:summary="@string/custom_rendering_summary"
             android:title="@string/custom_rendering" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_glyphs"
+            android:key="BOLD_SYMBOLS"
+            android:summary="@string/bold_symbols_summary"
+            android:title="@string/bold_symbols" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:icon="@drawable/ic_glyphs"
             android:key="INSTANCES_SYMBOL_SET"

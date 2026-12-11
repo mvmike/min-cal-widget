@@ -25,6 +25,8 @@
     <string name="custom_rendering">Niestandardowe renderowanie</string>
     <string name="custom_rendering_summary">Koloruj obsługiwane symbole dla każdego wydarzenia.</string>
     <string name="theme">Motyw</string>
+    <string name="bold_symbols">Pogrubione symbole</string>
+    <string name="bold_symbols_summary">Powiększa kropki i okręgi w obsługiwanych zestawach symboli.</string>
     <string name="symbol_set">Zestaw symboli</string>
     <string name="symbol_colour">Kolor symbolu</string>
     <string name="today_marking">Dzisiejsze wyróżnienie</string>

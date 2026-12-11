@@ -25,6 +25,8 @@
     <string name="custom_rendering">Custom rendering</string>
     <string name="custom_rendering_summary">Colour supported symbols per event.</string>
     <string name="theme">تەما</string>
+    <string name="bold_symbols">Kalın semboller</string>
+    <string name="bold_symbols_summary">Desteklenen sembol kümelerindeki noktaları ve daireleri büyütür.</string>
     <string name="symbol_set">سەمبول سەتی</string>
     <string name="symbol_colour">سەمبول رنگی</string>
     <string name="today_marking">بوكونكى بەلگە</string>

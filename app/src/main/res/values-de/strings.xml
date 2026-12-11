@@ -25,6 +25,8 @@
     <string name="custom_rendering">Benutzerdefinierte Darstellung</string>
     <string name="custom_rendering_summary">Unterstützte Symbole pro Ereignis färben.</string>
     <string name="theme">Thema</string>
+    <string name="bold_symbols">Fette Symbole</string>
+    <string name="bold_symbols_summary">Vergrößert Punkte und Kreise in unterstützten Symbolsätzen.</string>
     <string name="symbol_set">Zeichensatz</string>
     <string name="symbol_colour">Farbe des Symbols</string>
     <string name="today_marking">Markierung für heute</string>

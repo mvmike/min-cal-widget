@@ -25,6 +25,8 @@
     <string name="custom_rendering">Randare personalizată</string>
     <string name="custom_rendering_summary">Colorează simbolurile acceptate pentru fiecare eveniment.</string>
     <string name="theme">Temă</string>
+    <string name="bold_symbols">Simboluri aldine</string>
+    <string name="bold_symbols_summary">Mărește punctele și cercurile din seturile de simboluri acceptate.</string>
     <string name="symbol_set">Set de simboluri</string>
     <string name="symbol_colour">Culoare simboluri</string>
     <string name="today_marking">Marcarea zilei de azi</string>

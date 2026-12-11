@@ -70,6 +70,10 @@ sealed class BooleanConfigurationItem(
         defaultValue = true
     )
 
+    data object BoldSymbols : BooleanConfigurationItem(
+        key = "BOLD_SYMBOLS"
+    )
+
     data object DefaultVisibleCalendars : BooleanConfigurationItem(
         key = "DEFAULT_VISIBLE_CALENDARS",
         defaultValue = true

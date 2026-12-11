@@ -25,6 +25,8 @@
     <string name="custom_rendering">Renderització personalitzada</string>
     <string name="custom_rendering_summary">Acoloreix els símbols compatibles segons cada esdeveniment.</string>
     <string name="theme">Tema</string>
+    <string name="bold_symbols">Símbols en negreta</string>
+    <string name="bold_symbols_summary">Amplia els punts i els cercles dels conjunts de símbols compatibles.</string>
     <string name="symbol_set">Tipus símbols</string>
     <string name="symbol_colour">Color símbols</string>
     <string name="today_marking">Marca d\'avui</string>

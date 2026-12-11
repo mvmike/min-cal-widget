@@ -25,6 +25,8 @@
     <string name="custom_rendering">Tilpasset visning</string>
     <string name="custom_rendering_summary">Fargelegg støttede symboler per hendelse.</string>
     <string name="theme">Drakt</string>
+    <string name="bold_symbols">Fete symboler</string>
+    <string name="bold_symbols_summary">Forstørrer prikker og sirkler i støttede symbolsett.</string>
     <string name="symbol_set">Symbolsett</string>
     <string name="symbol_colour">Symbolfarge</string>
     <string name="today_marking">Dagens markering</string>
