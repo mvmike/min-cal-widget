@@ -321,7 +321,10 @@ internal class ConfigurationTest : BaseTest() {
             of(EnumConfigurationItem.WidgetTheme, listOf("DARK", "LIGHT")),
             of(EnumConfigurationItem.WidgetCalendar, listOf("GREGORIAN", "HOLOCENE")),
             of(EnumConfigurationItem.FirstDayOfWeek, listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")),
-            of(EnumConfigurationItem.InstancesSymbolSet, listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "NONE"))
+            of(
+                EnumConfigurationItem.InstancesSymbolSet,
+                listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "BRAILLE", "BRAILLE_COLUMNS", "NONE")
+            )
         )
 
         private fun getEnumConfigurationItemsWithValue() = listOf(

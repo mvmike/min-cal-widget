@@ -90,6 +90,16 @@
             android:key="OUTLINE_TODAY"
             android:title="@string/outline_today" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
+            android:icon="@drawable/ic_palette"
+            android:key="TODAY_OUTLINE_COLOUR"
+            android:title="@string/today_outline_colour" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
+            android:icon="@drawable/ic_palette"
+            android:key="EVENTS_MIXED_COLOUR"
+            android:title="@string/events_mixed_colour" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
             android:icon="@drawable/ic_gradient"
             android:key="WIDGET_TRANSPARENCY"

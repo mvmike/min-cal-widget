@@ -14,7 +14,8 @@ sealed class Instance(
     open val id: Int,
     open val calendarId: Int,
     open val isDeclined: Boolean,
-    open val displayColour: Colour.Argb?
+    open val displayColour: Colour.Argb?,
+    open val eventColour: Colour.Argb?
 ) {
     abstract fun isInDay(
         day: LocalDate,
@@ -27,12 +28,14 @@ sealed class Instance(
         override val isDeclined: Boolean,
         val start: ZonedDateTime,
         val end: ZonedDateTime,
-        override val displayColour: Colour.Argb? = null
+        override val displayColour: Colour.Argb? = null,
+        override val eventColour: Colour.Argb? = null
     ) : Instance(
             id = id,
             calendarId = calendarId,
             isDeclined = isDeclined,
-            displayColour = displayColour
+            displayColour = displayColour,
+            eventColour = eventColour
         ) {
         override fun isInDay(day: LocalDate, dayZoneId: ZoneId): Boolean {
             val startOfDay = day.atStartOfDay(dayZoneId)
@@ -50,12 +53,14 @@ sealed class Instance(
         override val isDeclined: Boolean,
         val start: LocalDate,
         val end: LocalDate,
-        override val displayColour: Colour.Argb? = null
+        override val displayColour: Colour.Argb? = null,
+        override val eventColour: Colour.Argb? = null
     ) : Instance(
             id = id,
             calendarId = calendarId,
             isDeclined = isDeclined,
-            displayColour = displayColour
+            displayColour = displayColour,
+            eventColour = eventColour
         ) {
         override fun isInDay(day: LocalDate, dayZoneId: ZoneId): Boolean =
             !start.isAfter(day) && !end.isBefore(day)

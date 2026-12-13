@@ -134,6 +134,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getInt(5) } returns instanceCursors[1].status
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
         every { cursor.isNull(7) } returns true
+        every { cursor.isNull(8) } returns true
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -165,6 +166,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } throws RuntimeException("some weird error") andThen calendarCursors[1].displayName
         every { cursor.getInt(3) } returns calendarCursors[1].isPrimary
         every { cursor.getInt(4) } returns calendarCursors[1].isVisible
+        every { cursor.isNull(5) } returns true
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)
@@ -201,6 +203,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.isNull(7) } returnsMany listOf(false, true, true, true, true)
         val displayColour = -23296
         every { cursor.getInt(7) } returns displayColour
+        every { cursor.isNull(8) } returns true
         justRun { cursor.close() }
         mockGetSystemZoneId()
 
@@ -263,6 +266,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } returnsMany calendarCursors.map { it.displayName }
         every { cursor.getInt(3) } returnsMany calendarCursors.map { it.isPrimary }
         every { cursor.getInt(4) } returnsMany calendarCursors.map { it.isVisible }
+        every { cursor.isNull(5) } returns true
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)

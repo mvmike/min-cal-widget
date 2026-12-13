@@ -14,8 +14,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
-import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.perEventSymbolColours
-import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.resolveSymbolColours
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -101,6 +100,10 @@ internal class DaysServiceTest : BaseTest() {
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         mockOutlineToday(outlineToday)
+        val outlineColour = TextColour.CustomHex("#FFF00000")
+        if (outlineToday) {
+            mockInstancesColour(outlineColour, ColourConfigurationItem.TodayOutlineColour)
+        }
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
             mockCalendarVisibilitySelection(it.id, testProperties.visibleCalendarIds.contains(it.id))
@@ -126,6 +129,7 @@ internal class DaysServiceTest : BaseTest() {
                 weekRowRemoteView = weekRv,
                 backgroundColour = any(),
                 outlined = any(),
+                outlineColour = any(),
                 cells = any()
             )
         }
@@ -184,6 +188,9 @@ internal class DaysServiceTest : BaseTest() {
         }
         verifyShowWeekNumber()
         verifyOutlineToday()
+        if (outlineToday) {
+            verifyInstancesColour(ColourConfigurationItem.TodayOutlineColour)
+        }
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
 
@@ -240,6 +247,7 @@ internal class DaysServiceTest : BaseTest() {
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
                     outlined = expectedDayProperties.isToday && outlineToday,
+                    outlineColour = Colour.Hex(outlineColour.hexColour).takeIf { expectedDayProperties.isToday && outlineToday },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
@@ -419,28 +427,17 @@ internal class DaysServiceTest : BaseTest() {
         assertThat(numberOfInstancesWithoutDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithoutDeclinedEvents)
     }
 
-    @ParameterizedTest
-    @CsvSource("123,123,123", "123,456,", "123,,", ",123,", ",,")
-    fun sharedDisplayColour_shouldRequireAllEventsToShareAColour(first: Int?, second: Int?, expected: Int?) {
-        val date = LocalDate.of(2026, 12, 13)
-        val instances = listOf(first, second).mapIndexed { index, colour ->
-            AllDayInstance(index, 1, false, date, date, colour?.let(Colour::Argb))
-        }
-
-        assertThat(instances.sharedDisplayColour()).isEqualTo(expected?.let(Colour::Argb))
-    }
-
     @Test
-    fun perEventSymbolColours_shouldKeepStableOrderAndFillMissingColours() {
+    fun resolveSymbolColours_shouldRespectCalendarOverridesAndEventColourSelection() {
         val date = LocalDate.of(2026, 12, 13)
         val red = Colour.Argb(0xFFFF0000.toInt())
-        val fallback = Colour.Resource(1)
+        val blue = Colour.Argb(0xFF0000FF.toInt())
         val first = AllDayInstance(1, 1, false, date, date)
-        val second = first.copy(id = 2, displayColour = red)
+        val second = first.copy(id = 2, eventColour = red)
+        val instances = listOf(second, first)
 
-        assertThat(listOf(second, first).perEventSymbolColours(fallback)).containsExactly(fallback, red)
-        assertThat(listOf(second, second.copy(id = 3)).perEventSymbolColours(fallback)).isNull()
-        assertThat(listOf(first, second, first.copy(id = 3), first.copy(id = 4), first.copy(id = 5)).perEventSymbolColours(fallback)).isNull()
+        assertThat(instances.resolveSymbolColours(mapOf(1 to blue), setOf(1))).containsExactly(blue, red)
+        assertThat(instances.resolveSymbolColours(mapOf(1 to blue), emptySet())).containsExactly(blue, blue)
     }
 
     private fun getSystemInstances(): Set<Instance> = (

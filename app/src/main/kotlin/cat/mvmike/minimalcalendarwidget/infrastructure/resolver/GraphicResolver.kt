@@ -126,6 +126,7 @@ object GraphicResolver {
         weekRowRemoteView: RemoteViews,
         backgroundColour: Int?,
         outlined: Boolean,
+        outlineColour: Colour.Hex?,
         cells: List<Pair<RemoteViews?, Cell?>>
     ) {
         val layout = if (outlined) R.layout.row_today_outline else R.layout.row
@@ -136,6 +137,11 @@ object GraphicResolver {
                 cell?.addToRemoteView(context, it, R.id.cell)
                 dayRowRemoteView.addView(R.id.row, it)
             }
+        }
+        if (outlined) {
+            val colour = getColour(outlineColour ?: Colour.Hex("#FFE53935"))
+            listOf(R.id.today_outline_top, R.id.today_outline_bottom, R.id.today_outline_start, R.id.today_outline_end)
+                .forEach { colour.setAsBackground(dayRowRemoteView, it) }
         }
         weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
     }
@@ -148,19 +154,24 @@ object GraphicResolver {
         bold: Boolean,
         perEventColours: List<Colour>?
     ): RemoteViews? {
-        if (!symbolSet.supportsBoldSymbols || count !in 1..4) return null
+        if (count !in 1..symbolSet.perEventLimit) return null
+        if (perEventColours == null && (!bold || !symbolSet.supportsBoldSymbols)) return null
 
         val size = (context.resources.getDimension(R.dimen.cell_text_size) * cell.relativeSize).roundToInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         bitmap.density = context.resources.displayMetrics.densityDpi
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = getColour(context, cell.colour) }
-        if (symbolSet == SymbolSet.CIRCLES) {
-            drawBoldCircle(canvas, paint, count)
-        } else {
-            val colours = perEventColours?.map { getColour(context, it) } ?: List(count) { paint.color }
-            val gap = if (bold) context.resources.getDimension(R.dimen.bold_symbol_dot_gap) else canvas.width / 12f
-            drawDots(canvas, paint, symbolSet, colours, gap, bold)
+        val colours = perEventColours?.map { getColour(context, it) } ?: List(count) { paint.color }
+        when (symbolSet) {
+            SymbolSet.CIRCLES -> drawCircleSymbol(canvas, paint, colours)
+            SymbolSet.BLOCKS -> drawBlocks(canvas, paint, colours)
+            SymbolSet.ROMAN -> drawRomanOnes(canvas, paint, colours)
+            SymbolSet.BRAILLE, SymbolSet.BRAILLE_COLUMNS -> drawBraille(context, canvas, paint, symbolSet, colours, bold)
+            else -> {
+                val gap = if (bold) context.resources.getDimension(R.dimen.bold_symbol_dot_gap) else canvas.width / 12f
+                drawDots(canvas, paint, symbolSet, colours, gap, bold)
+            }
         }
         return getById(context, R.layout.instance_symbol).apply {
             setImageViewBitmap(R.id.cell, bitmap)
@@ -192,16 +203,74 @@ object GraphicResolver {
         }
     }
 
-    private fun drawBoldCircle(canvas: Canvas, paint: Paint, count: Int) {
+    private fun drawBraille(context: Context, canvas: Canvas, paint: Paint, symbolSet: SymbolSet, colours: List<Int>, bold: Boolean) {
+        val rows = if (symbolSet == SymbolSet.BRAILLE_COLUMNS) {
+            (0..3).map { listOf(it, it + 4) }
+        } else {
+            listOf(listOf(0, 1), listOf(2, 3), listOf(4, 5), listOf(6, 7))
+        }
         val size = canvas.width.toFloat()
-        val sweep = count * 90f
+        val diameter = if (bold) {
+            val gap = context.resources.getDimension(R.dimen.bold_symbol_dot_gap).coerceAtMost(size / 8f)
+            (size - gap * 3f) / 4f
+        } else {
+            size / 8f
+        }
+        val step = (size - diameter) / 3f
+        rows.forEachIndexed { row, columns ->
+            columns.forEachIndexed { column, index ->
+                if (index < colours.size) {
+                    paint.color = colours[index]
+                    canvas.drawCircle(size / 2f + (column - 0.5f) * step, diameter / 2f + row * step, diameter / 2f, paint)
+                }
+            }
+        }
+    }
+
+    private fun drawCircleSymbol(canvas: Canvas, paint: Paint, colours: List<Int>) {
+        val size = canvas.width.toFloat()
+        val sweep = colours.size * 90f
         val bounds = RectF(0f, 0f, size, size)
+        val outlineColour = paint.color
         canvas.drawArc(bounds, -90f, sweep, true, paint)
-        if (count < 4) {
+        if (colours.any { it != outlineColour }) {
+            colours.forEachIndexed { index, colour ->
+                paint.color = colour
+                canvas.drawArc(bounds, -90f + index * 90f, 90f, true, paint)
+            }
+        }
+        if (colours.size < 4) {
+            paint.color = outlineColour
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = size / 12f
             bounds.inset(paint.strokeWidth / 2f, paint.strokeWidth / 2f)
             canvas.drawArc(bounds, sweep - 90f, 360f - sweep, false, paint)
+        }
+    }
+
+    private fun drawBlocks(canvas: Canvas, paint: Paint, colours: List<Int>) {
+        val size = canvas.width.toFloat()
+        val blockHeight = size / 4f
+        colours.forEachIndexed { index, colour ->
+            val bottom = size - index * blockHeight
+            paint.color = colour
+            canvas.drawRect(0f, bottom - blockHeight, size, bottom, paint)
+        }
+    }
+
+    private fun drawRomanOnes(canvas: Canvas, paint: Paint, colours: List<Int>) {
+        val symbol = "Ⅰ"
+        val size = canvas.width.toFloat()
+        paint.typeface = Typeface.DEFAULT_BOLD
+        paint.textSize = size
+        val width = paint.measureText(symbol) * colours.size
+        if (width > size) paint.textSize *= size / width
+        val advance = paint.measureText(symbol)
+        val baseline = (size - paint.ascent() - paint.descent()) / 2f
+        val left = (size - advance * colours.size) / 2f
+        colours.forEachIndexed { index, colour ->
+            paint.color = colour
+            canvas.drawText(symbol, left + index * advance, baseline, paint)
         }
     }
 

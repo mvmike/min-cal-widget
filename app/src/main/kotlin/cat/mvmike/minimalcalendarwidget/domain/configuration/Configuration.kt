@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Percentage
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -36,14 +37,25 @@ sealed class ConfigurationItem<E>(
 
 sealed class BooleanConfigurationItem(
     override val key: String,
-    override val defaultValue: Boolean = false
+    override val defaultValue: Boolean = false,
+    private val legacyKey: String? = null
 ) : ConfigurationItem<Boolean>(
         key = key,
         defaultValue = defaultValue
     ) {
 
-    override fun get(context: Context, appWidgetId: Int) =
-        getConfiguration(context, appWidgetId).getBoolean(key, defaultValue)
+    override fun get(context: Context, appWidgetId: Int): Boolean {
+        val preferences = getConfiguration(context, appWidgetId)
+        val storedKey = if (legacyKey != null && !preferences.contains(key)) legacyKey else key
+        return preferences.getBoolean(storedKey, defaultValue)
+    }
+
+    data class CalendarEventColourSelection(
+        val calendarId: Int
+    ) : BooleanConfigurationItem(
+            key = "CALENDAR_EVENT_COLOUR_SELECTION_$calendarId",
+            defaultValue = true
+        )
 
     data class CalendarVisibilitySelection(
         val calendarId: Int
@@ -73,7 +85,8 @@ sealed class BooleanConfigurationItem(
     )
 
     data object UseProviderSymbolColours : BooleanConfigurationItem(
-        key = "USE_PROVIDER_SYMBOL_COLOURS"
+        key = "USE_PROVIDER_SYMBOL_COLOURS",
+        legacyKey = "ENABLE_COLOR_SUPPORT"
     )
 
     data object BoldSymbols : BooleanConfigurationItem(
@@ -81,7 +94,8 @@ sealed class BooleanConfigurationItem(
     )
 
     data object ColourSymbolsPerEvent : BooleanConfigurationItem(
-        key = "COLOUR_SYMBOLS_PER_EVENT"
+        key = "COLOUR_SYMBOLS_PER_EVENT",
+        legacyKey = "EVENT_COLOURS"
     )
 
     data object OutlineToday : BooleanConfigurationItem(
@@ -205,6 +219,28 @@ sealed class ColourConfigurationItem(
         key = "INSTANCES_TODAY_COLOUR",
         defaultValue = TextColour.InstancesTodayDefault
     )
+
+    data object EventsMixedColour : ColourConfigurationItem(
+        key = "EVENTS_MIXED_COLOUR",
+        defaultValue = TextColour.InstancesTodayDefault
+    )
+
+    data object TodayOutlineColour : ColourConfigurationItem(
+        key = "TODAY_OUTLINE_COLOUR",
+        defaultValue = TextColour.CustomHex("#FFE53935")
+    )
+}
+
+data class CalendarColourOverride(
+    val calendarId: Int
+) {
+    val key = "CALENDAR_COLOUR_OVERRIDE_$calendarId"
+
+    fun get(context: Context, appWidgetId: Int) =
+        getConfiguration(context, appWidgetId).getString(key, null)?.let(Colour::Hex)
+
+    fun set(context: Context, appWidgetId: Int, colour: Colour.Hex?) =
+        getConfiguration(context, appWidgetId).edit { putString(key, colour?.value) }
 }
 
 sealed class PercentageConfigurationItem<E : Percentage>(

@@ -292,10 +292,14 @@ open class BaseTest {
         verifyBooleanConfigurationItem(BooleanConfigurationItem.AllowPagination, appWidgetId)
 
     protected fun mockUseProviderSymbolColours(enabled: Boolean) =
-        mockBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, enabled, appWidgetId)
+        mockBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, enabled, appWidgetId).also {
+            every { sharedPreferences.contains(BooleanConfigurationItem.UseProviderSymbolColours.key) } returns true
+        }
 
     protected fun verifyUseProviderSymbolColours() =
-        verifyBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, appWidgetId)
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, appWidgetId).also {
+            verify { sharedPreferences.contains(BooleanConfigurationItem.UseProviderSymbolColours.key) }
+        }
 
     protected fun mockBoldSymbols(enabled: Boolean) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, enabled, appWidgetId)

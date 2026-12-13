@@ -30,7 +30,8 @@ internal val instanceQueryFields = arrayOf(
     Instances.EVENT_TIMEZONE,
     Instances.SELF_ATTENDEE_STATUS,
     Events.ALL_DAY,
-    Instances.DISPLAY_COLOR
+    Instances.DISPLAY_COLOR,
+    Events.EVENT_COLOR
 )
 
 internal val calendarQueryFields = arrayOf(
@@ -38,7 +39,8 @@ internal val calendarQueryFields = arrayOf(
     Calendars.ACCOUNT_NAME,
     Calendars.CALENDAR_DISPLAY_NAME,
     Calendars.IS_PRIMARY,
-    Calendars.VISIBLE
+    Calendars.VISIBLE,
+    Calendars.CALENDAR_COLOR
 )
 
 private const val CALENDAR_CONTRACT_TRUE = 1
@@ -92,6 +94,7 @@ object CalendarResolver {
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
         val displayColour = if (isNull(7)) null else Colour.Argb(getInt(7))
+        val eventColour = if (isNull(8)) null else Colour.Argb(getInt(8))
 
         when {
             isAllDay -> AllDayInstance(
@@ -100,7 +103,8 @@ object CalendarResolver {
                 isDeclined = isDeclined,
                 start = LocalDateTime.ofInstant(start, zoneId).toLocalDate(),
                 end = LocalDateTime.ofInstant(end, zoneId).toLocalDate(),
-                displayColour = displayColour
+                displayColour = displayColour,
+                eventColour = eventColour
             )
             else -> TimedInstance(
                 id = id,
@@ -108,7 +112,8 @@ object CalendarResolver {
                 isDeclined = isDeclined,
                 start = ZonedDateTime.ofInstant(start, zoneId),
                 end = ZonedDateTime.ofInstant(end, zoneId),
-                displayColour = displayColour
+                displayColour = displayColour,
+                eventColour = eventColour
             )
         }
     }.getOrNull()
@@ -119,7 +124,8 @@ object CalendarResolver {
             accountName = getString(1),
             displayName = getString(2),
             isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
-            isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE
+            isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
+            colour = if (isNull(5)) null else Colour.Argb(getInt(5))
         )
     }.getOrNull()
 

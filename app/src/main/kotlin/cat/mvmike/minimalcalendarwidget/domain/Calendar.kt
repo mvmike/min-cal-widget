@@ -3,6 +3,7 @@
 package cat.mvmike.minimalcalendarwidget.domain
 
 import android.content.Context
+import android.graphics.Color
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver
 
 data class Calendar(
@@ -10,7 +11,12 @@ data class Calendar(
     val accountName: String,
     val displayName: String,
     val isPrimary: Boolean,
-    val isVisible: Boolean
+    val isVisible: Boolean,
+    val colour: Colour.Argb? = null
+)
+
+fun Calendar.defaultSymbolColour(): Colour.Argb = colour ?: Colour.Argb(
+    Color.HSVToColor(floatArrayOf((id * 137.508f).mod(360f), 0.9f, 0.9f))
 )
 
 fun getCalendars(

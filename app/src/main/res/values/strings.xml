@@ -26,9 +26,13 @@
     <string name="today_symbol_colour">Today\'s symbol colour</string>
     <string name="use_provider_symbol_colours" tools:ignore="MissingTranslation">Use calendar and event colours</string>
     <string name="use_provider_symbol_colours_summary" tools:ignore="MissingTranslation">Use colours from the calendar app when available.</string>
-    <string name="colour_symbols_per_event" tools:ignore="MissingTranslation">Colour each event’s dot</string>
-    <string name="colour_symbols_per_event_summary" tools:ignore="MissingTranslation">Available for Minimal and Vertical with calendar and event colours enabled. Days with more than four events use the usual symbol.</string>
+    <string name="colour_symbols_per_event" tools:ignore="MissingTranslation">Colour each event separately</string>
+    <string name="colour_symbols_per_event_summary" tools:ignore="MissingTranslation">Use individual event colours where the symbol set can show them.</string>
     <string name="outline_today" tools:ignore="MissingTranslation">Outline today</string>
+    <string name="today_outline_colour" tools:ignore="MissingTranslation">Today’s outline colour</string>
+    <string name="events_mixed_colour" tools:ignore="MissingTranslation">Mixed-event symbol colour</string>
+    <string name="calendar_colour_for" tools:ignore="MissingTranslation">Colour for %1$s</string>
+    <string name="calendar_use_event_colours" tools:ignore="MissingTranslation">Use individual event colours for %1$s</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

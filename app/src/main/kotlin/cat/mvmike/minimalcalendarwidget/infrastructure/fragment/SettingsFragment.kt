@@ -172,6 +172,20 @@ class SettingsFragment :
             neutralButtonTextRes = R.string.default_colour,
             neutralButtonColour = TextColour.InstancesTodayDefault
         )
+        fillColourPreference(
+            context,
+            ColourConfigurationItem.EventsMixedColour,
+            R.string.events_mixed_colour,
+            R.string.default_colour,
+            TextColour.InstancesTodayDefault
+        )
+        fillColourPreference(
+            context,
+            ColourConfigurationItem.TodayOutlineColour,
+            R.string.today_outline_colour,
+            R.string.default_colour,
+            TextColour.CustomHex("#FFE53935")
+        )
     }
 
     private fun fillColourPreference(
@@ -201,7 +215,7 @@ class SettingsFragment :
         val currentColour = configurationItem.get(context, appWidgetId)
         val initialColour = when (currentColour) {
             is TextColour.CustomHex -> Colour.Hex(currentColour.hexColour)
-            is TextColour.InstancesTodayDefault -> currentColour.getInstancesColour(EnumConfigurationItem.WidgetTheme.get(context, appWidgetId))
+            is TextColour.InstancesTodayDefault -> defaultPickerColour(context, configurationItem)
             is TextColour.SystemAccent -> null
         }
         initialColour?.let {
@@ -264,6 +278,8 @@ class SettingsFragment :
 
         updateColourPreference(context, ColourConfigurationItem.InstancesColour)
         updateColourPreference(context, ColourConfigurationItem.InstancesTodayColour)
+        updateColourPreference(context, ColourConfigurationItem.EventsMixedColour)
+        updateColourPreference(context, ColourConfigurationItem.TodayOutlineColour)
 
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.isChecked = it.get(context, appWidgetId)
@@ -272,6 +288,14 @@ class SettingsFragment :
         BooleanConfigurationItem.BoldSymbols.asCheckBoxPreference()?.isEnabled = symbolSet.supportsBoldSymbols
         BooleanConfigurationItem.ColourSymbolsPerEvent.asCheckBoxPreference()?.isEnabled =
             symbolSet.supportsPerEventColours && BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
+        ColourConfigurationItem.EventsMixedColour.key
+            .asPreference()
+            ?.isEnabled =
+            BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
+        ColourConfigurationItem.TodayOutlineColour.key
+            .asPreference()
+            ?.isEnabled =
+            BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
 
         percentageConfigurationItems().forEach {
             it.asSeekBarPreference()?.value = it.get(context, appWidgetId).value
@@ -287,13 +311,28 @@ class SettingsFragment :
             is TextColour.SystemAccent,
             is TextColour.InstancesTodayDefault -> {
                 pref.summary = colour.getDisplayValue(context)
-                pref.swatchColour = GraphicResolver.getColour(context, colour.getInstancesColour(widgetTheme))
+                val swatchColour = if (colour is TextColour.InstancesTodayDefault) {
+                    defaultPickerColour(context, configurationItem)
+                } else {
+                    colour.getInstancesColour(widgetTheme)
+                }
+                pref.swatchColour = GraphicResolver.getColour(context, swatchColour)
             }
             is TextColour.CustomHex -> {
                 pref.summary = null
                 pref.swatchColour = GraphicResolver.getColour(Colour.Hex(colour.hexColour))
             }
         }
+    }
+
+    private fun defaultPickerColour(context: Context, item: ColourConfigurationItem): Colour {
+        val theme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
+        val colour = if (item == ColourConfigurationItem.EventsMixedColour) {
+            ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
+        } else {
+            TextColour.InstancesTodayDefault
+        }
+        return colour.getInstancesColour(theme)
     }
 
     private fun enumConfigurationItems() = setOf(
