@@ -268,6 +268,8 @@ class SettingsFragment :
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.isChecked = it.get(context, appWidgetId)
         }
+        BooleanConfigurationItem.BoldSymbols.asCheckBoxPreference()?.isEnabled =
+            EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId).supportsBoldSymbols
 
         percentageConfigurationItems().forEach {
             it.asSeekBarPreference()?.value = it.get(context, appWidgetId).value
@@ -303,7 +305,8 @@ class SettingsFragment :
         BooleanConfigurationItem.ShowDeclinedEvents,
         BooleanConfigurationItem.FocusOnCurrentWeek,
         BooleanConfigurationItem.ShowWeekNumber,
-        BooleanConfigurationItem.AllowPagination
+        BooleanConfigurationItem.AllowPagination,
+        BooleanConfigurationItem.BoldSymbols
     )
 
     private fun percentageConfigurationItems() = setOf(

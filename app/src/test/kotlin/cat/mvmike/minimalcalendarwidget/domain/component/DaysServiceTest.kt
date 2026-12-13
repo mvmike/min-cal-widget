@@ -87,6 +87,7 @@ internal class DaysServiceTest : BaseTest() {
             mockFocusOnCurrentWeek(testProperties.focusOnCurrentWeek)
         }
         mockInstancesSymbolSet(testProperties.instancesSymbolSet)
+        mockBoldSymbols(false)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             mockGetRuntimeSDK(31)
         }
@@ -167,6 +168,7 @@ internal class DaysServiceTest : BaseTest() {
             verifyFocusOnCurrentWeek()
         }
         verifyInstancesSymbolSet()
+        verifyBoldSymbols()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
