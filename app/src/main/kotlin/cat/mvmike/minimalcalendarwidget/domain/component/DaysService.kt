@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.Layout
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.domain.Cell
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Day
 import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
@@ -75,6 +76,8 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val useProviderSymbolColours = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
+        val colourSymbolsPerEvent = useProviderSymbolColours && instancesSymbolSet.supportsPerEventColours &&
+            BooleanConfigurationItem.ColourSymbolsPerEvent.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val showWeekNumber = BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)
         val weekFields = WeekFields.of(firstDayOfWeek, 1)
@@ -143,12 +146,17 @@ object DaysService {
                     relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
                     bold = true
                 )
-                val boldSymbolView = if (boldSymbols && instancesSymbolSet.supportsBoldSymbols && instanceCount in 1..4) {
-                    GraphicResolver.createDrawnSymbol(context, instancesSymbolSet, instanceCount, symbolCell)
+                val perEventColours = if (colourSymbolsPerEvent) {
+                    dayInstances.perEventSymbolColours(defaultInstancesColour)
                 } else {
                     null
                 }
-                val instancesSymbolRemoteView = boldSymbolView ?: when {
+                val drawnSymbolView = if (perEventColours != null || boldSymbols) {
+                    GraphicResolver.createDrawnSymbol(context, instancesSymbolSet, instanceCount, symbolCell, boldSymbols, perEventColours)
+                } else {
+                    null
+                }
+                val instancesSymbolRemoteView = drawnSymbolView ?: when {
                     instancesSymbolSet == SymbolSet.NONE -> null
                     instanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
@@ -174,7 +182,7 @@ object DaysService {
                                 Layout.Alignment.ALIGN_OPPOSITE
                             }
                         ),
-                        instancesSymbolRemoteView to symbolCell.takeIf { boldSymbolView == null }
+                        instancesSymbolRemoteView to symbolCell.takeIf { drawnSymbolView == null }
                     )
                 )
                 CellDay.addListener(
@@ -236,6 +244,14 @@ object DaysService {
 
     internal fun List<Instance>.sharedDisplayColour() =
         firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }
+
+    internal fun List<Instance>.perEventSymbolColours(fallback: Colour): List<Colour>? {
+        if (size !in 2..4) return null
+
+        return sortedBy { it.id }
+            .map { it.displayColour ?: fallback }
+            .takeIf { colours -> colours.any { it != colours.first() } }
+    }
 
     private fun LocalDate.toCurrentWeekAndWeekDay(
         week: Int,

@@ -79,6 +79,10 @@ sealed class BooleanConfigurationItem(
     data object BoldSymbols : BooleanConfigurationItem(
         key = "BOLD_SYMBOLS"
     )
+
+    data object ColourSymbolsPerEvent : BooleanConfigurationItem(
+        key = "COLOUR_SYMBOLS_PER_EVENT"
+    )
 }
 
 sealed class IntConfigurationItem(

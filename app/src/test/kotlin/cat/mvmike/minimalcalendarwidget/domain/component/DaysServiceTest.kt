@@ -14,6 +14,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.perEventSymbolColours
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -32,6 +33,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.CsvSource
@@ -421,6 +423,19 @@ internal class DaysServiceTest : BaseTest() {
         }
 
         assertThat(instances.sharedDisplayColour()).isEqualTo(expected?.let(Colour::Argb))
+    }
+
+    @Test
+    fun perEventSymbolColours_shouldKeepStableOrderAndFillMissingColours() {
+        val date = LocalDate.of(2026, 12, 13)
+        val red = Colour.Argb(0xFFFF0000.toInt())
+        val fallback = Colour.Resource(1)
+        val first = AllDayInstance(1, 1, false, date, date)
+        val second = first.copy(id = 2, displayColour = red)
+
+        assertThat(listOf(second, first).perEventSymbolColours(fallback)).containsExactly(fallback, red)
+        assertThat(listOf(second, second.copy(id = 3)).perEventSymbolColours(fallback)).isNull()
+        assertThat(listOf(first, second, first.copy(id = 3), first.copy(id = 4), first.copy(id = 5)).perEventSymbolColours(fallback)).isNull()
     }
 
     private fun getSystemInstances(): Set<Instance> = (

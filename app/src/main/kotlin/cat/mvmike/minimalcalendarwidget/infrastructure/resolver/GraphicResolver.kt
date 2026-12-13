@@ -143,8 +143,8 @@ object GraphicResolver {
         symbolSet: SymbolSet,
         count: Int,
         cell: Cell,
-        bold: Boolean = true,
-        perEventColours: List<Colour>? = null
+        bold: Boolean,
+        perEventColours: List<Colour>?
     ): RemoteViews? {
         if (!symbolSet.supportsBoldSymbols || count !in 1..4) return null
 
