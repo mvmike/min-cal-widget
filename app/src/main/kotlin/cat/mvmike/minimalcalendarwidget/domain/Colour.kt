@@ -4,6 +4,10 @@ package cat.mvmike.minimalcalendarwidget.domain
 
 sealed class Colour {
 
+    data class Argb(
+        val value: Int
+    ) : Colour()
+
     data class Hex(
         val value: String
     ) : Colour()

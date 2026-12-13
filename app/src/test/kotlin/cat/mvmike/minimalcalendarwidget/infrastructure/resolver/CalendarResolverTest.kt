@@ -11,6 +11,7 @@ import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE
 import android.provider.CalendarContract.Calendars.CONTENT_URI
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import io.mockk.every
@@ -132,6 +133,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returns instanceCursors[1].zoneId
         every { cursor.getInt(5) } returns instanceCursors[1].status
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
+        every { cursor.isNull(7) } returns true
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -196,6 +198,9 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returnsMany instanceCursors.map { it.zoneId }
         every { cursor.getInt(5) } returnsMany instanceCursors.map { it.status }
         every { cursor.getInt(6) } returnsMany instanceCursors.map { it.allDay }
+        every { cursor.isNull(7) } returnsMany listOf(false, true, true, true, true)
+        val displayColour = -23296
+        every { cursor.getInt(7) } returns displayColour
         justRun { cursor.close() }
         mockGetSystemZoneId()
 
@@ -207,7 +212,8 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarId = 10,
                 isDeclined = false,
                 start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
-                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]")
+                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
+                displayColour = Colour.Argb(displayColour)
             ),
             AllDayInstance(
                 id = 2,
