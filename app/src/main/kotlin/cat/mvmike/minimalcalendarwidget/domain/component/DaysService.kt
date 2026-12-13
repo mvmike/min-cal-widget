@@ -144,7 +144,7 @@ object DaysService {
                     bold = true
                 )
                 val boldSymbolView = if (boldSymbols && instancesSymbolSet.supportsBoldSymbols && instanceCount in 1..4) {
-                    GraphicResolver.createBoldSymbol(context, instancesSymbolSet, instanceCount, symbolCell)
+                    GraphicResolver.createDrawnSymbol(context, instancesSymbolSet, instanceCount, symbolCell)
                 } else {
                     null
                 }

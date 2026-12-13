@@ -39,7 +39,10 @@ enum class SymbolSet(
     private fun getMaxValue() = values.size - 1
 
     val supportsBoldSymbols: Boolean
-        get() = this == MINIMAL || this == VERTICAL || this == CIRCLES
+        get() = supportsPerEventColours || this == CIRCLES
+
+    val supportsPerEventColours: Boolean
+        get() = this == MINIMAL || this == VERTICAL
 
     fun get(numOfInstances: Int): Char = when (numOfInstances) {
         0 -> INSTANCES_SYMBOLS_EMPTY

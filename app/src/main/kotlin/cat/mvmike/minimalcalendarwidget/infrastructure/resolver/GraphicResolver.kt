@@ -138,7 +138,14 @@ object GraphicResolver {
         weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
     }
 
-    fun createBoldSymbol(context: Context, symbolSet: SymbolSet, count: Int, cell: Cell): RemoteViews? {
+    fun createDrawnSymbol(
+        context: Context,
+        symbolSet: SymbolSet,
+        count: Int,
+        cell: Cell,
+        bold: Boolean = true,
+        perEventColours: List<Colour>? = null
+    ): RemoteViews? {
         if (!symbolSet.supportsBoldSymbols || count !in 1..4) return null
 
         val size = (context.resources.getDimension(R.dimen.cell_text_size) * cell.relativeSize).roundToInt().coerceAtLeast(1)
@@ -149,8 +156,9 @@ object GraphicResolver {
         if (symbolSet == SymbolSet.CIRCLES) {
             drawBoldCircle(canvas, paint, count)
         } else {
-            val gap = context.resources.getDimension(R.dimen.bold_symbol_dot_gap)
-            drawBoldDots(canvas, paint, symbolSet, count, gap)
+            val colours = perEventColours?.map { getColour(context, it) } ?: List(count) { paint.color }
+            val gap = if (bold) context.resources.getDimension(R.dimen.bold_symbol_dot_gap) else canvas.width / 12f
+            drawDots(canvas, paint, symbolSet, colours, gap, bold)
         }
         return getById(context, R.layout.instance_symbol).apply {
             setImageViewBitmap(R.id.cell, bitmap)
@@ -158,7 +166,8 @@ object GraphicResolver {
         }
     }
 
-    private fun drawBoldDots(canvas: Canvas, paint: Paint, symbolSet: SymbolSet, count: Int, desiredGap: Float) {
+    private fun drawDots(canvas: Canvas, paint: Paint, symbolSet: SymbolSet, colours: List<Int>, desiredGap: Float, bold: Boolean) {
+        val count = colours.size
         val rows = when {
             symbolSet == SymbolSet.VERTICAL -> List(count) { 1 }
             count == 1 -> listOf(1)
@@ -168,12 +177,14 @@ object GraphicResolver {
         }
         val tracks = if (symbolSet == SymbolSet.VERTICAL) 4 else 2
         val gap = desiredGap.coerceAtMost(canvas.width / (2f * tracks))
-        val diameter = (canvas.width - gap * (tracks - 1)) / tracks
+        val diameter = if (bold) (canvas.width - gap * (tracks - 1)) / tracks else canvas.width / 6f
         val step = diameter + gap
         val top = (canvas.height - step * (rows.size - 1)) / 2f
+        var index = 0
         rows.forEachIndexed { row, columns ->
             val left = (canvas.width - step * (columns - 1)) / 2f
             repeat(columns) { column ->
+                paint.color = colours[index++]
                 canvas.drawCircle(left + column * step, top + row * step, diameter / 2f, paint)
             }
         }
