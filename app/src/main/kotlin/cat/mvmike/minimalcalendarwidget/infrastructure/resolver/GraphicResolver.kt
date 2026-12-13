@@ -3,6 +3,10 @@
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -16,6 +20,8 @@ import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.Cell
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
+import kotlin.math.roundToInt
 
 object GraphicResolver {
 
@@ -119,17 +125,71 @@ object GraphicResolver {
         context: Context,
         weekRowRemoteView: RemoteViews,
         backgroundColour: Int?,
-        cells: List<Pair<RemoteViews?, Cell>>
+        cells: List<Pair<RemoteViews?, Cell?>>
     ) {
         val dayRowRemoteView = getById(context, R.layout.row)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {
-                cell.addToRemoteView(context, it, R.id.cell)
+                cell?.addToRemoteView(context, it, R.id.cell)
                 dayRowRemoteView.addView(R.id.row, it)
             }
         }
         weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
+    }
+
+    fun createBoldSymbol(context: Context, symbolSet: SymbolSet, count: Int, cell: Cell): RemoteViews? {
+        if (!symbolSet.supportsBoldSymbols || count !in 1..4) return null
+
+        val size = (context.resources.getDimension(R.dimen.cell_text_size) * cell.relativeSize).roundToInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        bitmap.density = context.resources.displayMetrics.densityDpi
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = getColour(context, cell.colour) }
+        if (symbolSet == SymbolSet.CIRCLES) {
+            drawBoldCircle(canvas, paint, count)
+        } else {
+            val gap = context.resources.getDimension(R.dimen.bold_symbol_dot_gap)
+            drawBoldDots(canvas, paint, symbolSet, count, gap)
+        }
+        return getById(context, R.layout.instance_symbol).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+            setContentDescription(R.id.cell, cell.text)
+        }
+    }
+
+    private fun drawBoldDots(canvas: Canvas, paint: Paint, symbolSet: SymbolSet, count: Int, desiredGap: Float) {
+        val rows = when {
+            symbolSet == SymbolSet.VERTICAL -> List(count) { 1 }
+            count == 1 -> listOf(1)
+            count == 2 -> listOf(1, 1)
+            count == 3 -> listOf(1, 2)
+            else -> listOf(2, 2)
+        }
+        val tracks = if (symbolSet == SymbolSet.VERTICAL) 4 else 2
+        val gap = desiredGap.coerceAtMost(canvas.width / (2f * tracks))
+        val diameter = (canvas.width - gap * (tracks - 1)) / tracks
+        val step = diameter + gap
+        val top = (canvas.height - step * (rows.size - 1)) / 2f
+        rows.forEachIndexed { row, columns ->
+            val left = (canvas.width - step * (columns - 1)) / 2f
+            repeat(columns) { column ->
+                canvas.drawCircle(left + column * step, top + row * step, diameter / 2f, paint)
+            }
+        }
+    }
+
+    private fun drawBoldCircle(canvas: Canvas, paint: Paint, count: Int) {
+        val size = canvas.width.toFloat()
+        val sweep = count * 90f
+        val bounds = RectF(0f, 0f, size, size)
+        canvas.drawArc(bounds, -90f, sweep, true, paint)
+        if (count < 4) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = size / 12f
+            bounds.inset(paint.strokeWidth / 2f, paint.strokeWidth / 2f)
+            canvas.drawArc(bounds, sweep - 90f, 360f - sweep, false, paint)
+        }
     }
 
     // COLOUR

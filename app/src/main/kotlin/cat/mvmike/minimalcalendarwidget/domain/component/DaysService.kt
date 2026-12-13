@@ -71,6 +71,7 @@ object DaysService {
             to = initialLocalDate.plusDays(numberOfDays)
         )
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val boldSymbols = BooleanConfigurationItem.BoldSymbols.get(context, appWidgetId)
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val useProviderSymbolColours = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
@@ -114,7 +115,8 @@ object DaysService {
                     dayOfWeek = currentDay.getDayOfWeek()
                 )
                 val dayInstances = instanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
-                val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
+                val instanceCount = dayInstances.size
+                val instancesSymbol = instancesSymbolSet.get(instanceCount)
                 val defaultInstancesColour = when {
                     isToday -> instancesTodayColour.getInstancesColour(widgetTheme)
                     else -> instancesColour.getInstancesColour(widgetTheme)
@@ -135,7 +137,18 @@ object DaysService {
                     )
 
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
-                val instancesSymbolRemoteView = when {
+                val symbolCell = Cell(
+                    text = instancesSymbol.toString(),
+                    colour = dayInstancesColour,
+                    relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
+                    bold = true
+                )
+                val boldSymbolView = if (boldSymbols && instancesSymbolSet.supportsBoldSymbols && instanceCount in 1..4) {
+                    GraphicResolver.createBoldSymbol(context, instancesSymbolSet, instanceCount, symbolCell)
+                } else {
+                    null
+                }
+                val instancesSymbolRemoteView = boldSymbolView ?: when {
                     instancesSymbolSet == SymbolSet.NONE -> null
                     instanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
@@ -161,12 +174,7 @@ object DaysService {
                                 Layout.Alignment.ALIGN_OPPOSITE
                             }
                         ),
-                        instancesSymbolRemoteView to Cell(
-                            text = instancesSymbol.toString(),
-                            colour = dayInstancesColour,
-                            relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
-                            bold = true
-                        )
+                        instancesSymbolRemoteView to symbolCell.takeIf { boldSymbolView == null }
                     )
                 )
                 CellDay.addListener(

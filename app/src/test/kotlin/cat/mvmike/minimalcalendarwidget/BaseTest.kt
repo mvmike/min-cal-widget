@@ -297,6 +297,12 @@ open class BaseTest {
     protected fun verifyUseProviderSymbolColours() =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, appWidgetId)
 
+    protected fun mockBoldSymbols(enabled: Boolean) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, enabled, appWidgetId)
+
+    protected fun verifyBoldSymbols() =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, appWidgetId)
+
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
         mockIntConfigurationItem(IntConfigurationItem.Page, page, appWidgetId)
 

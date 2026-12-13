@@ -75,6 +75,10 @@ sealed class BooleanConfigurationItem(
     data object UseProviderSymbolColours : BooleanConfigurationItem(
         key = "USE_PROVIDER_SYMBOL_COLOURS"
     )
+
+    data object BoldSymbols : BooleanConfigurationItem(
+        key = "BOLD_SYMBOLS"
+    )
 }
 
 sealed class IntConfigurationItem(

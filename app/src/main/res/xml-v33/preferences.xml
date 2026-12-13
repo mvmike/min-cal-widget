@@ -63,6 +63,11 @@
             android:key="INSTANCES_SYMBOL_SET"
             android:title="@string/symbol_set" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_glyphs"
+            android:key="BOLD_SYMBOLS"
+            android:title="@string/bold_symbols" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
             android:icon="@drawable/ic_palette"
             android:key="INSTANCES_COLOUR"

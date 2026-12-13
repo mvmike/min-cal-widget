@@ -653,6 +653,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
         of(BooleanConfigurationItem.UseProviderSymbolColours, "USE_PROVIDER_SYMBOL_COLOURS"),
+        of(BooleanConfigurationItem.BoldSymbols, "BOLD_SYMBOLS"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),

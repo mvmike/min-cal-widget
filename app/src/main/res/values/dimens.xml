@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cell_text_size">12sp</dimen>
+    <dimen name="bold_symbol_dot_gap">0.75dp</dimen>
+</resources>
