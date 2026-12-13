@@ -58,8 +58,8 @@ android {
         applicationId = namespace
         minSdk = minAndroidVersion
         targetSdk = androidVersion
-        versionCode = 98
-        versionName = "2.23.0"
+        versionCode = 101
+        versionName = "2.23.3"
     }
 
     compileOptions {
@@ -109,7 +109,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
+            applicationIdSuffix = ".fork"
             signingConfig = when {
                 isKeyStoreDefined -> signingConfigs.getByName("release")
                 else -> null
@@ -131,7 +135,8 @@ android {
     androidComponents {
         onVariants { variant ->
             when (variant.buildType) {
-                "release" -> "min-cal-widget-v${defaultConfig.versionName}.apk"
+                "debug" -> "min-cal-widget-v${defaultConfig.versionName}-debug.apk"
+                "release" -> "min-cal-widget-v${defaultConfig.versionName}-fork.apk"
                 "beta" -> "min-cal-widget-v${defaultConfig.versionName}-BETA.apk"
                 else -> null
             }?.let { apkName ->
