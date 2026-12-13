@@ -83,6 +83,10 @@ sealed class BooleanConfigurationItem(
     data object ColourSymbolsPerEvent : BooleanConfigurationItem(
         key = "COLOUR_SYMBOLS_PER_EVENT"
     )
+
+    data object OutlineToday : BooleanConfigurationItem(
+        key = "OUTLINE_TODAY"
+    )
 }
 
 sealed class IntConfigurationItem(

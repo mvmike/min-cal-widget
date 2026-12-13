@@ -303,6 +303,12 @@ open class BaseTest {
     protected fun verifyBoldSymbols() =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.BoldSymbols, appWidgetId)
 
+    protected fun mockOutlineToday(enabled: Boolean) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, enabled, appWidgetId)
+
+    protected fun verifyOutlineToday() =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, appWidgetId)
+
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
         mockIntConfigurationItem(IntConfigurationItem.Page, page, appWidgetId)
 

@@ -85,6 +85,11 @@
             android:summary="@string/colour_symbols_per_event_summary"
             android:title="@string/colour_symbols_per_event" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_today"
+            android:key="OUTLINE_TODAY"
+            android:title="@string/outline_today" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
             android:icon="@drawable/ic_gradient"
             android:key="WIDGET_TRANSPARENCY"

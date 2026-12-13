@@ -28,6 +28,7 @@
     <string name="use_provider_symbol_colours_summary" tools:ignore="MissingTranslation">Use colours from the calendar app when available.</string>
     <string name="colour_symbols_per_event" tools:ignore="MissingTranslation">Colour each event’s dot</string>
     <string name="colour_symbols_per_event_summary" tools:ignore="MissingTranslation">Available for Minimal and Vertical with calendar and event colours enabled. Days with more than four events use the usual symbol.</string>
+    <string name="outline_today" tools:ignore="MissingTranslation">Outline today</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->
