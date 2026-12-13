@@ -652,6 +652,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.FocusOnCurrentWeek, "FOCUS_ON_CURRENT_WEEK"),
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
+        of(BooleanConfigurationItem.OutlineToday, "OUTLINE_TODAY"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),

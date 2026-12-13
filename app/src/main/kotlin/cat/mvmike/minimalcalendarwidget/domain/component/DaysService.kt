@@ -75,6 +75,7 @@ object DaysService {
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val showWeekNumber = BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)
+        val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
         val weekFields = WeekFields.of(firstDayOfWeek, 1)
         val defaultVisibleCalendars = BooleanConfigurationItem.DefaultVisibleCalendars.get(context, appWidgetId)
         val visibleCalendarIds = getCalendars(context)
@@ -139,6 +140,7 @@ object DaysService {
                     context = context,
                     weekRowRemoteView = weekRowRemoteView,
                     backgroundColour = backgroundWithTransparency,
+                    outlined = isToday && outlineToday,
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
@@ -146,7 +148,7 @@ object DaysService {
                             relativeSize = textSize.relativeValue,
                             bold = isToday,
                             highlightDrawable = when {
-                                isToday -> widgetTheme.dayHighlightDrawable.get(
+                                isToday && !outlineToday -> widgetTheme.dayHighlightDrawable.get(
                                     text = currentDay.getDayOfMonthString(),
                                     isCentered = instancesSymbolRemoteView == null
                                 )

@@ -119,9 +119,11 @@ object GraphicResolver {
         context: Context,
         weekRowRemoteView: RemoteViews,
         backgroundColour: Int?,
+        outlined: Boolean,
         cells: List<Pair<RemoteViews?, Cell>>
     ) {
-        val dayRowRemoteView = getById(context, R.layout.row)
+        val layout = if (outlined) R.layout.row_today_outline else R.layout.row
+        val dayRowRemoteView = getById(context, layout)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {

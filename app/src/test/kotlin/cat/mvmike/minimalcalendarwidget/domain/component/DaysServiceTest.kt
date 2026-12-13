@@ -60,7 +60,8 @@ internal class DaysServiceTest : BaseTest() {
     @MethodSource("getDaysDrawInputVariablesAndExpectedOutput")
     fun draw_shouldReturnSafeDateSpanOfSystemTimeZoneInstances(
         variant: Variant,
-        testProperties: DrawDaysUseCaseTestProperties
+        testProperties: DrawDaysUseCaseTestProperties,
+        outlineToday: Boolean
     ) {
         val instancesSymbolRemoteView = when (testProperties.shouldIncludeInstancesSymbolRemoteView) {
             true -> dayRv
@@ -94,6 +95,7 @@ internal class DaysServiceTest : BaseTest() {
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
+        mockOutlineToday(outlineToday)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
             mockCalendarVisibilitySelection(it.id, testProperties.visibleCalendarIds.contains(it.id))
@@ -118,6 +120,7 @@ internal class DaysServiceTest : BaseTest() {
                 context = context,
                 weekRowRemoteView = weekRv,
                 backgroundColour = any(),
+                outlined = any(),
                 cells = any()
             )
         }
@@ -173,6 +176,7 @@ internal class DaysServiceTest : BaseTest() {
             verifyGetRuntimeSDK()
         }
         verifyShowWeekNumber()
+        verifyOutlineToday()
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
 
@@ -228,13 +232,14 @@ internal class DaysServiceTest : BaseTest() {
                     context = context,
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
+                    outlined = expectedDayProperties.isToday && outlineToday,
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
                             bold = expectedDayProperties.isToday,
-                            highlightDrawable = expectedDayProperties.highlightDrawable,
+                            highlightDrawable = expectedDayProperties.highlightDrawable.takeUnless { outlineToday },
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
@@ -590,7 +595,7 @@ internal class DaysServiceTest : BaseTest() {
                 expectedInstancesQueryEndEpochMillis = 1578258000000,
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_ROMAN_no_instances.csv"
             )
-        ).map {
+        ).flatMap {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay
                 Variant.WEEK -> it.expectedFirstDay.plusWeeks(1)
@@ -603,14 +608,12 @@ internal class DaysServiceTest : BaseTest() {
                 Variant.MONTH -> it.expectedInstancesQueryEndEpochMillis
                 Variant.WEEK -> expectedInstancesQueryInitEpochMillis + MILLISECONDS_IN_A_WEEK
             }
-            of(
-                variant,
-                it.copy(
-                    expectedFirstDay = expectedFirstDay,
-                    expectedInstancesQueryInitEpochMillis = expectedInstancesQueryInitEpochMillis,
-                    expectedInstancesQueryEndEpochMillis = expectedInstancesQueryEndEpochMillis
-                )
+            val properties = it.copy(
+                expectedFirstDay = expectedFirstDay,
+                expectedInstancesQueryInitEpochMillis = expectedInstancesQueryInitEpochMillis,
+                expectedInstancesQueryEndEpochMillis = expectedInstancesQueryEndEpochMillis
             )
+            listOf(of(variant, properties, false), of(variant, properties, true))
         }
     }
 
