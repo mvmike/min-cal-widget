@@ -303,7 +303,8 @@ class SettingsFragment :
         BooleanConfigurationItem.ShowDeclinedEvents,
         BooleanConfigurationItem.FocusOnCurrentWeek,
         BooleanConfigurationItem.ShowWeekNumber,
-        BooleanConfigurationItem.AllowPagination
+        BooleanConfigurationItem.AllowPagination,
+        BooleanConfigurationItem.UseProviderSymbolColours
     )
 
     private fun percentageConfigurationItems() = setOf(

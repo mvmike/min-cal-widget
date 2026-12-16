@@ -13,7 +13,8 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
-import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getNumberOfInstances
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -92,6 +93,7 @@ internal class DaysServiceTest : BaseTest() {
         }
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
+        mockUseProviderSymbolColours(false)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
@@ -169,6 +171,7 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesSymbolSet()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
+        verifyUseProviderSymbolColours()
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
         }
@@ -387,7 +390,7 @@ internal class DaysServiceTest : BaseTest() {
         "2019-01-05,8,7",
         "2019-01-06,2,2"
     )
-    fun getNumberOfInstances_shouldReturnEventsInDayAndConsideringDeclinedEvents(
+    fun getInstancesForDay_shouldReturnEventsInDayAndConsideringDeclinedEvents(
         localDate: LocalDate,
         expectedNumberOfInstancesWithDeclinedEvents: Int,
         expectedNumberOfInstancesWithoutDeclinedEvents: Int
@@ -397,12 +400,25 @@ internal class DaysServiceTest : BaseTest() {
         val visibleCalendarIds = getSystemCalendars().filter { it.isVisible }.map { it.id }.toSet()
 
         val numberOfInstancesWithDeclinedEvents = systemInstances
-            .getNumberOfInstances(day, systemZoneId, true, visibleCalendarIds)
+            .getInstancesForDay(day, systemZoneId, true, visibleCalendarIds)
+            .size
         val numberOfInstancesWithoutDeclinedEvents = systemInstances
-            .getNumberOfInstances(day, systemZoneId, false, visibleCalendarIds)
+            .getInstancesForDay(day, systemZoneId, false, visibleCalendarIds)
+            .size
 
         assertThat(numberOfInstancesWithDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithDeclinedEvents)
         assertThat(numberOfInstancesWithoutDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithoutDeclinedEvents)
+    }
+
+    @ParameterizedTest
+    @CsvSource("123,123,123", "123,456,", "123,,", ",123,", ",,")
+    fun sharedDisplayColour_shouldRequireAllEventsToShareAColour(first: Int?, second: Int?, expected: Int?) {
+        val date = LocalDate.of(2026, 12, 13)
+        val instances = listOf(first, second).mapIndexed { index, colour ->
+            AllDayInstance(index, 1, false, date, date, colour?.let(Colour::Argb))
+        }
+
+        assertThat(instances.sharedDisplayColour()).isEqualTo(expected?.let(Colour::Argb))
     }
 
     private fun getSystemInstances(): Set<Instance> = (

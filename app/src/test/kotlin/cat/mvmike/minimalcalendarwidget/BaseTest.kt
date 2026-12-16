@@ -291,6 +291,12 @@ open class BaseTest {
     protected fun verifyAllowPagination(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.AllowPagination, appWidgetId)
 
+    protected fun mockUseProviderSymbolColours(enabled: Boolean) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, enabled, appWidgetId)
+
+    protected fun verifyUseProviderSymbolColours() =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, appWidgetId)
+
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
         mockIntConfigurationItem(IntConfigurationItem.Page, page, appWidgetId)
 

@@ -13,6 +13,7 @@ import android.provider.CalendarContract.Events
 import android.provider.CalendarContract.Instances
 import androidx.core.content.ContextCompat.checkSelfPermission
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
@@ -28,7 +29,8 @@ internal val instanceQueryFields = arrayOf(
     Instances.END,
     Instances.EVENT_TIMEZONE,
     Instances.SELF_ATTENDEE_STATUS,
-    Events.ALL_DAY
+    Events.ALL_DAY,
+    Instances.DISPLAY_COLOR
 )
 
 internal val calendarQueryFields = arrayOf(
@@ -89,6 +91,7 @@ object CalendarResolver {
         val zoneId = toZoneIdOrDefault(getString(4))
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
+        val displayColour = if (isNull(7)) null else Colour.Argb(getInt(7))
 
         when {
             isAllDay -> AllDayInstance(
@@ -96,14 +99,16 @@ object CalendarResolver {
                 calendarId = calendarId,
                 isDeclined = isDeclined,
                 start = LocalDateTime.ofInstant(start, zoneId).toLocalDate(),
-                end = LocalDateTime.ofInstant(end, zoneId).toLocalDate()
+                end = LocalDateTime.ofInstant(end, zoneId).toLocalDate(),
+                displayColour = displayColour
             )
             else -> TimedInstance(
                 id = id,
                 calendarId = calendarId,
                 isDeclined = isDeclined,
                 start = ZonedDateTime.ofInstant(start, zoneId),
-                end = ZonedDateTime.ofInstant(end, zoneId)
+                end = ZonedDateTime.ofInstant(end, zoneId),
+                displayColour = displayColour
             )
         }
     }.getOrNull()

@@ -71,6 +71,10 @@ sealed class BooleanConfigurationItem(
     data object AllowPagination : BooleanConfigurationItem(
         key = "ALLOW_PAGINATION"
     )
+
+    data object UseProviderSymbolColours : BooleanConfigurationItem(
+        key = "USE_PROVIDER_SYMBOL_COLOURS"
+    )
 }
 
 sealed class IntConfigurationItem(
