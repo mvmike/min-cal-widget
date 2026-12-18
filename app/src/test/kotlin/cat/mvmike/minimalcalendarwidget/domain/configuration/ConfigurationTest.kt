@@ -117,6 +117,18 @@ internal class ConfigurationTest : BaseTest() {
             verifyAllowPagination()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getOutlineToday_shouldReturnSharedPreferencesValue(outlineToday: Boolean) {
+            mockOutlineToday(outlineToday)
+
+            val result = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(outlineToday)
+            verifyOutlineToday()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested

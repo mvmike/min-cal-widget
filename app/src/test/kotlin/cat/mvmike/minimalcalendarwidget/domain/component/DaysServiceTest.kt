@@ -61,8 +61,7 @@ internal class DaysServiceTest : BaseTest() {
     @MethodSource("getDaysDrawInputVariablesAndExpectedOutput")
     fun draw_shouldReturnSafeDateSpanOfSystemTimeZoneInstances(
         variant: Variant,
-        testProperties: DrawDaysUseCaseTestProperties,
-        outlineToday: Boolean
+        testProperties: DrawDaysUseCaseTestProperties
     ) {
         val instancesSymbolRemoteView = when (testProperties.shouldIncludeInstancesSymbolRemoteView) {
             true -> dayRv
@@ -99,7 +98,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             mockGetSystemLocale(testProperties.systemLocale)
         }
-        mockOutlineToday(outlineToday)
+        mockOutlineToday(testProperties.outlineToday)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
             mockCalendarVisibilitySelection(it.id, testProperties.visibleCalendarIds.contains(it.id))
@@ -242,7 +241,7 @@ internal class DaysServiceTest : BaseTest() {
                     context = context,
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
-                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { expectedDayProperties.isToday && outlineToday },
+                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { expectedDayProperties.isToday && testProperties.outlineToday },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
@@ -527,6 +526,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FF00CCCC"),
                 instancesSymbolSet = SymbolSet.MINIMAL,
                 showDeclinedEvents = false,
+                outlineToday = true,
                 defaultVisibleCalendars = true,
                 visibleCalendarIds = setOf(1, 2, 3, 4, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -590,6 +590,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FFFFFF00"),
                 instancesSymbolSet = SymbolSet.BINARY,
                 showDeclinedEvents = false,
+                outlineToday = true,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(2, 4, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -647,7 +648,7 @@ internal class DaysServiceTest : BaseTest() {
                 expectedInstancesQueryEndEpochMillis = 1578258000000,
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_ROMAN_no_instances.csv"
             )
-        ).flatMap {
+        ).map {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay
                 Variant.WEEK -> it.expectedFirstDay.plusWeeks(1)
@@ -660,12 +661,14 @@ internal class DaysServiceTest : BaseTest() {
                 Variant.MONTH -> it.expectedInstancesQueryEndEpochMillis
                 Variant.WEEK -> expectedInstancesQueryInitEpochMillis + MILLISECONDS_IN_A_WEEK
             }
-            val properties = it.copy(
-                expectedFirstDay = expectedFirstDay,
-                expectedInstancesQueryInitEpochMillis = expectedInstancesQueryInitEpochMillis,
-                expectedInstancesQueryEndEpochMillis = expectedInstancesQueryEndEpochMillis
+            of(
+                variant,
+                it.copy(
+                    expectedFirstDay = expectedFirstDay,
+                    expectedInstancesQueryInitEpochMillis = expectedInstancesQueryInitEpochMillis,
+                    expectedInstancesQueryEndEpochMillis = expectedInstancesQueryEndEpochMillis
+                )
             )
-            listOf(of(variant, properties, false), of(variant, properties, true))
         }
     }
 
@@ -684,6 +687,7 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
+        val outlineToday: Boolean = false,
         val defaultVisibleCalendars: Boolean,
         val visibleCalendarIds: Set<Int>,
         val shouldIncludeInstancesSymbolRemoteView: Boolean,

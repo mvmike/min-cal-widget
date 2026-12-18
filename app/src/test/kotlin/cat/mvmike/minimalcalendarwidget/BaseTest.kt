@@ -300,10 +300,10 @@ open class BaseTest {
     protected fun verifyAllowPagination(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.AllowPagination, appWidgetId)
 
-    protected fun mockOutlineToday(enabled: Boolean) =
+    protected fun mockOutlineToday(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, enabled, appWidgetId)
 
-    protected fun verifyOutlineToday() =
+    protected fun verifyOutlineToday(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, appWidgetId)
 
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
