@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Utseende</string>
     <string name="theme">Drakt</string>
+    <string name="outline_today">Ramme rundt i dag</string>
     <string name="symbol_set">Symbolsett</string>
     <string name="symbol_colour">Symbolfarge</string>
     <string name="today_symbol_colour">Dagens symbolfarge</string>

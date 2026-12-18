@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!--ENGLISH-->
     <string name="app_name" translatable="false">MinCal Widget</string>
 
@@ -20,10 +20,10 @@
     <!--configuration - appearance-->
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
+    <string name="outline_today">Outline today</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>
     <string name="today_symbol_colour">Today\'s symbol colour</string>
-    <string name="outline_today" tools:ignore="MissingTranslation">Outline today</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

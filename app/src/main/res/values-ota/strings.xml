@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">دیش گورونوش</string>
     <string name="theme">تەما</string>
+    <string name="outline_today">بوكونى چرچوه‌له</string>
     <string name="symbol_set">سەمبول سەتی</string>
     <string name="symbol_colour">سەمبول رنگی</string>
     <string name="today_symbol_colour">بوكونكى سەمبول رنگی</string>
