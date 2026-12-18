@@ -71,6 +71,10 @@ sealed class BooleanConfigurationItem(
     data object AllowPagination : BooleanConfigurationItem(
         key = "ALLOW_PAGINATION"
     )
+
+    data object BoldSymbols : BooleanConfigurationItem(
+        key = "BOLD_SYMBOLS"
+    )
 }
 
 sealed class IntConfigurationItem(
