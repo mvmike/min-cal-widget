@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">外観</string>
     <string name="theme">テーマ</string>
+    <string name="outline_today">今日を枠線で囲む</string>
     <string name="symbol_set">予定のシンボル</string>
     <string name="symbol_colour">シンボルの色</string>
     <string name="today_symbol_colour">今日のシンボルの色</string>

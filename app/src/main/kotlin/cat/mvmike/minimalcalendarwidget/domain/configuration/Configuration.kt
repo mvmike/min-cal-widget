@@ -71,6 +71,10 @@ sealed class BooleanConfigurationItem(
     data object AllowPagination : BooleanConfigurationItem(
         key = "ALLOW_PAGINATION"
     )
+
+    data object OutlineToday : BooleanConfigurationItem(
+        key = "OUTLINE_TODAY"
+    )
 }
 
 sealed class IntConfigurationItem(

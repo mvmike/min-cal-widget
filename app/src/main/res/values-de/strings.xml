@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Aussehen</string>
     <string name="theme">Thema</string>
+    <string name="outline_today">Heute umranden</string>
     <string name="symbol_set">Zeichensatz</string>
     <string name="symbol_colour">Farbe des Symbols</string>
     <string name="today_symbol_colour">Farbe des heutigen Symbols</string>

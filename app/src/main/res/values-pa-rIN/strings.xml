@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">ਵੇਖਣ</string>
     <string name="theme">ਥੀਮ</string>
+    <string name="outline_today">ਅੱਜ ਦੇ ਦੁਆਲੇ ਘੇਰਾ</string>
     <string name="symbol_set">ਚਿੰਨ੍ਹ</string>
     <string name="symbol_colour">ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>
     <string name="today_symbol_colour">ਅੱਜ ਦੇ ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>

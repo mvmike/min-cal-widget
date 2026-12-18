@@ -117,6 +117,18 @@ internal class ConfigurationTest : BaseTest() {
             verifyAllowPagination()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getOutlineToday_shouldReturnSharedPreferencesValue(outlineToday: Boolean) {
+            mockOutlineToday(outlineToday)
+
+            val result = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(outlineToday)
+            verifyOutlineToday()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested
@@ -652,6 +664,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.FocusOnCurrentWeek, "FOCUS_ON_CURRENT_WEEK"),
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
+        of(BooleanConfigurationItem.OutlineToday, "OUTLINE_TODAY"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),

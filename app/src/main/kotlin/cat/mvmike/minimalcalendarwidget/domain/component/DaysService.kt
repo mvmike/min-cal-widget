@@ -75,6 +75,7 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
+        val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
         val weekFields = when (BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)) {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
             else -> null
@@ -138,23 +139,19 @@ object DaysService {
                     instanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
                 }
+                val isOutlined = isToday && outlineToday
                 GraphicResolver.addDayToDaysRow(
                     context = context,
                     weekRowRemoteView = weekRowRemoteView,
                     backgroundColour = backgroundWithTransparency,
+                    outlineLayout = widgetTheme.dayOutlineLayout.takeIf { isOutlined },
+                    outlineAlpha = transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
                             colour = dayCell.textColour,
                             relativeSize = textSize.relativeValue,
                             bold = isToday,
-                            highlightDrawable = when {
-                                isToday -> widgetTheme.dayHighlightDrawable.get(
-                                    text = currentDay.getDayOfMonthString(),
-                                    isCentered = instancesSymbolRemoteView == null
-                                )
-                                else -> null
-                            },
                             alignment = instancesSymbolRemoteView?.let {
                                 Layout.Alignment.ALIGN_OPPOSITE
                             }

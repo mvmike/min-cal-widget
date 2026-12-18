@@ -98,6 +98,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             mockGetSystemLocale(testProperties.systemLocale)
         }
+        mockOutlineToday(testProperties.outlineToday)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
             mockCalendarVisibilitySelection(it.id, testProperties.visibleCalendarIds.contains(it.id))
@@ -122,6 +123,8 @@ internal class DaysServiceTest : BaseTest() {
                 context = context,
                 weekRowRemoteView = weekRv,
                 backgroundColour = any(),
+                outlineLayout = any(),
+                outlineAlpha = any(),
                 cells = any()
             )
         }
@@ -180,6 +183,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             verifyGetSystemLocale()
         }
+        verifyOutlineToday()
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
 
@@ -230,6 +234,7 @@ internal class DaysServiceTest : BaseTest() {
                 }
             }
 
+            val isOutlined = expectedDayProperties.isToday && testProperties.outlineToday
             verify {
                 CalendarResolver.getCalendars(context)
                 GraphicResolver.createDayLayout(context)
@@ -238,13 +243,14 @@ internal class DaysServiceTest : BaseTest() {
                     context = context,
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
+                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { isOutlined },
+                    outlineAlpha = testProperties.transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
                             bold = expectedDayProperties.isToday,
-                            highlightDrawable = expectedDayProperties.highlightDrawable,
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
@@ -523,6 +529,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FF00CCCC"),
                 instancesSymbolSet = SymbolSet.MINIMAL,
                 showDeclinedEvents = false,
+                outlineToday = true,
                 defaultVisibleCalendars = true,
                 visibleCalendarIds = setOf(1, 2, 3, 4, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -586,6 +593,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FFFFFF00"),
                 instancesSymbolSet = SymbolSet.BINARY,
                 showDeclinedEvents = false,
+                outlineToday = true,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(2, 4, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -682,6 +690,7 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
+        val outlineToday: Boolean = false,
         val defaultVisibleCalendars: Boolean,
         val visibleCalendarIds: Set<Int>,
         val shouldIncludeInstancesSymbolRemoteView: Boolean,
@@ -700,7 +709,6 @@ internal class DaysServiceTest : BaseTest() {
         val startOfDay: Instant,
         val isInMonth: Boolean,
         val isToday: Boolean,
-        val highlightDrawable: Int?,
         val alignment: Layout.Alignment?
     ) {
         constructor(csvEntry: Array<String>) : this(
@@ -710,8 +718,7 @@ internal class DaysServiceTest : BaseTest() {
             startOfDay = ofEpochSecond(csvEntry[3].toLong()),
             isInMonth = csvEntry[4].toBoolean(),
             isToday = csvEntry[5].toBoolean(),
-            highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
-            alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
+            alignment = csvEntry[6].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
         )
     }
 }

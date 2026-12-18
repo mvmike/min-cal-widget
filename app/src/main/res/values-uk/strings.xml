@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Вигляд</string>
     <string name="theme">Тема</string>
+    <string name="outline_today">Обвести сьогодні</string>
     <string name="symbol_set">Набір символів</string>
     <string name="symbol_colour">Колір символів</string>
     <string name="today_symbol_colour">Колір символів сьогодні</string>
