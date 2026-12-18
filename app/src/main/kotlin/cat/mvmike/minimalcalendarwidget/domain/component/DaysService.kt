@@ -33,6 +33,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
+import java.util.Locale
 
 object DaysService {
 
@@ -74,8 +75,10 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
-        val showWeekNumber = BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)
-        val weekFields = WeekFields.of(firstDayOfWeek, 1)
+        val weekFields = when (BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)) {
+            true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
+            else -> null
+        }
         val defaultVisibleCalendars = BooleanConfigurationItem.DefaultVisibleCalendars.get(context, appWidgetId)
         val visibleCalendarIds = getCalendars(context)
             .filter {
@@ -89,8 +92,8 @@ object DaysService {
         for (week in 0 until variant.numWeeks) {
             val weekRowRemoteView: RemoteViews = GraphicResolver.createDaysRow(context)
 
-            if (showWeekNumber) {
-                val weekNumber = initialLocalDate.toCurrentWeekAndWeekDay(week, 0).get(weekFields.weekOfWeekBasedYear())
+            weekFields?.let {
+                val weekNumber = initialLocalDate.toCurrentWeekAndWeekDay(week, 0).get(it.weekOfWeekBasedYear())
                 val weekNumberCell = widgetTheme.getCellWeekNumber()
                 val weekNumberRemoteView = GraphicResolver.createDayLayout(context)
                 GraphicResolver.addWeekNumberToDaysRow(
@@ -179,6 +182,14 @@ object DaysService {
             )
         }
     }
+
+    internal fun getWeekFields(
+        firstDayOfWeek: DayOfWeek,
+        locale: Locale
+    ): WeekFields = WeekFields.of(
+        firstDayOfWeek,
+        WeekFields.of(locale).minimalDaysInFirstWeek
+    )
 
     internal fun getFocusedOnCurrentWeekInitialLocalDate(
         systemLocalDate: LocalDate,
