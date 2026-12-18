@@ -131,8 +131,7 @@ class SettingsFragment :
                                     Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
                             )
                     )
-                }
-                true
+                }.let { true }
             }
         }
 
@@ -149,8 +148,7 @@ class SettingsFragment :
                                     Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
                             )
                     )
-                }
-                true
+                }.let { true }
             }
         }
 

@@ -52,33 +52,29 @@ object CalendarResolver {
         context: Context,
         begin: Long,
         end: Long
-    ): Set<Instance> {
-        val instances: MutableSet<Instance> = mutableSetOf()
-        runCatching {
+    ): Set<Instance> = runCatching {
+        buildSet {
             Instances.query(context.contentResolver, instanceQueryFields, begin, end)?.use { cursor ->
                 while (cursor.moveToNext()) {
-                    cursor.toInstance()?.let { instances.add(it) }
+                    cursor.toInstance()?.let { add(it) }
                 }
             }
         }
-        return instances.toSet()
-    }
+    }.getOrDefault(emptySet())
 
     fun getCalendars(
         context: Context
-    ): List<Calendar> {
-        val calendars: MutableList<Calendar> = mutableListOf()
-        runCatching {
+    ): List<Calendar> = runCatching {
+        buildList {
             context.contentResolver
                 .query(Calendars.CONTENT_URI, calendarQueryFields, null, null, "$DEFAULT_SORT_ORDER $SORT_ORDER_DESC")
                 ?.use { cursor ->
                     while (cursor.moveToNext()) {
-                        cursor.toCalendar()?.let { calendars.add(it) }
+                        cursor.toCalendar()?.let { add(it) }
                     }
                 }
         }
-        return calendars.toList()
-    }
+    }.getOrDefault(emptyList())
 
     private fun Cursor.toInstance(): Instance? = runCatching {
         val id = getInt(0)
