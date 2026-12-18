@@ -45,6 +45,7 @@ import java.time.Instant.ofEpochSecond
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.WeekFields
+import java.util.Locale
 
 private const val MILLISECONDS_IN_A_WEEK = 604800000L // 1000*3600*24*7 === 1W
 
@@ -95,6 +96,9 @@ internal class DaysServiceTest : BaseTest() {
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
+        if (testProperties.showWeekNumber) {
+            mockGetSystemLocale(testProperties.systemLocale)
+        }
         mockOutlineToday(outlineToday)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
@@ -176,12 +180,18 @@ internal class DaysServiceTest : BaseTest() {
             verifyGetRuntimeSDK()
         }
         verifyShowWeekNumber()
+        if (testProperties.showWeekNumber) {
+            verifyGetSystemLocale()
+        }
         verifyOutlineToday()
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
 
         if (testProperties.showWeekNumber) {
-            val weekFields = WeekFields.of(testProperties.firstDayOfWeek, 1)
+            val weekFields = WeekFields.of(
+                testProperties.firstDayOfWeek,
+                WeekFields.of(testProperties.systemLocale).minimalDaysInFirstWeek
+            )
             for (week in 0 until variant.numWeeks) {
                 val weekNumber = testProperties.expectedFirstDay.plusDays((week * 7).toLong()).get(weekFields.weekOfWeekBasedYear())
                 val weekNumberCell = testProperties.widgetTheme.getCellWeekNumber()
@@ -264,6 +274,47 @@ internal class DaysServiceTest : BaseTest() {
         }
         verify(exactly = variant.numWeeks) { GraphicResolver.addToWidget(widgetRv, weekRv) }
         confirmVerified(widgetRv, weekRv, dayRv)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "2025-12-29,MONDAY,en,GB,1",
+        "2026-01-01,MONDAY,en,GB,1",
+        "2026-12-28,MONDAY,en,GB,53",
+        "2026-12-31,MONDAY,en,GB,53",
+        "2027-01-01,MONDAY,en,GB,53",
+        "2027-01-03,MONDAY,en,GB,53",
+        "2027-01-04,MONDAY,en,GB,1",
+        "2022-12-26,MONDAY,es,ES,52",
+        "2023-01-01,MONDAY,es,ES,52",
+        "2023-01-02,MONDAY,es,ES,1",
+        "2026-12-28,MONDAY,de,DE,53",
+        "2027-01-01,MONDAY,ca,ES,53",
+        "2027-01-01,MONDAY,fr,FR,53",
+        "2026-12-27,SUNDAY,pt,PT,52",
+        "2027-01-03,SUNDAY,pt,PT,1",
+        "2026-12-27,SUNDAY,es,ES,52",
+        "2027-01-03,SUNDAY,es,ES,1",
+        "2026-12-20,SUNDAY,en,US,52",
+        "2026-12-27,SUNDAY,en,US,1",
+        "2027-01-01,SUNDAY,en,US,1",
+        "2026-12-27,SUNDAY,en,CA,1",
+        "2026-12-27,SUNDAY,ja,JP,1",
+        "2026-12-28,MONDAY,ru,RU,53",
+        "2027-01-01,MONDAY,ru,RU,53",
+        "2026-12-28,MONDAY,zh,CN,1",
+        "2027-01-01,MONDAY,zh,CN,1"
+    )
+    fun getWeekFields_shouldFollowRegionalWeekNumberingRules(
+        localDate: LocalDate,
+        firstDayOfWeek: DayOfWeek,
+        language: String,
+        country: String,
+        expectedWeekNumber: Int
+    ) {
+        val weekFields = DaysService.getWeekFields(firstDayOfWeek, Locale.of(language, country))
+
+        assertThat(localDate.get(weekFields.weekOfWeekBasedYear())).isEqualTo(expectedWeekNumber)
     }
 
     @ParameterizedTest
@@ -567,6 +618,7 @@ internal class DaysServiceTest : BaseTest() {
                 visibleCalendarIds = emptySet(),
                 shouldIncludeInstancesSymbolRemoteView = false,
                 showWeekNumber = true,
+                systemLocale = Locale.US,
                 expectedFirstDay = LocalDate.parse("2018-11-22"),
                 expectedInstancesQueryInitEpochMillis = 1542834000000,
                 expectedInstancesQueryEndEpochMillis = 1546462800000,
@@ -590,6 +642,7 @@ internal class DaysServiceTest : BaseTest() {
                 visibleCalendarIds = emptySet(),
                 shouldIncludeInstancesSymbolRemoteView = false,
                 showWeekNumber = true,
+                systemLocale = Locale.UK,
                 expectedFirstDay = LocalDate.parse("2019-11-25"),
                 expectedInstancesQueryInitEpochMillis = 1574629200000,
                 expectedInstancesQueryEndEpochMillis = 1578258000000,
@@ -636,6 +689,7 @@ internal class DaysServiceTest : BaseTest() {
         val visibleCalendarIds: Set<Int>,
         val shouldIncludeInstancesSymbolRemoteView: Boolean,
         val showWeekNumber: Boolean,
+        val systemLocale: Locale = Locale.UK,
         val expectedFirstDay: LocalDate,
         val expectedInstancesQueryInitEpochMillis: Long,
         val expectedInstancesQueryEndEpochMillis: Long,
