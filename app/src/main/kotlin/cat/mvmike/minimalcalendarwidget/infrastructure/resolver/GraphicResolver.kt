@@ -157,11 +157,6 @@ object GraphicResolver {
         viewId: Int
     ) = remoteViews.setInt(viewId, "setBackgroundColor", this)
 
-    private fun Int.setAsBackgroundResource(
-        remoteViews: RemoteViews,
-        viewId: Int
-    ) = remoteViews.setInt(viewId, "setBackgroundResource", this)
-
     private fun Int.setAsColorFilter(
         remoteViews: RemoteViews,
         viewId: Int
@@ -186,7 +181,6 @@ object GraphicResolver {
         }
         remoteView.setTextViewText(viewId, spannableString)
         remoteView.setTextColor(viewId, getColour(context, colour))
-        highlightDrawable?.setAsBackgroundResource(remoteView, viewId)
     }
 
     private fun SpannableString.setExclusiveSpan(
