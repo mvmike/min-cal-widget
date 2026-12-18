@@ -124,7 +124,7 @@ internal class DaysServiceTest : BaseTest() {
                 context = context,
                 weekRowRemoteView = weekRv,
                 backgroundColour = any(),
-                outlined = any(),
+                outlineLayout = any(),
                 cells = any()
             )
         }
@@ -242,7 +242,7 @@ internal class DaysServiceTest : BaseTest() {
                     context = context,
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
-                    outlined = expectedDayProperties.isToday && outlineToday,
+                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { expectedDayProperties.isToday && outlineToday },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,

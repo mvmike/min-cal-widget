@@ -143,7 +143,10 @@ object DaysService {
                     context = context,
                     weekRowRemoteView = weekRowRemoteView,
                     backgroundColour = backgroundWithTransparency,
-                    outlined = isToday && outlineToday,
+                    outlineLayout = when {
+                        isToday && outlineToday -> widgetTheme.dayOutlineLayout
+                        else -> null
+                    },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
