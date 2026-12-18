@@ -15,7 +15,6 @@ import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.NextIcon
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.PreviousIcon
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
-import java.time.LocalDate
 import java.time.Month
 
 object MonthAndYearHeaderService {
@@ -36,8 +35,8 @@ object MonthAndYearHeaderService {
             allowPagination -> systemLocalDate.plus(Page.get(context, appWidgetId).toLong(), variant.paginationTemporalUnit)
             else -> systemLocalDate
         }
-        val displayMonth = widgetLocalDate
-            .toMonthDisplayValue(context)
+        val displayMonth = widgetLocalDate.month
+            .toDisplayValue(context)
             .take(textSize.monthHeaderLabelLength)
         val displayYear = EnumConfigurationItem.WidgetCalendar
             .get(context, appWidgetId)
@@ -59,9 +58,9 @@ object MonthAndYearHeaderService {
         }
     }
 
-    private fun LocalDate.toMonthDisplayValue(
+    private fun Month.toDisplayValue(
         context: Context
-    ) = when (month) {
+    ) = when (this) {
         Month.JANUARY -> R.string.january
         Month.FEBRUARY -> R.string.february
         Month.MARCH -> R.string.march
