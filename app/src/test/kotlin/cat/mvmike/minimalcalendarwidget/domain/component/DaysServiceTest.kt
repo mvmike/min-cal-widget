@@ -124,6 +124,7 @@ internal class DaysServiceTest : BaseTest() {
                 weekRowRemoteView = weekRv,
                 backgroundColour = any(),
                 outlineLayout = any(),
+                outlineAlpha = any(),
                 cells = any()
             )
         }
@@ -233,6 +234,7 @@ internal class DaysServiceTest : BaseTest() {
                 }
             }
 
+            val isOutlined = expectedDayProperties.isToday && testProperties.outlineToday
             verify {
                 CalendarResolver.getCalendars(context)
                 GraphicResolver.createDayLayout(context)
@@ -241,7 +243,8 @@ internal class DaysServiceTest : BaseTest() {
                     context = context,
                     weekRowRemoteView = weekRv,
                     backgroundColour = cellDay.background?.let { expectedBackground },
-                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { expectedDayProperties.isToday && testProperties.outlineToday },
+                    outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { isOutlined },
+                    outlineAlpha = testProperties.transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,

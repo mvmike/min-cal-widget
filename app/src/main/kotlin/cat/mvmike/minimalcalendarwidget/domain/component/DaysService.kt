@@ -139,14 +139,13 @@ object DaysService {
                     instanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
                 }
+                val isOutlined = isToday && outlineToday
                 GraphicResolver.addDayToDaysRow(
                     context = context,
                     weekRowRemoteView = weekRowRemoteView,
                     backgroundColour = backgroundWithTransparency,
-                    outlineLayout = when {
-                        isToday && outlineToday -> widgetTheme.dayOutlineLayout
-                        else -> null
-                    },
+                    outlineLayout = widgetTheme.dayOutlineLayout.takeIf { isOutlined },
+                    outlineAlpha = transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
