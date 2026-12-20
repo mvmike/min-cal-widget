@@ -24,6 +24,8 @@
     <string name="symbol_set">Skup simbola</string>
     <string name="symbol_colour">Boja simbola</string>
     <string name="today_symbol_colour">Boja današnjih simbola</string>
+    <string name="use_provider_symbol_colours">Koristi boje kalendara i događaja</string>
+    <string name="use_provider_symbol_colours_summary">Koristi boje widgeta za današnji dan ili kada se boje događaja razlikuju ili nedostaju.</string>
     <string name="transparency">Prozirnost</string>
     <string name="text_size">Veličina teksta</string>
     <!--configuration - about-->

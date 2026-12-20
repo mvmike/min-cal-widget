@@ -24,6 +24,8 @@
     <string name="symbol_set">Symbolsett</string>
     <string name="symbol_colour">Symbolfarge</string>
     <string name="today_symbol_colour">Dagens symbolfarge</string>
+    <string name="use_provider_symbol_colours">Bruk kalender- og hendelsesfarger</string>
+    <string name="use_provider_symbol_colours_summary">Bruk widgetens farger for i dag eller når hendelsesfargene er ulike eller mangler.</string>
     <string name="transparency">Åpenhet</string>
     <string name="text_size">Tekststørrelse</string>
     <!--configuration - about-->

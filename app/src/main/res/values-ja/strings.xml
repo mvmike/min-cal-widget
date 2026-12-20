@@ -24,6 +24,8 @@
     <string name="symbol_set">予定のシンボル</string>
     <string name="symbol_colour">シンボルの色</string>
     <string name="today_symbol_colour">今日のシンボルの色</string>
+    <string name="use_provider_symbol_colours">カレンダーと予定の色を使う</string>
+    <string name="use_provider_symbol_colours_summary">今日、または予定の色が異なるか設定されていない場合は、ウィジェットの色を使います。</string>
     <string name="transparency">透明度</string>
     <string name="text_size">テキストサイズ</string>
     <!--configuration - about-->

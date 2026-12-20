@@ -24,6 +24,8 @@
     <string name="symbol_set">Набор символов</string>
     <string name="symbol_colour">Цвет символов</string>
     <string name="today_symbol_colour">Цвет символов сегодня</string>
+    <string name="use_provider_symbol_colours">Использовать цвета календарей и событий</string>
+    <string name="use_provider_symbol_colours_summary">Использовать цвета виджета для сегодняшнего дня или если цвета событий различаются либо не заданы.</string>
     <string name="transparency">Прозрачность</string>
     <string name="text_size">Размер текста</string>
     <!--configuration - about-->

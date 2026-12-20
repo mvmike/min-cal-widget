@@ -24,6 +24,8 @@
     <string name="symbol_set">Zeichensatz</string>
     <string name="symbol_colour">Farbe des Symbols</string>
     <string name="today_symbol_colour">Farbe des heutigen Symbols</string>
+    <string name="use_provider_symbol_colours">Kalender- und Terminfarben verwenden</string>
+    <string name="use_provider_symbol_colours_summary">Für heute oder bei unterschiedlichen oder fehlenden Terminfarben die Widget-Farben verwenden.</string>
     <string name="transparency">Transparenz</string>
     <string name="text_size">Textgröße</string>
     <!--configuration - about-->

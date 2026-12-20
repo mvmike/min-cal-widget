@@ -24,6 +24,8 @@
     <string name="symbol_set">سەمبول سەتی</string>
     <string name="symbol_colour">سەمبول رنگی</string>
     <string name="today_symbol_colour">بوكونكى سەمبول رنگی</string>
+    <string name="use_provider_symbol_colours">تقویم و حادثه رنگلرینى قوللان</string>
+    <string name="use_provider_symbol_colours_summary">بوكون ایچون یا حادثه رنگلرى مختلف ویا موجود دگل ایسه ویجت رنگلرینى قوللان.</string>
     <string name="transparency">شفافلق</string>
     <string name="text_size">یازی بویودی</string>
     <!--configuration - about-->

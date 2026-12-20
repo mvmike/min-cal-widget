@@ -120,14 +120,10 @@ object DaysService {
                 )
                 val dayInstances = instanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
-                val defaultInstancesColour = when {
+                val dayInstancesColour = when {
                     isToday -> instancesTodayColour.getInstancesColour(widgetTheme)
+                    useProviderSymbolColours -> dayInstances.sharedDisplayColour() ?: instancesColour.getInstancesColour(widgetTheme)
                     else -> instancesColour.getInstancesColour(widgetTheme)
-                }
-                val dayInstancesColour = if (useProviderSymbolColours) {
-                    dayInstances.sharedDisplayColour() ?: defaultInstancesColour
-                } else {
-                    defaultInstancesColour
                 }
                 val backgroundWithTransparency = dayCell.background
                     ?.let { GraphicResolver.getColourAsString(context, it) }

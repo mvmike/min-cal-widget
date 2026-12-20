@@ -24,6 +24,8 @@
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>
     <string name="today_symbol_colour">Koloro de hodiaŭaj simboloj</string>
+    <string name="use_provider_symbol_colours">Uzi kalendarajn kaj eventajn kolorojn</string>
+    <string name="use_provider_symbol_colours_summary">Uzi la kolorojn de la fenestraĵo por hodiaŭ aŭ kiam eventaj koloroj malsamas aŭ mankas.</string>
     <string name="transparency">Travidebleco</string>
     <string name="text_size">Teksta grandeco</string>
     <!--configuration - about-->

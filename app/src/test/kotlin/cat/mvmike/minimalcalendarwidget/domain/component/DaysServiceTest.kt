@@ -94,7 +94,7 @@ internal class DaysServiceTest : BaseTest() {
         }
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
-        mockUseProviderSymbolColours(false)
+        mockUseProviderSymbolColours(testProperties.useProviderSymbolColours)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         if (testProperties.showWeekNumber) {
@@ -263,6 +263,8 @@ internal class DaysServiceTest : BaseTest() {
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
                                 expectedDayProperties.isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
+                                testProperties.useProviderSymbolColours && expectedDayProperties.startOfDay == ofEpochSecond(1543784400) ->
+                                    Colour.Argb(123)
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
                             relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
@@ -481,14 +483,23 @@ internal class DaysServiceTest : BaseTest() {
         assertThat(instances.sharedDisplayColour()).isEqualTo(expected?.let(Colour::Argb))
     }
 
-    private fun getSystemInstances(): Set<Instance> = (
+    private fun getSystemInstances(includeDisplayColours: Boolean = false): Set<Instance> = (
         readTestResourceCsvFile("/system_all_day_instances.csv").map {
             AllDayInstance(
                 id = random.nextInt(),
                 calendarId = it[0].toInt(),
                 isDeclined = it[1].toBoolean(),
                 start = LocalDate.parse(it[2]),
-                end = LocalDate.parse(it[3])
+                end = LocalDate.parse(it[3]),
+                displayColour = if (includeDisplayColours) {
+                    when (it[2]) {
+                        "2018-12-03", "2018-12-04" -> Colour.Argb(123)
+                        "2018-12-06" -> Colour.Argb(it[0].toInt())
+                        else -> null
+                    }
+                } else {
+                    null
+                }
             )
         } + readTestResourceCsvFile("/system_timed_instances.csv").map {
             TimedInstance(
@@ -516,7 +527,7 @@ internal class DaysServiceTest : BaseTest() {
         listOf(
             DrawDaysUseCaseTestProperties(
                 systemLocalDate = systemLocalDate,
-                systemInstances = getSystemInstances(),
+                systemInstances = getSystemInstances(includeDisplayColours = true),
                 systemCalendars = getSystemCalendars(),
                 firstDayOfWeek = MONDAY,
                 widgetTheme = Theme.DARK,
@@ -672,7 +683,9 @@ internal class DaysServiceTest : BaseTest() {
                 expectedInstancesQueryEndEpochMillis = 1578258000000,
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_ROMAN_no_instances.csv"
             )
-        ).map {
+        ).let { cases ->
+            cases + cases.first().copy(useProviderSymbolColours = true)
+        }.map {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay
                 Variant.WEEK -> it.expectedFirstDay.plusWeeks(1)
@@ -709,6 +722,7 @@ internal class DaysServiceTest : BaseTest() {
         val focusOnCurrentWeek: Boolean,
         val instancesColour: TextColour,
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
+        val useProviderSymbolColours: Boolean = false,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
         val underlineToday: Boolean = true,

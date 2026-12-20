@@ -141,6 +141,19 @@ internal class ConfigurationTest : BaseTest() {
             verifyOutlineToday()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getUseProviderSymbolColours_shouldReadStoredValueAndDefaultToOff(enabled: Boolean) {
+            mockSharedPreferences()
+            every { sharedPreferences.getBoolean("USE_PROVIDER_SYMBOL_COLOURS", false) } returns enabled
+
+            val result = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(enabled)
+            verifyUseProviderSymbolColours()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested
