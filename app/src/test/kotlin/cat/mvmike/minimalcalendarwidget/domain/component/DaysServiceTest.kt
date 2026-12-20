@@ -98,6 +98,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             mockGetSystemLocale(testProperties.systemLocale)
         }
+        mockUnderlineToday(testProperties.underlineToday)
         mockOutlineToday(testProperties.outlineToday)
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
@@ -183,6 +184,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             verifyGetSystemLocale()
         }
+        verifyUnderlineToday()
         verifyOutlineToday()
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
@@ -251,7 +253,7 @@ internal class DaysServiceTest : BaseTest() {
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
                             bold = expectedDayProperties.isToday,
-                            highlightDrawable = expectedDayProperties.highlightDrawable,
+                            highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { testProperties.underlineToday },
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
@@ -552,6 +554,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FF00CCCC"),
                 instancesSymbolSet = SymbolSet.MINIMAL,
                 showDeclinedEvents = false,
+                underlineToday = false,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(1, 2, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -594,6 +597,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FFFFFF00"),
                 instancesSymbolSet = SymbolSet.BINARY,
                 showDeclinedEvents = false,
+                underlineToday = false,
                 outlineToday = true,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(2, 4, 5),
@@ -691,6 +695,7 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
+        val underlineToday: Boolean = true,
         val outlineToday: Boolean = false,
         val defaultVisibleCalendars: Boolean,
         val visibleCalendarIds: Set<Int>,

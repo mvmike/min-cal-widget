@@ -120,6 +120,18 @@ internal class ConfigurationTest : BaseTest() {
 
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
+        fun getUnderlineToday_shouldReturnSharedPreferencesValue(underlineToday: Boolean) {
+            mockUnderlineToday(underlineToday)
+
+            val result = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(underlineToday)
+            verifyUnderlineToday()
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
         fun getOutlineToday_shouldReturnSharedPreferencesValue(outlineToday: Boolean) {
             mockOutlineToday(outlineToday)
 
@@ -664,6 +676,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.FocusOnCurrentWeek, "FOCUS_ON_CURRENT_WEEK"),
         of(BooleanConfigurationItem.ShowWeekNumber, "SHOW_WEEK_NUMBER"),
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
+        of(BooleanConfigurationItem.UnderlineToday, "UNDERLINE_TODAY"),
         of(BooleanConfigurationItem.OutlineToday, "OUTLINE_TODAY"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),

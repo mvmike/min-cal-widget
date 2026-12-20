@@ -20,6 +20,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
+    <string name="underline_today">Underline today</string>
     <string name="outline_today">Outline today</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>

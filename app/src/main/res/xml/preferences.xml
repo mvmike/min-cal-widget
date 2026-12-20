@@ -54,6 +54,11 @@
             android:title="@string/theme" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_underline_today"
+            android:key="UNDERLINE_TODAY"
+            android:title="@string/underline_today" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
             android:icon="@drawable/ic_outline_today"
             android:key="OUTLINE_TODAY"
             android:title="@string/outline_today" />

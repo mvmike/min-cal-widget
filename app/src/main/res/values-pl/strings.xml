@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Wygląd</string>
     <string name="theme">Motyw</string>
+    <string name="underline_today">Podkreśl dzisiejszy dzień</string>
     <string name="outline_today">Obramuj dzisiejszy dzień</string>
     <string name="symbol_set">Zestaw symboli</string>
     <string name="symbol_colour">Kolor symbolu</string>

@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Vzhled</string>
     <string name="theme">Téma</string>
+    <string name="underline_today">Podtrhnout dnešek</string>
     <string name="outline_today">Ohraničit dnešek</string>
     <string name="symbol_set">Sada symbolů</string>
     <string name="symbol_colour">Barva symbolů</string>

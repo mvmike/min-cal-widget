@@ -75,6 +75,7 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
+        val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
         val weekFields = when (BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)) {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
@@ -153,7 +154,7 @@ object DaysService {
                             relativeSize = textSize.relativeValue,
                             bold = isToday,
                             highlightDrawable = when {
-                                isToday -> widgetTheme.dayHighlightDrawable.get(
+                                isToday && underlineToday -> widgetTheme.dayHighlightDrawable.get(
                                     text = currentDay.getDayOfMonthString(),
                                     isCentered = instancesSymbolRemoteView == null
                                 )
