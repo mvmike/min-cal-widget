@@ -19,6 +19,8 @@
     <!--configuration - appearance-->
     <string name="appearance">Aspekto</string>
     <string name="theme">Etoso</string>
+    <string name="underline_today">Substreki hodiaŭon</string>
+    <string name="outline_today">Kadrigi hodiaŭon</string>
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>
     <string name="today_symbol_colour">Koloro de hodiaŭaj simboloj</string>

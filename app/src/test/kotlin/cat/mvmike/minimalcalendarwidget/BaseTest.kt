@@ -49,6 +49,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import java.util.Random
 import java.util.TimeZone
 
@@ -148,6 +149,14 @@ open class BaseTest {
 
     protected fun verifyGetSystemZoneId(times: Int = 1) = verify(exactly = times) {
         SystemResolver.getSystemZoneId()
+    }
+
+    protected fun mockGetSystemLocale(locale: Locale) = every {
+        SystemResolver.getSystemLocale()
+    } returns locale
+
+    protected fun verifyGetSystemLocale() = verify {
+        SystemResolver.getSystemLocale()
     }
 
     protected fun mockGetSystemFirstDayOfWeek(dayOfWeek: DayOfWeek) = every {
@@ -290,6 +299,18 @@ open class BaseTest {
 
     protected fun verifyAllowPagination(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.AllowPagination, appWidgetId)
+
+    protected fun mockUnderlineToday(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.UnderlineToday, enabled, appWidgetId)
+
+    protected fun verifyUnderlineToday(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.UnderlineToday, appWidgetId)
+
+    protected fun mockOutlineToday(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, enabled, appWidgetId)
+
+    protected fun verifyOutlineToday(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, appWidgetId)
 
     protected fun mockUseProviderSymbolColours(enabled: Boolean) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, enabled, appWidgetId)

@@ -19,6 +19,8 @@
     <!--configuration - appearance-->
     <string name="appearance">Aspect</string>
     <string name="theme">Temă</string>
+    <string name="underline_today">Subliniază ziua de azi</string>
+    <string name="outline_today">Încadrează ziua de azi</string>
     <string name="symbol_set">Set de simboluri</string>
     <string name="symbol_colour">Culoare simboluri</string>
     <string name="today_symbol_colour">Culoare simboluri de azi</string>

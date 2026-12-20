@@ -14,6 +14,7 @@ enum class Theme(
     val mainBackground: Colour.Resource,
     val mainTextColour: Colour,
     val dayHighlightDrawable: CellHighlightDrawableStylePack,
+    val dayOutlineLayout: Int,
     private val header: CellStylePack,
     private val outOfMonth: CellStylePack,
     private val thisMonth: CellStylePack
@@ -28,6 +29,7 @@ enum class Theme(
             centeredSingle = R.drawable.day_highlight_centered_single_dark,
             centeredDouble = R.drawable.day_highlight_centered_double_dark
         ),
+        dayOutlineLayout = R.layout.row_today_outline_dark,
         header = CellStylePack(
             textColour = Colour.Resource(R.color.text_colour_dark),
             saturdayBackground = Colour.Resource(R.color.background_saturday_this_month_dark),
@@ -55,6 +57,7 @@ enum class Theme(
             centeredSingle = R.drawable.day_highlight_centered_single_light,
             centeredDouble = R.drawable.day_highlight_centered_double_light
         ),
+        dayOutlineLayout = R.layout.row_today_outline_light,
         header = CellStylePack(
             textColour = Colour.Resource(R.color.text_colour_light),
             saturdayBackground = Colour.Resource(R.color.background_saturday_this_month_light),

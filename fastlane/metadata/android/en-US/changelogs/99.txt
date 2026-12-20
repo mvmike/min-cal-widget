@@ -1,0 +1,4 @@
+v2.24.0
+- Add an opt-in outline for today
+- Use locale when calculating week number
+- Technical maintenance
