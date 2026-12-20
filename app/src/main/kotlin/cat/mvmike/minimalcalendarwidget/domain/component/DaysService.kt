@@ -152,6 +152,13 @@ object DaysService {
                             colour = dayCell.textColour,
                             relativeSize = textSize.relativeValue,
                             bold = isToday,
+                            highlightDrawable = when {
+                                isToday -> widgetTheme.dayHighlightDrawable.get(
+                                    text = currentDay.getDayOfMonthString(),
+                                    isCentered = instancesSymbolRemoteView == null
+                                )
+                                else -> null
+                            },
                             alignment = instancesSymbolRemoteView?.let {
                                 Layout.Alignment.ALIGN_OPPOSITE
                             }

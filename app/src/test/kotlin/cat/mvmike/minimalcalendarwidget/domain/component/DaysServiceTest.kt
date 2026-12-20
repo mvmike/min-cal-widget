@@ -251,6 +251,7 @@ internal class DaysServiceTest : BaseTest() {
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
                             bold = expectedDayProperties.isToday,
+                            highlightDrawable = expectedDayProperties.highlightDrawable,
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
@@ -709,6 +710,7 @@ internal class DaysServiceTest : BaseTest() {
         val startOfDay: Instant,
         val isInMonth: Boolean,
         val isToday: Boolean,
+        val highlightDrawable: Int?,
         val alignment: Layout.Alignment?
     ) {
         constructor(csvEntry: Array<String>) : this(
@@ -718,7 +720,8 @@ internal class DaysServiceTest : BaseTest() {
             startOfDay = ofEpochSecond(csvEntry[3].toLong()),
             isInMonth = csvEntry[4].toBoolean(),
             isToday = csvEntry[5].toBoolean(),
-            alignment = csvEntry[6].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
+            highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
+            alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
         )
     }
 }
