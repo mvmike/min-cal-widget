@@ -3,6 +3,8 @@
 package cat.mvmike.minimalcalendarwidget.domain.component
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.os.Build
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
@@ -23,13 +25,12 @@ object LayoutService {
         val backgroundColour = GraphicResolver.getColourAsString(context, widgetTheme.mainBackground)
         val transparencyRange = TransparencyRange.COMPLETE
 
-        backgroundColour
-            .withTransparency(
-                transparency = transparency,
-                transparencyRange = transparencyRange
-            ).setAsBackground(
-                remoteViews = widgetRemoteView,
-                viewId = R.id.widget_layout
-            )
+        val colour = backgroundColour.withTransparency(transparency, transparencyRange)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // The view reapplies its tint when Launcher3 restores the background after an app transition.
+            widgetRemoteView.setColorStateList(R.id.widget_layout, "setBackgroundTintList", ColorStateList.valueOf(colour))
+        } else {
+            colour.setAsBackground(widgetRemoteView, R.id.widget_layout)
+        }
     }
 }
