@@ -1,0 +1,2 @@
+v2.25.0
+- Recover underline for today (configurable)
