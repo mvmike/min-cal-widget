@@ -312,6 +312,7 @@ class SettingsFragment :
         BooleanConfigurationItem.FocusOnCurrentWeek,
         BooleanConfigurationItem.ShowWeekNumber,
         BooleanConfigurationItem.AllowPagination,
+        BooleanConfigurationItem.UnderlineToday,
         BooleanConfigurationItem.OutlineToday
     )
 

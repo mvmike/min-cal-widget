@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">介面</string>
     <string name="theme">色系</string>
+    <string name="underline_today">今日加底線</string>
     <string name="outline_today">框住今日</string>
     <string name="symbol_set">公仔符號花款</string>
     <string name="symbol_colour">公仔符號色水</string>

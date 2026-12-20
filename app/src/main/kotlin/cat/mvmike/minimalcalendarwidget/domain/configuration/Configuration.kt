@@ -72,6 +72,11 @@ sealed class BooleanConfigurationItem(
         key = "ALLOW_PAGINATION"
     )
 
+    data object UnderlineToday : BooleanConfigurationItem(
+        key = "UNDERLINE_TODAY",
+        defaultValue = true
+    )
+
     data object OutlineToday : BooleanConfigurationItem(
         key = "OUTLINE_TODAY"
     )

@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">Itxura</string>
     <string name="theme">Gaia</string>
+    <string name="underline_today">Gaurko eguna azpimarratu</string>
     <string name="outline_today">Gaurko eguna inguratu</string>
     <string name="symbol_set">Sinbolo multzoa</string>
     <string name="symbol_colour">Sinbolo kolorea</string>

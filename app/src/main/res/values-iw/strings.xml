@@ -19,6 +19,7 @@
     <!--configuration - appearance-->
     <string name="appearance">נראות</string>
     <string name="theme">עיצוב</string>
+    <string name="underline_today">קו תחתון להיום</string>
     <string name="outline_today">מסגרת להיום</string>
     <string name="symbol_set">סט סמלים</string>
     <string name="symbol_colour">צבע הסמל</string>

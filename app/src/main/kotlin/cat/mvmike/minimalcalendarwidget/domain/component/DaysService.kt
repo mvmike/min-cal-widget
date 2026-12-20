@@ -76,6 +76,7 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
+        val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
         val outlineColour = if (outlineToday) {
             (ColourConfigurationItem.TodayOutlineColour.get(context, appWidgetId) as? TextColour.CustomHex)?.getInstancesColour(widgetTheme)
@@ -159,6 +160,13 @@ object DaysService {
                             colour = dayCell.textColour,
                             relativeSize = textSize.relativeValue,
                             bold = isToday,
+                            highlightDrawable = when {
+                                isToday && underlineToday -> widgetTheme.dayHighlightDrawable.get(
+                                    text = currentDay.getDayOfMonthString(),
+                                    isCentered = instancesSymbolRemoteView == null
+                                )
+                                else -> null
+                            },
                             alignment = instancesSymbolRemoteView?.let {
                                 Layout.Alignment.ALIGN_OPPOSITE
                             }

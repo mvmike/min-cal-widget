@@ -11,7 +11,8 @@ data class Cell(
     val relativeSize: Float,
     val background: Int? = null,
     val alignment: Layout.Alignment? = null,
-    val bold: Boolean = false
+    val bold: Boolean = false,
+    val highlightDrawable: Int? = null
 )
 
 data class CellStyle(
@@ -33,4 +34,25 @@ data class CellStylePack(
             else -> weekdayBackground
         }
     )
+}
+
+data class CellHighlightDrawableStylePack(
+    val rightSingle: Int,
+    val rightDouble: Int,
+    val centeredSingle: Int,
+    val centeredDouble: Int
+) {
+    fun get(
+        text: String,
+        isCentered: Boolean
+    ) = when (text.length) {
+        1 -> when {
+            isCentered -> centeredSingle
+            else -> rightSingle
+        }
+        else -> when {
+            isCentered -> centeredDouble
+            else -> rightDouble
+        }
+    }
 }

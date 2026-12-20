@@ -15,6 +15,7 @@ Minimal calendar widget that's always on current date
   - allow pagination
   - select visible calendars
   - theme
+  - underline today
   - outline today
   - symbol set
   - symbol set colours

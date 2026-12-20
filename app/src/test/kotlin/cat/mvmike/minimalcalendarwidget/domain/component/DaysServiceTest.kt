@@ -98,6 +98,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             mockGetSystemLocale(testProperties.systemLocale)
         }
+        mockUnderlineToday(testProperties.underlineToday)
         mockOutlineToday(testProperties.outlineToday)
         val outlineColour = TextColour.CustomHex("#FF44AA66")
         if (testProperties.outlineToday) {
@@ -191,6 +192,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.showWeekNumber) {
             verifyGetSystemLocale()
         }
+        verifyUnderlineToday()
         verifyOutlineToday()
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
@@ -260,6 +262,7 @@ internal class DaysServiceTest : BaseTest() {
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
                             bold = expectedDayProperties.isToday,
+                            highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { testProperties.underlineToday },
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
@@ -560,6 +563,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FF00CCCC"),
                 instancesSymbolSet = SymbolSet.MINIMAL,
                 showDeclinedEvents = false,
+                underlineToday = false,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(1, 2, 5),
                 shouldIncludeInstancesSymbolRemoteView = true,
@@ -602,6 +606,7 @@ internal class DaysServiceTest : BaseTest() {
                 instancesColour = TextColour.CustomHex("#FFFFFF00"),
                 instancesSymbolSet = SymbolSet.BINARY,
                 showDeclinedEvents = false,
+                underlineToday = false,
                 outlineToday = true,
                 defaultVisibleCalendars = false,
                 visibleCalendarIds = setOf(2, 4, 5),
@@ -699,6 +704,7 @@ internal class DaysServiceTest : BaseTest() {
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
+        val underlineToday: Boolean = true,
         val outlineToday: Boolean = false,
         val defaultVisibleCalendars: Boolean,
         val visibleCalendarIds: Set<Int>,
@@ -718,6 +724,7 @@ internal class DaysServiceTest : BaseTest() {
         val startOfDay: Instant,
         val isInMonth: Boolean,
         val isToday: Boolean,
+        val highlightDrawable: Int?,
         val alignment: Layout.Alignment?
     ) {
         constructor(csvEntry: Array<String>) : this(
@@ -727,7 +734,8 @@ internal class DaysServiceTest : BaseTest() {
             startOfDay = ofEpochSecond(csvEntry[3].toLong()),
             isInMonth = csvEntry[4].toBoolean(),
             isToday = csvEntry[5].toBoolean(),
-            alignment = csvEntry[6].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
+            highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
+            alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
         )
     }
 }
