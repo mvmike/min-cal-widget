@@ -63,6 +63,12 @@
             android:key="OUTLINE_TODAY"
             android:title="@string/outline_today" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
+            android:dependency="OUTLINE_TODAY"
+            android:icon="@drawable/ic_palette"
+            android:key="TODAY_OUTLINE_COLOUR"
+            android:title="@string/today_outline_colour" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:icon="@drawable/ic_glyphs"
             android:key="INSTANCES_SYMBOL_SET"

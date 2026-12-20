@@ -99,6 +99,10 @@ internal class DaysServiceTest : BaseTest() {
             mockGetSystemLocale(testProperties.systemLocale)
         }
         mockOutlineToday(testProperties.outlineToday)
+        val outlineColour = TextColour.CustomHex("#FF44AA66")
+        if (testProperties.outlineToday) {
+            mockInstancesColour(outlineColour, ColourConfigurationItem.TodayOutlineColour)
+        }
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
         testProperties.systemCalendars.forEach {
             mockCalendarVisibilitySelection(it.id, testProperties.visibleCalendarIds.contains(it.id))
@@ -125,6 +129,7 @@ internal class DaysServiceTest : BaseTest() {
                 backgroundColour = any(),
                 outlineLayout = any(),
                 outlineAlpha = any(),
+                outlineColour = any(),
                 cells = any()
             )
         }
@@ -176,6 +181,9 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesSymbolSet()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
+        if (testProperties.outlineToday) {
+            verifyInstancesColour(ColourConfigurationItem.TodayOutlineColour)
+        }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
         }
@@ -245,6 +253,7 @@ internal class DaysServiceTest : BaseTest() {
                     backgroundColour = cellDay.background?.let { expectedBackground },
                     outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = testProperties.transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
+                    outlineColour = outlineColour.getInstancesColour(testProperties.widgetTheme).takeIf { isOutlined },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,

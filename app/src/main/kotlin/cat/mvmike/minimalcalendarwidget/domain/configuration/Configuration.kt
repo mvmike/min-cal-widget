@@ -193,6 +193,11 @@ sealed class ColourConfigurationItem(
         key = "INSTANCES_TODAY_COLOUR",
         defaultValue = TextColour.InstancesTodayDefault
     )
+
+    data object TodayOutlineColour : ColourConfigurationItem(
+        key = "TODAY_OUTLINE_COLOUR",
+        defaultValue = TextColour.OutlineThemeDefault
+    )
 }
 
 sealed class PercentageConfigurationItem<E : Percentage>(

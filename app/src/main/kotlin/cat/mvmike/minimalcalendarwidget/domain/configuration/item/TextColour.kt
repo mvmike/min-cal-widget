@@ -34,6 +34,16 @@ sealed class TextColour {
 
     abstract fun getInstancesColour(widgetTheme: Theme): Colour
 
+    data object OutlineThemeDefault : TextColour() {
+
+        override fun getDisplayValue(context: Context) =
+            context.getString(R.string.default_colour).replaceFirstChar { it.uppercase() }
+
+        override fun getStoredValue() = "OUTLINE_THEME_DEFAULT"
+
+        override fun getInstancesColour(widgetTheme: Theme) = widgetTheme.mainTextColour
+    }
+
     data object InstancesTodayDefault : TextColour() {
 
         override fun getDisplayValue(context: Context) =
@@ -74,6 +84,7 @@ fun textColourFromStoredValue(
     default: TextColour
 ): TextColour = when {
     value == null -> default
+    value == TextColour.OutlineThemeDefault.getStoredValue() -> TextColour.OutlineThemeDefault
     value == INSTANCES_TODAY_DEFAULT_KEY -> InstancesTodayDefault
     value == SYSTEM_ACCENT_KEY -> when {
         isSystemAccentAvailable() -> SystemAccent

@@ -158,6 +158,13 @@ class SettingsFragment :
     private fun fillColourPreferences(context: Context) {
         fillColourPreference(
             context = context,
+            configurationItem = ColourConfigurationItem.TodayOutlineColour,
+            titleRes = R.string.today_outline_colour,
+            neutralButtonTextRes = R.string.default_colour,
+            neutralButtonColour = TextColour.OutlineThemeDefault
+        )
+        fillColourPreference(
+            context = context,
             configurationItem = ColourConfigurationItem.InstancesColour,
             titleRes = R.string.symbol_colour,
             neutralButtonTextRes = R.string.system_accent.takeIf { isSystemAccentAvailable() },
@@ -193,13 +200,14 @@ class SettingsFragment :
                 }
             ).setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()
-            }.attachAlphaSlideBar(true)
+            }.attachAlphaSlideBar(configurationItem != ColourConfigurationItem.TodayOutlineColour)
             .attachBrightnessSlideBar(true)
 
         val currentColour = configurationItem.get(context, appWidgetId)
         val initialColour = when (currentColour) {
             is TextColour.CustomHex -> Colour.Hex(currentColour.hexColour)
-            is TextColour.InstancesTodayDefault -> currentColour.getInstancesColour(EnumConfigurationItem.WidgetTheme.get(context, appWidgetId))
+            is TextColour.InstancesTodayDefault,
+            is TextColour.OutlineThemeDefault -> currentColour.getInstancesColour(EnumConfigurationItem.WidgetTheme.get(context, appWidgetId))
             is TextColour.SystemAccent -> null
         }
         initialColour?.let {
@@ -262,6 +270,7 @@ class SettingsFragment :
 
         updateColourPreference(context, ColourConfigurationItem.InstancesColour)
         updateColourPreference(context, ColourConfigurationItem.InstancesTodayColour)
+        updateColourPreference(context, ColourConfigurationItem.TodayOutlineColour)
 
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.isChecked = it.get(context, appWidgetId)
@@ -279,6 +288,7 @@ class SettingsFragment :
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
         when (val colour = configurationItem.get(context, appWidgetId)) {
             is TextColour.SystemAccent,
+            is TextColour.OutlineThemeDefault,
             is TextColour.InstancesTodayDefault -> {
                 pref.summary = colour.getDisplayValue(context)
                 pref.swatchColour = GraphicResolver.getColour(context, colour.getInstancesColour(widgetTheme))

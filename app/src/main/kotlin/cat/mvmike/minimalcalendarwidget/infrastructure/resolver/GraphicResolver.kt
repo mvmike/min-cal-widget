@@ -121,11 +121,13 @@ object GraphicResolver {
         backgroundColour: Int?,
         outlineLayout: Int?,
         outlineAlpha: Int?,
+        outlineColour: Colour?,
         cells: List<Pair<RemoteViews?, Cell>>
     ) {
         val dayRowRemoteView = getById(context, outlineLayout ?: R.layout.row)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         outlineAlpha?.setAsImageAlpha(dayRowRemoteView, R.id.row_outline)
+        outlineColour?.let { getColour(context, it).setAsColorFilter(dayRowRemoteView, R.id.row_outline) }
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {
                 cell.addToRemoteView(context, it, R.id.cell)
