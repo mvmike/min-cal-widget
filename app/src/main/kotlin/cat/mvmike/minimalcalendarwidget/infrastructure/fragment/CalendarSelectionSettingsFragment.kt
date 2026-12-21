@@ -20,6 +20,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.getConfigurationName
 import cat.mvmike.minimalcalendarwidget.domain.getCalendars
 import cat.mvmike.minimalcalendarwidget.infrastructure.activity.PermissionsActivity
+import cat.mvmike.minimalcalendarwidget.infrastructure.preference.createColourSwatchDrawable
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver.isReadCalendarPermitted
 
 @Keep
@@ -81,6 +82,9 @@ class CalendarSelectionSettingsFragment :
                     val checkBoxPreference = CheckBoxPreference(preferenceScreen.context)
                     checkBoxPreference.title = calendar.displayName
                     checkBoxPreference.key = calendarVisibilitySelection.key
+                    checkBoxPreference.icon = calendar.colour?.let {
+                        createColourSwatchDrawable(preferenceScreen.context, it)
+                    }
                     if (defaultCalendarVisibility) {
                         checkBoxPreference.isChecked = calendar.isVisible
                         checkBoxPreference.isEnabled = false

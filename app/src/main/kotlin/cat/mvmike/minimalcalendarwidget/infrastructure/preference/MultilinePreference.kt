@@ -140,6 +140,20 @@ class MultilineColourPreference : MultilinePreference {
     }
 }
 
+internal fun createColourSwatchDrawable(
+    context: Context,
+    colour: Int
+): GradientDrawable {
+    val density = context.resources.displayMetrics.density
+    val sizePx = (SWATCH_SIZE_DP * density).roundToInt()
+    return GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setSize(sizePx, sizePx)
+        setStroke((SWATCH_STROKE_DP * density).roundToInt(), SWATCH_STROKE_COLOUR)
+        setColor(colour)
+    }
+}
+
 private fun PreferenceViewHolder.allowMultilineTitleAndSummary() {
     (findViewById(android.R.id.title) as TextView?)?.isSingleLine = false
     (findViewById(android.R.id.summary) as TextView?)?.isSingleLine = false
