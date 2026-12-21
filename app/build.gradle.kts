@@ -58,8 +58,8 @@ android {
         applicationId = namespace
         minSdk = minAndroidVersion
         targetSdk = androidVersion
-        versionCode = 100
-        versionName = "2.25.0"
+        versionCode = 101
+        versionName = "2.25.1"
     }
 
     compileOptions {
