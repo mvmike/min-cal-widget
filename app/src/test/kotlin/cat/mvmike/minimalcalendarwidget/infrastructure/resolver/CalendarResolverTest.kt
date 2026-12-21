@@ -30,9 +30,10 @@ internal class CalendarResolverTest : BaseTest() {
     private val end = 1659775918428
 
     private val cursor = mockk<Cursor>()
+    private val orangeDisplayColour = 0xFFFFA500.toInt()
 
     private val instanceCursors = listOf(
-        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = -23296),
+        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
         InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
         InstanceCursor(4, 40, 1657097518738, 1659775918430, "America/Los_Angeles", ATTENDEE_STATUS_TENTATIVE, 0),
@@ -215,7 +216,7 @@ internal class CalendarResolverTest : BaseTest() {
                 isDeclined = false,
                 start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
                 end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
-                displayColour = Colour.Argb(-23296)
+                displayColour = Colour.Argb(orangeDisplayColour)
             ),
             AllDayInstance(
                 id = 2,
