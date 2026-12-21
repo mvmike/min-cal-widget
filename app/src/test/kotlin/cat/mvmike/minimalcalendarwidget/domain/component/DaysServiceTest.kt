@@ -263,8 +263,8 @@ internal class DaysServiceTest : BaseTest() {
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
                                 expectedDayProperties.isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
-                                testProperties.useProviderSymbolColours && expectedDayProperties.startOfDay == ofEpochSecond(1543784400) ->
-                                    Colour.Argb(123)
+                                testProperties.useProviderSymbolColours && expectedDayProperties.providerSymbolColour != null ->
+                                    expectedDayProperties.providerSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
                             relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
@@ -473,17 +473,27 @@ internal class DaysServiceTest : BaseTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("123,123,123", "123,456,", "123,,", ",123,", ",,")
-    fun sharedDisplayColour_shouldRequireAllEventsToShareAColour(first: Int?, second: Int?, expected: Int?) {
-        val date = LocalDate.of(2026, 12, 13)
-        val instances = listOf(first, second).mapIndexed { index, colour ->
-            AllDayInstance(index, 1, false, date, date, colour?.let(Colour::Argb))
+    @MethodSource("getDisplayColourCases")
+    fun sharedDisplayColour_shouldRequireAllEventsToShareAColour(colours: List<Int?>, expected: Int?) {
+        val instances = colours.mapIndexed { index, colour ->
+            AllDayInstance(index, 1, false, systemLocalDate, systemLocalDate, colour?.let(Colour::Argb))
         }
 
         assertThat(instances.sharedDisplayColour()).isEqualTo(expected?.let(Colour::Argb))
     }
 
-    private fun getSystemInstances(includeDisplayColours: Boolean = false): Set<Instance> = (
+    private fun getDisplayColourCases() = listOf(
+        of(emptyList<Int?>(), null),
+        of(listOf(null), null),
+        of(listOf(-23296), -23296),
+        of(listOf(-23296, -23296), -23296),
+        of(listOf(-23296, -16711936), null),
+        of(listOf(-23296, null), null),
+        of(listOf(null, -23296), null),
+        of(listOf(null, null), null)
+    )
+
+    private fun getSystemInstances(): Set<Instance> = (
         readTestResourceCsvFile("/system_all_day_instances.csv").map {
             AllDayInstance(
                 id = random.nextInt(),
@@ -491,15 +501,7 @@ internal class DaysServiceTest : BaseTest() {
                 isDeclined = it[1].toBoolean(),
                 start = LocalDate.parse(it[2]),
                 end = LocalDate.parse(it[3]),
-                displayColour = if (includeDisplayColours) {
-                    when (it[2]) {
-                        "2018-12-03", "2018-12-04" -> Colour.Argb(123)
-                        "2018-12-06" -> Colour.Argb(it[0].toInt())
-                        else -> null
-                    }
-                } else {
-                    null
-                }
+                displayColour = it[4].toIntOrNull()?.let(Colour::Argb)
             )
         } + readTestResourceCsvFile("/system_timed_instances.csv").map {
             TimedInstance(
@@ -507,7 +509,8 @@ internal class DaysServiceTest : BaseTest() {
                 calendarId = it[0].toInt(),
                 isDeclined = it[1].toBoolean(),
                 start = ZonedDateTime.parse(it[2]),
-                end = ZonedDateTime.parse(it[3])
+                end = ZonedDateTime.parse(it[3]),
+                displayColour = it[4].toIntOrNull()?.let(Colour::Argb)
             )
         }
     ).toSet()
@@ -527,7 +530,7 @@ internal class DaysServiceTest : BaseTest() {
         listOf(
             DrawDaysUseCaseTestProperties(
                 systemLocalDate = systemLocalDate,
-                systemInstances = getSystemInstances(includeDisplayColours = true),
+                systemInstances = getSystemInstances(),
                 systemCalendars = getSystemCalendars(),
                 firstDayOfWeek = MONDAY,
                 widgetTheme = Theme.DARK,
@@ -746,7 +749,8 @@ internal class DaysServiceTest : BaseTest() {
         val isInMonth: Boolean,
         val isToday: Boolean,
         val highlightDrawable: Int?,
-        val alignment: Layout.Alignment?
+        val alignment: Layout.Alignment?,
+        val providerSymbolColour: Colour.Argb?
     ) {
         constructor(csvEntry: Array<String>) : this(
             dayOfMonth = csvEntry[0],
@@ -756,7 +760,8 @@ internal class DaysServiceTest : BaseTest() {
             isInMonth = csvEntry[4].toBoolean(),
             isToday = csvEntry[5].toBoolean(),
             highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
-            alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) }
+            alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) },
+            providerSymbolColour = csvEntry.getOrNull(8)?.toIntOrNull()?.let(Colour::Argb)
         )
     }
 }

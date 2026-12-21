@@ -312,10 +312,10 @@ open class BaseTest {
     protected fun verifyOutlineToday(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, appWidgetId)
 
-    protected fun mockUseProviderSymbolColours(enabled: Boolean) =
+    protected fun mockUseProviderSymbolColours(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
         mockBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, enabled, appWidgetId)
 
-    protected fun verifyUseProviderSymbolColours() =
+    protected fun verifyUseProviderSymbolColours(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.UseProviderSymbolColours, appWidgetId)
 
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =

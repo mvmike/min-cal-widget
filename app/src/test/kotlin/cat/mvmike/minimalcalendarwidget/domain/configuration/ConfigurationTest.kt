@@ -144,9 +144,8 @@ internal class ConfigurationTest : BaseTest() {
 
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
-        fun getUseProviderSymbolColours_shouldReadStoredValueAndDefaultToOff(enabled: Boolean) {
-            mockSharedPreferences()
-            every { sharedPreferences.getBoolean("USE_PROVIDER_SYMBOL_COLOURS", false) } returns enabled
+        fun getUseProviderSymbolColours__shouldReturnSharedPreferencesValue(enabled: Boolean) {
+            mockUseProviderSymbolColours(enabled)
 
             val result = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
 
