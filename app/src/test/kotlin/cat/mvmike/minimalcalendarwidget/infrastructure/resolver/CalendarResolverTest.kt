@@ -40,10 +40,10 @@ internal class CalendarResolverTest : BaseTest() {
     )
 
     private val calendarCursors = listOf(
-        CalendarCursor(1, "First Account", "Calendar 1", 1, 1),
-        CalendarCursor(2, "First Account", "Calendar 2", 0, 1),
-        CalendarCursor(3, "Second Account", "Calendar A", 1, 0),
-        CalendarCursor(4, "Third Account", "Calendar $", 1, 1)
+        CalendarCursor(1, "First Account", "Calendar 1", 1, 1, 0xFF4285F4.toInt()),
+        CalendarCursor(2, "First Account", "Calendar 2", 0, 1, 0xFF0F9D58.toInt()),
+        CalendarCursor(3, "Second Account", "Calendar A", 1, 0, null),
+        CalendarCursor(4, "Third Account", "Calendar $", 1, 1, 0xFFDB4437.toInt())
     )
 
     @Test
@@ -165,6 +165,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } throws RuntimeException("some weird error") andThen calendarCursors[1].displayName
         every { cursor.getInt(3) } returns calendarCursors[1].isPrimary
         every { cursor.getInt(4) } returns calendarCursors[1].isVisible
+        every { cursor.isNull(5) } returns false
+        every { cursor.getInt(5) } returns calendarCursors[1].colour!!
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)
@@ -175,7 +177,8 @@ internal class CalendarResolverTest : BaseTest() {
                 accountName = "First Account",
                 displayName = "Calendar 2",
                 isPrimary = false,
-                isVisible = true
+                isVisible = true,
+                colour = 0xFF0F9D58.toInt()
             )
         )
         verify { context.contentResolver }
@@ -263,6 +266,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(2) } returnsMany calendarCursors.map { it.displayName }
         every { cursor.getInt(3) } returnsMany calendarCursors.map { it.isPrimary }
         every { cursor.getInt(4) } returnsMany calendarCursors.map { it.isVisible }
+        every { cursor.isNull(5) } returnsMany calendarCursors.map { it.colour == null }
+        every { cursor.getInt(5) } returnsMany calendarCursors.mapNotNull { it.colour }
         justRun { cursor.close() }
 
         val result = CalendarResolver.getCalendars(context)
@@ -273,28 +278,32 @@ internal class CalendarResolverTest : BaseTest() {
                 accountName = "First Account",
                 displayName = "Calendar 1",
                 isPrimary = true,
-                isVisible = true
+                isVisible = true,
+                colour = 0xFF4285F4.toInt()
             ),
             Calendar(
                 id = 2,
                 accountName = "First Account",
                 displayName = "Calendar 2",
                 isPrimary = false,
-                isVisible = true
+                isVisible = true,
+                colour = 0xFF0F9D58.toInt()
             ),
             Calendar(
                 id = 3,
                 accountName = "Second Account",
                 displayName = "Calendar A",
                 isPrimary = true,
-                isVisible = false
+                isVisible = false,
+                colour = null
             ),
             Calendar(
                 id = 4,
                 accountName = "Third Account",
                 displayName = "Calendar $",
                 isPrimary = true,
-                isVisible = true
+                isVisible = true,
+                colour = 0xFFDB4437.toInt()
             )
         )
         verify { context.contentResolver }
@@ -318,6 +327,7 @@ internal class CalendarResolverTest : BaseTest() {
         val accountName: String,
         val displayName: String,
         val isPrimary: Int,
-        val isVisible: Int
+        val isVisible: Int,
+        val colour: Int?
     )
 }

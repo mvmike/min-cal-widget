@@ -10,7 +10,8 @@ data class Calendar(
     val accountName: String,
     val displayName: String,
     val isPrimary: Boolean,
-    val isVisible: Boolean
+    val isVisible: Boolean,
+    val colour: Int? = null
 )
 
 fun getCalendars(

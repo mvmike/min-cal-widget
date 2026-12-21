@@ -1,0 +1,5 @@
+v2.25.1
+- Reflect default calendar visibility when enabling default visible calendars
+- Show calendar colour in calendar selection preference screen
+- Fix visible calendars summary not updating on return from selection
+- Update widget previews
