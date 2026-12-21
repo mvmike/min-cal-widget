@@ -15,6 +15,7 @@ import androidx.preference.children
 import androidx.preference.forEach
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
+import cat.mvmike.minimalcalendarwidget.domain.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarVisibilitySelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.DefaultVisibleCalendars
 import cat.mvmike.minimalcalendarwidget.domain.configuration.getConfigurationName
@@ -30,6 +31,8 @@ class CalendarSelectionSettingsFragment :
 
     private val appWidgetId
         get() = requireArguments().getInt(EXTRA_APPWIDGET_ID)
+
+    private var calendarsByKey: Map<String, Calendar> = emptyMap()
 
     override fun onCreatePreferences(
         savedInstanceState: Bundle?,
@@ -52,8 +55,11 @@ class CalendarSelectionSettingsFragment :
         p0: SharedPreferences?,
         p1: String?
     ) {
-        updateInstanceCalendarSelection()
-        RedrawWidgetUseCase.execute(requireContext())
+        val context = requireContext()
+        if (p1 == DefaultVisibleCalendars.key) {
+            updateInstanceCalendarSelection(context)
+        }
+        RedrawWidgetUseCase.execute(context)
     }
 
     override fun onDestroyView() {
@@ -69,7 +75,10 @@ class CalendarSelectionSettingsFragment :
             .filterNot { it.key == DefaultVisibleCalendars.key }
             .forEach { preferenceScreen.removePreference(it) }
 
-        getCalendars(context)
+        val calendars = getCalendars(context)
+        calendarsByKey = calendars.associateBy { CalendarVisibilitySelection(it.id).key }
+
+        calendars
             .groupBy { it.accountName }
             .forEach { (accountName, accountCalendars) ->
                 val preferenceCategory = PreferenceCategory(preferenceScreen.context)
@@ -85,29 +94,50 @@ class CalendarSelectionSettingsFragment :
                     checkBoxPreference.icon = calendar.colour?.let {
                         createColourSwatchDrawable(preferenceScreen.context, it)
                     }
-                    if (defaultCalendarVisibility) {
-                        checkBoxPreference.isChecked = calendar.isVisible
-                        checkBoxPreference.isEnabled = false
-                    } else {
-                        checkBoxPreference.isChecked = calendarVisibilitySelection.get(context, appWidgetId)
-                        checkBoxPreference.isEnabled = true
-                    }
+                    applyCalendarSelectionState(
+                        context = context,
+                        checkBoxPreference = checkBoxPreference,
+                        calendar = calendar,
+                        defaultCalendarVisibility = defaultCalendarVisibility
+                    )
                     preferenceCategory.addPreference(checkBoxPreference)
                 }
             }
     }
 
-    private fun updateInstanceCalendarSelection() {
+    private fun updateInstanceCalendarSelection(context: Context) {
         val defaultCalendarVisibility = getDefaultCalendarVisibility()
         preferenceScreen.forEach { account ->
             when (account) {
-                is PreferenceCategory -> account.forEach { calendar ->
-                    val calendarCheckBoxPreference = (calendar as CheckBoxPreference)
-                    calendarCheckBoxPreference.isEnabled = !defaultCalendarVisibility
+                is PreferenceCategory -> account.forEach { preference ->
+                    val calendarCheckBoxPreference = (preference as CheckBoxPreference)
+                    val calendar = calendarsByKey[calendarCheckBoxPreference.key] ?: return@forEach
+                    applyCalendarSelectionState(
+                        context = context,
+                        checkBoxPreference = calendarCheckBoxPreference,
+                        calendar = calendar,
+                        defaultCalendarVisibility = defaultCalendarVisibility
+                    )
                 }
                 else -> {}
             }
         }
+    }
+
+    private fun applyCalendarSelectionState(
+        context: Context,
+        checkBoxPreference: CheckBoxPreference,
+        calendar: Calendar,
+        defaultCalendarVisibility: Boolean
+    ) {
+        checkBoxPreference.isPersistent = false
+        checkBoxPreference.isChecked = if (defaultCalendarVisibility) {
+            calendar.isVisible
+        } else {
+            CalendarVisibilitySelection(calendar.id).get(context, appWidgetId)
+        }
+        checkBoxPreference.isPersistent = !defaultCalendarVisibility
+        checkBoxPreference.isEnabled = !defaultCalendarVisibility
     }
 
     private fun getDefaultCalendarVisibility() = preferenceManager
