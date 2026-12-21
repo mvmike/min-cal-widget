@@ -86,10 +86,18 @@ class SettingsFragment :
         fillVisibleCalendarSelection()
         fillColourPreferences(context)
         fillVariantPreferences(context)
-        updateCurrentSelection(context)
         fillAboutSection(context)
+    }
 
-        preferenceManager.sharedPreferences!!.registerOnSharedPreferenceChangeListener(this)
+    override fun onResume() {
+        super.onResume()
+        updateCurrentSelection(requireContext())
+        preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
     }
 
     override fun onSharedPreferenceChanged(
@@ -102,11 +110,6 @@ class SettingsFragment :
         }
         updateCurrentSelection(context)
         RedrawWidgetUseCase.execute(context)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
     }
 
     private fun fillEntriesAndValues(context: Context) = enumConfigurationItems().forEach {
