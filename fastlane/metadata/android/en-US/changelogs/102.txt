@@ -1,0 +1,5 @@
+v2.26.0
+- Add opt-in event colours for widget symbols
+- Clean up manifest, XML resources and accessibility
+- Fix widget configuration persistence and settings minor bugs
+- Fix calendar resolver and event rendering edge cases
