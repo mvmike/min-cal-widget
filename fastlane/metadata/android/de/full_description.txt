@@ -6,5 +6,5 @@ Ein minimales Kalender-Widget, das sich immer auf dem aktuellen Datum befindet
 * Zwei Formate: Monat und Woche (größenveränderbar mit anfänglichen Werten von 3x2 bzw. 3x1)
 * Zeigt alle Ereignisse aus Ihren Kalendern mit einem Symbolsatz an (hohe Zahl wird generisch)
 * Zugriff auf die native Widget-Konfiguration oder drücken Sie auf die obere rechte Ecke des Widgets
-* Durch Drücken auf einen anderen Teil des Widgets wird die Kalenderanwendung geöffnet
-* Pro Widget konfigurierbar: Starttag der Woche, Kalender (gregorianisch oder holozän), abgelehnte Ereignisse anzeigen, Fokus auf aktuelle Woche, Kalender am angeklickten Tag öffnen, Thema, Symbolsatz, Symbolsatzfarbe, heutige Symbolsatzfarbe, Transparenz, Textgröße
+* Tippen auf einen Tag öffnet die Kalenderanwendung an diesem Tag, Tippen auf die Kopfzeile setzt auf den aktuellen Monat zurück (wenn Seitennavigation aktiviert ist)
+* Pro Widget konfigurierbar: Starttag der Woche, Kalender (gregorianisch oder holozän), abgelehnte Ereignisse, Fokus auf aktuelle Woche, Wochennummern, Seitennavigation, sichtbare Kalender, Thema, Heute unterstreichen/umranden, Symbolsatz, Symbol- und Terminfarben, Transparenz, Textgröße

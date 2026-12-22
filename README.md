@@ -18,7 +18,7 @@ Minimal calendar widget that's always on current date
   - underline today
   - outline today
   - symbol set
-  - symbol set colours
+  - symbol colour
   - today's symbol colour
   - use event colours
   - transparency
