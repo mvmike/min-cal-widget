@@ -5,6 +5,7 @@ package cat.mvmike.minimalcalendarwidget.application
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.util.Log
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.R
@@ -244,6 +245,8 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
             Variant.MONTH -> R.layout.widget_month
             Variant.WEEK -> R.layout.widget_week
         }
+        mockkStatic(Log::class)
+        every { Log.w(any(), any<String>(), any()) } returns 0
         every { context.packageName } returns packageName
         mockkConstructor(RemoteViews::class)
         justRun { constructedWith<RemoteViews>(EqMatcher(packageName), EqMatcher(layoutId)).removeAllViews(any()) }
@@ -334,6 +337,8 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
             Variant.MONTH -> R.layout.widget_month
             Variant.WEEK -> R.layout.widget_week
         }
+        mockkStatic(Log::class)
+        every { Log.w(any(), any<String>(), any()) } returns 0
         every { context.packageName } returns packageName
         mockkConstructor(RemoteViews::class)
         justRun { constructedWith<RemoteViews>(EqMatcher(packageName), EqMatcher(layoutId)).removeAllViews(any()) }
@@ -351,7 +356,8 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         mockGetRuntimeSDK(33)
         mockFirstDayOfWeek(DayOfWeek.MONDAY)
 
-        every { LayoutService.draw(context, any(), widgetTheme, transparency) } throws RuntimeException("some exception whilst drawing")
+        val exception = RuntimeException("some exception whilst drawing")
+        every { LayoutService.draw(context, any(), widgetTheme, transparency) } throws exception
 
         RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetId, variant)
 
@@ -365,6 +371,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         verifyGetRuntimeSDK()
         verifyFirstDayOfWeek()
         verify { LayoutService.draw(context, any(), widgetTheme, transparency) }
+        verify { Log.w("RedrawWidgetUseCase", "Failed to redraw app widget $appWidgetId", exception) }
         verify { appWidgetManager wasNot Called }
         confirmVerified(MigrateConfigurationUseCase, LayoutService)
     }

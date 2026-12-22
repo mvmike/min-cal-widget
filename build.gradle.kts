@@ -13,18 +13,12 @@ buildscript {
     }
 }
 
-allprojects {
-    repositories {
-        mavenCentral()
-        google()
-    }
-}
-
 defaultTasks(
     "lintKotlin",
     "clean",
     "koverVerify",
     "koverLog",
+    "lintRelease",
     //"assembleBeta"
     "assembleRelease"
 )

@@ -5,6 +5,7 @@ package cat.mvmike.minimalcalendarwidget.application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.util.Log
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.Widget
@@ -26,7 +27,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-private val emptyCoroutineExceptionHandler = CoroutineExceptionHandler { _, _ -> }
+private const val LOG_TAG = "RedrawWidgetUseCase"
+private val redrawCoroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+    Log.w(LOG_TAG, "Failed to update app widget", throwable)
+}
 private val redrawScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 object RedrawWidgetUseCase {
@@ -160,8 +164,10 @@ object RedrawWidgetUseCase {
             textSize = textSize
         )
 
-        redrawScope.launch(emptyCoroutineExceptionHandler) {
+        redrawScope.launch(redrawCoroutineExceptionHandler) {
             appWidgetManager.updateAppWidget(appWidgetId, widgetRemoteView)
         }
+    }.onFailure { throwable ->
+        Log.w(LOG_TAG, "Failed to redraw app widget $appWidgetId", throwable)
     }
 }

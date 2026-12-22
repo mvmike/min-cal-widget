@@ -180,9 +180,14 @@ kover {
                     "cat.mvmike.minimalcalendarwidget.WeekWidget",
                     // androidx.preference class extensions
                     "cat.mvmike.minimalcalendarwidget.infrastructure.preference.*",
+                    // PreferenceFragmentCompat implementations
+                    "cat.mvmike.minimalcalendarwidget.infrastructure.fragment.*",
                     // (AppCompat)Activity implementations
                     "cat.mvmike.minimalcalendarwidget.infrastructure.activity.ConfigurationActivity",
                     "cat.mvmike.minimalcalendarwidget.infrastructure.activity.PermissionsActivity",
+                    "cat.mvmike.minimalcalendarwidget.infrastructure.activity.WidgetClickActivity",
+                    "cat.mvmike.minimalcalendarwidget.infrastructure.activity.MonthWidgetClickActivity",
+                    "cat.mvmike.minimalcalendarwidget.infrastructure.activity.WeekWidgetClickActivity",
                     // output adapters
                     "cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver",
                     "cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver"
