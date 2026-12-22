@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.CalendarContract
 import android.widget.Toast
 import cat.mvmike.minimalcalendarwidget.R
@@ -17,12 +18,14 @@ object CalendarActivity {
         context: Context,
         startTime: Instant
     ) = try {
-        val builder = CalendarContract.CONTENT_URI.buildUpon().appendPath("time")
-        ContentUris.appendId(builder, startTime.toEpochMilli())
+        val timeUri = ContentUris.withAppendedId(
+            Uri.withAppendedPath(CalendarContract.CONTENT_URI, "time"),
+            startTime.toEpochMilli()
+        )
 
         context.startActivity(
             Intent(Intent.ACTION_VIEW)
-                .setData(builder.build())
+                .setData(timeUri)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
     } catch (_: ActivityNotFoundException) {

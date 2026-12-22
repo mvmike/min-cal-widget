@@ -339,6 +339,35 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
 
     @ParameterizedTest
     @EnumSource(value = Variant::class)
+    fun execute_shouldIncrementPageAndRedrawWidget_whenNextIconClickAndNoPermissionsGivenAndNoneSymbolSet(
+        variant: Variant
+    ) {
+        mockIntent(NEXT_ICON_CLICK_ACTION)
+        mockIntentAppWidgetId()
+        mockIsReadCalendarPermitted(false)
+        mockInstancesSymbolSet(SymbolSet.NONE)
+        mockPage(0)
+        mockkObject(RedrawWidgetUseCase)
+        mockkObject(AutoUpdate)
+
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        justRun { AutoUpdate.set(context, variant) }
+
+        ProcessIntentUseCase.execute(context, variant, intent)
+
+        verifyIntentAction()
+        verifyIntentAppWidgetId()
+        verifyIsReadCalendarPermitted()
+        verifyInstancesSymbolSet()
+        verifyPage()
+        verifySetPage(1)
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        verify { AutoUpdate.set(context, variant) }
+        confirmVerified(RedrawWidgetUseCase, AutoUpdate)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
     fun execute_shouldLaunchCalendarActivityAndRedrawWidget_whenRowHeaderClickAndNoPermissionsGivenAndNoneSymbolSet(
         variant: Variant
     ) {

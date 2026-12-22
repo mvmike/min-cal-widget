@@ -19,9 +19,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.of
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.Instant
+import java.time.LocalDate
 
 internal class ActionableViewTest : BaseTest() {
 
@@ -106,15 +109,25 @@ internal class ActionableViewTest : BaseTest() {
         confirmVerified(remoteViews1, remoteViews2)
     }
 
-    @Test
-    fun getExtraInstant_shouldReturnInstantFromIntentAction() {
+    @ParameterizedTest
+    @CsvSource(
+        "2018-12-04",
+        "2018-11-26",
+        "2019-01-05"
+    )
+    fun getExtraInstant_shouldReturnClickedDayWithCurrentWallClockTime(clickedDate: LocalDate) {
         mockGetSystemInstant()
         mockGetSystemZoneId()
-        mockIntent("${ActionableView.CellDay.action}.${systemInstant.epochSecond}")
+        val clickedStartOfDay = clickedDate.atStartOfDay(systemZoneId).toInstant()
+        mockIntent("${ActionableView.CellDay.action}.${clickedStartOfDay.epochSecond}")
 
         val result = intent.getExtraInstant()
 
-        assertThat(result).isEqualTo(systemInstant)
+        val expectedInstant: Instant = clickedDate
+            .atTime(16, 32, 14)
+            .atZone(systemZoneId)
+            .toInstant()
+        assertThat(result).isEqualTo(expectedInstant)
         verify { intent.action }
         verifyGetSystemInstant()
         verifyGetSystemZoneId()
@@ -154,9 +167,10 @@ internal class ActionableViewTest : BaseTest() {
         verify(exactly = 7) { intent.action }
     }
 
-    @Test
-    fun toActionableView_shouldReturnNullWhenActionIsUnknown() {
-        mockIntent("unknown.action")
+    @ParameterizedTest
+    @ValueSource(strings = ["unknown.action", "action.mincal.cell_day_click"])
+    fun toActionableView_shouldReturnNullWhenActionIsUnknown(action: String) {
+        mockIntent(action)
 
         assertThat(intent.toActionableView()).isNull()
 

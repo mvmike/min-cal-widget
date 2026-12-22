@@ -2,6 +2,9 @@
 // See LICENSE for licensing information
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
+import android.Manifest.permission.READ_CALENDAR
+import android.content.pm.PackageManager.PERMISSION_DENIED
+import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.database.Cursor
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED
@@ -9,6 +12,7 @@ import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED
 import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_NONE
 import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE
 import android.provider.CalendarContract.Calendars.CONTENT_URI
+import androidx.core.content.ContextCompat
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.Colour
@@ -21,6 +25,8 @@ import io.mockk.mockkStatic
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -71,6 +77,62 @@ internal class CalendarResolverTest : BaseTest() {
         CalendarCursor(5, null, null, 1, transparentDisplayColour),
         CalendarCursor(6, "Fourth Account", "Calendar 0", 1, zeroAlphaOrangeDisplayColour)
     )
+
+    @ParameterizedTest
+    @CsvSource(
+        "$PERMISSION_GRANTED,true",
+        "$PERMISSION_DENIED,false"
+    )
+    fun isReadCalendarPermitted_shouldCheckReadCalendarPermission(
+        permissionResult: Int,
+        expected: Boolean
+    ) {
+        mockkStatic(ContextCompat::class)
+        every { ContextCompat.checkSelfPermission(context, READ_CALENDAR) } returns permissionResult
+
+        val result = CalendarResolver.isReadCalendarPermitted(context)
+
+        assertThat(result).isEqualTo(expected)
+        verify { ContextCompat.checkSelfPermission(context, READ_CALENDAR) }
+        verify { CalendarResolver.isReadCalendarPermitted(context) }
+    }
+
+    @Test
+    fun getInstances_shouldReturnEmptySetWhenQueryReturnsNullCursor() {
+        mockkStatic(CalendarContract.Instances::class)
+        every {
+            CalendarContract.Instances.query(context.contentResolver, instanceQueryFields, begin, end)
+        } returns null
+
+        val result = CalendarResolver.getInstances(context, begin, end)
+
+        assertThat(result).isEmpty()
+        verify { context.contentResolver }
+        verify { CalendarResolver.getInstances(context, begin, end) }
+    }
+
+    @Test
+    fun getCalendars_shouldReturnEmptyListWhenQueryReturnsNullCursor() {
+        every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
+        every {
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+        } returns null
+
+        val result = CalendarResolver.getCalendars(context)
+
+        assertThat(result).isEmpty()
+        verify { context.contentResolver }
+        verify {
+            context.contentResolver.query(
+                CONTENT_URI,
+                calendarQueryFields,
+                null,
+                null,
+                "calendar_displayName DESC"
+            )
+        }
+        verify { CalendarResolver.getCalendars(context) }
+    }
 
     @Test
     fun getInstances_shouldReturnEmptySetWhenQueryCannotBeExecuted() {

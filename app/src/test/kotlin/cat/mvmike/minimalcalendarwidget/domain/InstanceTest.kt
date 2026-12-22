@@ -11,9 +11,11 @@ import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.MethodSource
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 internal class InstanceTest : BaseTest() {
@@ -38,6 +40,17 @@ internal class InstanceTest : BaseTest() {
         assertThat(result).isEqualTo(expectedIsInDay)
     }
 
+    @ParameterizedTest
+    @MethodSource("getDstTransitionDayInstances")
+    fun isInDay_shouldHandleDstTransitionDays(
+        day: LocalDate,
+        zoneId: ZoneId,
+        instance: Instance,
+        expectedIsInDay: Boolean
+    ) {
+        assertThat(instance.isInDay(day, zoneId)).isEqualTo(expectedIsInDay)
+    }
+
     @Test
     fun getInstances_shouldReturnEmpty_whenReadCalendarIsNotPermitted() {
         mockIsReadCalendarPermitted(false)
@@ -53,7 +66,6 @@ internal class InstanceTest : BaseTest() {
     fun getInstances_shouldReturnAllInstancesBetweenLocalDates(expectedInstances: Set<Instance>) {
         mockGetSystemZoneId()
         mockIsReadCalendarPermitted(true)
-        mockGetSystemLocalDate()
 
         val initLocalDate = systemLocalDate.minusDays(7)
         val endLocalDate = systemLocalDate.plusDays(7)
@@ -85,6 +97,13 @@ internal class InstanceTest : BaseTest() {
             start = ZonedDateTime.parse("2018-12-02T02:15:00-08:00"),
             end = ZonedDateTime.parse("2018-12-03T11:30:00-08:00")
         ),
+        TimedInstance(
+            id = random.nextInt(),
+            calendarId = random.nextInt(),
+            isDeclined = false,
+            start = ZonedDateTime.parse("2018-12-03T23:00:00+03:00"),
+            end = ZonedDateTime.parse("2018-12-03T23:59:59.999+03:00")
+        ),
         AllDayInstance(
             id = random.nextInt(),
             calendarId = random.nextInt(),
@@ -100,7 +119,7 @@ internal class InstanceTest : BaseTest() {
             calendarId = random.nextInt(),
             isDeclined = false,
             start = ZonedDateTime.parse("2018-12-01T00:00:00+03:00"),
-            end = ZonedDateTime.parse("2018-12-04T23:59:00+03:00")
+            end = ZonedDateTime.parse("2018-12-04T23:59:59.999+03:00")
         ),
         TimedInstance(
             id = random.nextInt(),
@@ -114,7 +133,7 @@ internal class InstanceTest : BaseTest() {
             calendarId = random.nextInt(),
             isDeclined = false,
             start = LocalDate.parse("2018-12-01"),
-            end = LocalDate.parse("2018-12-05")
+            end = LocalDate.parse("2018-12-04")
         )
     ).map { of(it, true) }
 
@@ -162,7 +181,7 @@ internal class InstanceTest : BaseTest() {
             calendarId = random.nextInt(),
             isDeclined = false,
             start = LocalDate.parse("2018-12-04"),
-            end = LocalDate.parse("2018-12-05")
+            end = LocalDate.parse("2018-12-04")
         )
     ).map { of(it, true) }
 
@@ -213,6 +232,62 @@ internal class InstanceTest : BaseTest() {
             end = LocalDate.parse("2018-12-06")
         )
     ).map { of(it, false) }
+
+    private fun getDstTransitionDayInstances(): List<Arguments> {
+        val madridZone = ZoneId.of("Europe/Madrid")
+        val springForwardDay = LocalDate.parse("2026-03-29")
+        val fallBackDay = LocalDate.parse("2026-10-25")
+        return listOf(
+            of(
+                springForwardDay,
+                madridZone,
+                TimedInstance(
+                    id = random.nextInt(),
+                    calendarId = random.nextInt(),
+                    isDeclined = false,
+                    start = ZonedDateTime.parse("2026-03-29T23:30:00+02:00[Europe/Madrid]"),
+                    end = ZonedDateTime.parse("2026-03-29T23:59:59.999+02:00[Europe/Madrid]")
+                ),
+                true
+            ),
+            of(
+                springForwardDay,
+                madridZone,
+                TimedInstance(
+                    id = random.nextInt(),
+                    calendarId = random.nextInt(),
+                    isDeclined = false,
+                    start = ZonedDateTime.parse("2026-03-30T00:00:00+02:00[Europe/Madrid]"),
+                    end = ZonedDateTime.parse("2026-03-30T01:00:00+02:00[Europe/Madrid]")
+                ),
+                false
+            ),
+            of(
+                fallBackDay,
+                madridZone,
+                TimedInstance(
+                    id = random.nextInt(),
+                    calendarId = random.nextInt(),
+                    isDeclined = false,
+                    start = ZonedDateTime.parse("2026-10-25T23:30:00+01:00[Europe/Madrid]"),
+                    end = ZonedDateTime.parse("2026-10-25T23:59:59.999+01:00[Europe/Madrid]")
+                ),
+                true
+            ),
+            of(
+                fallBackDay,
+                madridZone,
+                TimedInstance(
+                    id = random.nextInt(),
+                    calendarId = random.nextInt(),
+                    isDeclined = false,
+                    start = ZonedDateTime.parse("2026-10-26T00:00:00+01:00[Europe/Madrid]"),
+                    end = ZonedDateTime.parse("2026-10-26T01:00:00+01:00[Europe/Madrid]")
+                ),
+                false
+            )
+        )
+    }
 
     private fun getSetsOfExpectedInstances() = listOf(
         emptySet(),

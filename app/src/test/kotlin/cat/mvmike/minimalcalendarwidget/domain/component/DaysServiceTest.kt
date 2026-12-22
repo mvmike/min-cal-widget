@@ -77,7 +77,7 @@ internal class DaysServiceTest : BaseTest() {
         if (testProperties.allowPagination) {
             mockPage(testProperties.page)
         }
-        mockIsReadCalendarPermitted(true)
+        mockIsReadCalendarPermitted(testProperties.isReadCalendarPermitted)
 
         every {
             CalendarResolver.getInstances(
@@ -154,25 +154,28 @@ internal class DaysServiceTest : BaseTest() {
             textSize = testProperties.textSize
         )
 
+        val queriesInstances = testProperties.instancesSymbolSet != SymbolSet.NONE && testProperties.isReadCalendarPermitted
         verifyGetSystemLocalDate()
-        verifyGetSystemZoneId(times = if (testProperties.instancesSymbolSet == SymbolSet.NONE) 1 else 2)
+        verifyGetSystemZoneId(times = if (queriesInstances) 2 else 1)
         verifyAllowPagination()
         if (testProperties.allowPagination) {
             verifyPage()
         }
         if (testProperties.instancesSymbolSet != SymbolSet.NONE) {
             verifyIsReadCalendarPermitted()
-            verify {
-                CalendarResolver.getInstances(
-                    context = context,
-                    begin = testProperties.expectedInstancesQueryInitEpochMillis,
-                    end = testProperties.expectedInstancesQueryEndEpochMillis
-                )
+            if (testProperties.isReadCalendarPermitted) {
+                verify {
+                    CalendarResolver.getInstances(
+                        context = context,
+                        begin = testProperties.expectedInstancesQueryInitEpochMillis,
+                        end = testProperties.expectedInstancesQueryEndEpochMillis
+                    )
+                }
             }
         }
 
         verifyShowDeclinedEvents()
-        if (testProperties.instancesSymbolSet != SymbolSet.NONE && testProperties.systemInstances.isNotEmpty()) {
+        if (queriesInstances && testProperties.systemInstances.isNotEmpty()) {
             verifyDefaultVisibleCalendars()
             verify { CalendarResolver.getCalendars(context) }
             if (!testProperties.defaultVisibleCalendars) {
@@ -245,9 +248,9 @@ internal class DaysServiceTest : BaseTest() {
                 }
             }
 
-            val isOutlined = expectedDayProperties.isToday && testProperties.outlineToday
+            val isToday = expectedDayProperties.isToday && (!testProperties.allowPagination || testProperties.page == 0)
+            val isOutlined = isToday && testProperties.outlineToday
             verify {
-                GraphicResolver.createDayLayout(context)
                 GraphicResolver.createDayLayout(context)
                 GraphicResolver.addDayToDaysRow(
                     context = context,
@@ -260,14 +263,14 @@ internal class DaysServiceTest : BaseTest() {
                             text = expectedDayProperties.dayOfMonth,
                             colour = cellDay.textColour,
                             relativeSize = testProperties.textSize.relativeValue,
-                            bold = expectedDayProperties.isToday,
-                            highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { testProperties.underlineToday },
+                            bold = isToday,
+                            highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { isToday && testProperties.underlineToday },
                             alignment = expectedDayProperties.alignment
                         ),
                         instancesSymbolRemoteView to Cell(
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
-                                expectedDayProperties.isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
+                                isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
                                 testProperties.useEventColours && expectedDayProperties.eventSymbolColour != null ->
                                     expectedDayProperties.eventSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
@@ -695,11 +698,34 @@ internal class DaysServiceTest : BaseTest() {
         ).let { cases ->
             cases +
                 cases.first().copy(useEventColours = true) +
+                cases.first().copy(
+                    showDeclinedEvents = true,
+                    expectedDayPropertiesResourcePath =
+                        "/test_case/component/day/day_properties_MONDAY_MINIMAL_default_visible_calendars_with_declined.csv"
+                ) +
                 cases.last().copy(
                     systemInstances = getSystemInstances(),
                     systemCalendars = getSystemCalendars(),
                     defaultVisibleCalendars = false,
                     visibleCalendarIds = emptySet()
+                ) +
+                cases.last().copy(
+                    isReadCalendarPermitted = false
+                ) +
+                cases.last().copy(
+                    systemLocalDate = cases.last().systemLocalDate.minus(1, variant.paginationTemporalUnit),
+                    allowPagination = true,
+                    page = 1
+                ) +
+                cases.last().copy(
+                    systemLocalDate = cases.last().systemLocalDate.plus(2, variant.paginationTemporalUnit),
+                    allowPagination = true,
+                    page = -2
+                ) +
+                cases[5].copy(
+                    systemLocalDate = cases[5].systemLocalDate.minus(1, variant.paginationTemporalUnit),
+                    allowPagination = true,
+                    page = 1
                 )
         }.map {
             val expectedFirstDay = when (variant) {
@@ -727,6 +753,7 @@ internal class DaysServiceTest : BaseTest() {
 
     internal data class DrawDaysUseCaseTestProperties(
         val systemLocalDate: LocalDate,
+        val isReadCalendarPermitted: Boolean = true,
         val systemInstances: Set<Instance>,
         val systemCalendars: List<Calendar>,
         val firstDayOfWeek: DayOfWeek,

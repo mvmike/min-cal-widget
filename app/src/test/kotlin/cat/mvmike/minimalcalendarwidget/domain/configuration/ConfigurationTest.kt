@@ -144,7 +144,7 @@ internal class ConfigurationTest : BaseTest() {
 
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
-        fun getUseEventColours__shouldReturnSharedPreferencesValue(enabled: Boolean) {
+        fun getUseEventColours_shouldReturnSharedPreferencesValue(enabled: Boolean) {
             mockUseEventColours(enabled)
 
             val result = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
@@ -663,6 +663,11 @@ internal class ConfigurationTest : BaseTest() {
     }
 
     @Test
+    fun moveConfiguration_shouldDoNothingWhenWidgetIdsAreEmpty() {
+        moveConfiguration(context, intArrayOf(), intArrayOf())
+    }
+
+    @Test
     fun moveConfiguration_shouldCopyEachOldWidgetPreferencesToItsNewWidgetAndDeleteOldOnes() {
         val oldSharedPreferences = mockk<SharedPreferences>()
         val overlappingSharedPreferences = mockk<SharedPreferences>()
@@ -732,7 +737,10 @@ internal class ConfigurationTest : BaseTest() {
         every { legacySharedPreferences.all } returns mapOf(
             EnumConfigurationItem.WidgetTheme.key to Theme.LIGHT.name,
             PercentageConfigurationItem.WidgetTextSize.key to 60,
-            BooleanConfigurationItem.ShowWeekNumber.key to true
+            BooleanConfigurationItem.ShowWeekNumber.key to true,
+            "UNSUPPORTED_LONG" to 123L,
+            "UNSUPPORTED_FLOAT" to 1.5f,
+            "UNSUPPORTED_SET" to setOf("a", "b")
         )
         every { legacySharedPreferences.edit() } returns legacyEditor
         every { legacyEditor.clear() } returns legacyEditor
