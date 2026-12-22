@@ -94,7 +94,7 @@ internal class DaysServiceTest : BaseTest() {
         }
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
-        mockUseProviderSymbolColours(testProperties.useProviderSymbolColours)
+        mockUseEventColours(testProperties.useEventColours)
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         if (testProperties.showWeekNumber) {
@@ -179,7 +179,7 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesSymbolSet()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
-        verifyUseProviderSymbolColours()
+        verifyUseEventColours()
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
         }
@@ -263,8 +263,8 @@ internal class DaysServiceTest : BaseTest() {
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
                                 expectedDayProperties.isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
-                                testProperties.useProviderSymbolColours && expectedDayProperties.providerSymbolColour != null ->
-                                    expectedDayProperties.providerSymbolColour
+                                testProperties.useEventColours && expectedDayProperties.eventSymbolColour != null ->
+                                    expectedDayProperties.eventSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
                             relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
@@ -687,7 +687,7 @@ internal class DaysServiceTest : BaseTest() {
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_ROMAN_no_instances.csv"
             )
         ).let { cases ->
-            cases + cases.first().copy(useProviderSymbolColours = true)
+            cases + cases.first().copy(useEventColours = true)
         }.map {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay
@@ -725,7 +725,7 @@ internal class DaysServiceTest : BaseTest() {
         val focusOnCurrentWeek: Boolean,
         val instancesColour: TextColour,
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
-        val useProviderSymbolColours: Boolean = false,
+        val useEventColours: Boolean = false,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
         val underlineToday: Boolean = true,
@@ -750,7 +750,7 @@ internal class DaysServiceTest : BaseTest() {
         val isToday: Boolean,
         val highlightDrawable: Int?,
         val alignment: Layout.Alignment?,
-        val providerSymbolColour: Colour.Argb?
+        val eventSymbolColour: Colour.Argb?
     ) {
         constructor(csvEntry: Array<String>) : this(
             dayOfMonth = csvEntry[0],
@@ -761,7 +761,7 @@ internal class DaysServiceTest : BaseTest() {
             isToday = csvEntry[5].toBoolean(),
             highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
             alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) },
-            providerSymbolColour = csvEntry.getOrNull(8)?.toIntOrNull()?.let(Colour::Argb)
+            eventSymbolColour = csvEntry.getOrNull(8)?.toIntOrNull()?.let(Colour::Argb)
         )
     }
 }

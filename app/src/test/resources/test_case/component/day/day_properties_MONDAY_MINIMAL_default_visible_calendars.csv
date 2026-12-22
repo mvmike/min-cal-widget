@@ -1,4 +1,4 @@
-dayOfMonth,instancesSymbol,dayOfWeek,startOfDayInEpochSecond,isInMonth,isToday,highlightDrawable,alignment,providerSymbolColour
+dayOfMonth,instancesSymbol,dayOfWeek,startOfDayInEpochSecond,isInMonth,isToday,highlightDrawable,alignment,eventSymbolColour
 26,·,MONDAY,1543179600,false,false,,ALIGN_OPPOSITE,
 27, ,TUESDAY,1543266000,false,false,,ALIGN_OPPOSITE,
 28,·,WEDNESDAY,1543352400,false,false,,ALIGN_OPPOSITE,

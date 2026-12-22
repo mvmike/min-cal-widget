@@ -20,7 +20,7 @@ Minimal calendar widget that's always on current date
   - symbol set
   - symbol set colours
   - today's symbol colour
-  - use calendar and event colours
+  - use event colours
   - transparency
   - text size
 

@@ -24,8 +24,8 @@
     <string name="symbol_set">סט סמלים</string>
     <string name="symbol_colour">צבע הסמל</string>
     <string name="today_symbol_colour">צבע הסמל של היום</string>
-    <string name="use_provider_symbol_colours">שימוש בצבעי יומנים ואירועים</string>
-    <string name="use_provider_symbol_colours_summary">צבעי הווידג׳ט משמשים היום או כשצבעי האירועים שונים או חסרים.</string>
+    <string name="use_event_colours">שימוש בצבעי אירועים</string>
+    <string name="use_event_colours_summary">כשכל האירועים באותו יום חולקים אותו צבע (למעט היום)</string>
     <string name="transparency">שקיפות</string>
     <string name="text_size">גודל טקסט</string>
     <!--configuration - about-->

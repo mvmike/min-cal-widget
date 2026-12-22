@@ -144,13 +144,13 @@ internal class ConfigurationTest : BaseTest() {
 
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
-        fun getUseProviderSymbolColours__shouldReturnSharedPreferencesValue(enabled: Boolean) {
-            mockUseProviderSymbolColours(enabled)
+        fun getUseEventColours__shouldReturnSharedPreferencesValue(enabled: Boolean) {
+            mockUseEventColours(enabled)
 
-            val result = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
+            val result = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
 
             assertThat(result).isEqualTo(enabled)
-            verifyUseProviderSymbolColours()
+            verifyUseEventColours()
             verify { editor wasNot Called }
         }
     }
@@ -690,7 +690,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
         of(BooleanConfigurationItem.UnderlineToday, "UNDERLINE_TODAY"),
         of(BooleanConfigurationItem.OutlineToday, "OUTLINE_TODAY"),
-        of(BooleanConfigurationItem.UseProviderSymbolColours, "USE_PROVIDER_SYMBOL_COLOURS"),
+        of(BooleanConfigurationItem.UseEventColours, "USE_EVENT_COLOURS"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),

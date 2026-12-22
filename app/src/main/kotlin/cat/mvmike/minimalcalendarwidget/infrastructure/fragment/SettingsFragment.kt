@@ -307,7 +307,7 @@ class SettingsFragment :
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.UnderlineToday,
         BooleanConfigurationItem.OutlineToday,
-        BooleanConfigurationItem.UseProviderSymbolColours
+        BooleanConfigurationItem.UseEventColours
     )
 
     private fun percentageConfigurationItems() = setOf(

@@ -81,8 +81,8 @@ sealed class BooleanConfigurationItem(
         key = "OUTLINE_TODAY"
     )
 
-    data object UseProviderSymbolColours : BooleanConfigurationItem(
-        key = "USE_PROVIDER_SYMBOL_COLOURS"
+    data object UseEventColours : BooleanConfigurationItem(
+        key = "USE_EVENT_COLOURS"
     )
 }
 

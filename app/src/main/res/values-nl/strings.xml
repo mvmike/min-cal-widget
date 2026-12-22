@@ -24,8 +24,8 @@
     <string name="symbol_set">Symboolset</string>
     <string name="symbol_colour">Symboolkleur</string>
     <string name="today_symbol_colour">Symboolkleur van vandaag</string>
-    <string name="use_provider_symbol_colours">Agenda- en afspraak­kleuren gebruiken</string>
-    <string name="use_provider_symbol_colours_summary">Gebruik de widgetkleuren voor vandaag of als de kleuren van afspraken verschillen of ontbreken.</string>
+    <string name="use_event_colours">Afspraakkleuren gebruiken</string>
+    <string name="use_event_colours_summary">Wanneer alle afspraken op een dag dezelfde kleur hebben (behalve vandaag)</string>
     <string name="transparency">Transparantie</string>
     <string name="text_size">Lettergrootte</string>
     <!--configuration - about-->

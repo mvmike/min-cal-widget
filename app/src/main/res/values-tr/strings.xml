@@ -24,8 +24,8 @@
     <string name="symbol_set">Sembol seti</string>
     <string name="symbol_colour">Sembol rengi</string>
     <string name="today_symbol_colour">Bugünün sembol rengi</string>
-    <string name="use_provider_symbol_colours">Takvim ve etkinlik renklerini kullan</string>
-    <string name="use_provider_symbol_colours_summary">Bugün için veya etkinlik renkleri farklıysa ya da eksikse widget renklerini kullan.</string>
+    <string name="use_event_colours">Etkinlik renklerini kullan</string>
+    <string name="use_event_colours_summary">Bir gündeki tüm etkinlikler aynı renkte olduğunda (bugün hariç)</string>
     <string name="transparency">Şeffaflık</string>
     <string name="text_size">Yazı Boyutu</string>
     <!--configuration - about-->

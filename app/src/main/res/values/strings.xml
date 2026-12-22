@@ -25,8 +25,8 @@
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>
     <string name="today_symbol_colour">Today\'s symbol colour</string>
-    <string name="use_provider_symbol_colours">Use calendar and event colours</string>
-    <string name="use_provider_symbol_colours_summary">Use widget colours for today or when event colours differ or are missing.</string>
+    <string name="use_event_colours">Use event colours</string>
+    <string name="use_event_colours_summary">When all events on a day share the same colour (except today)</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

@@ -24,8 +24,8 @@
     <string name="symbol_set">符号样式</string>
     <string name="symbol_colour">符号颜色</string>
     <string name="today_symbol_colour">今日符号颜色</string>
-    <string name="use_provider_symbol_colours">使用日历和活动颜色</string>
-    <string name="use_provider_symbol_colours_summary">今天，或活动颜色不同或未设置时，使用小组件的颜色。</string>
+    <string name="use_event_colours">使用活动颜色</string>
+    <string name="use_event_colours_summary">当一天的所有活动颜色相同时（今天除外）</string>
     <string name="transparency">透明度</string>
     <string name="text_size">文字大小</string>
     <!--configuration - about-->

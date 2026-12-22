@@ -24,8 +24,8 @@
     <string name="symbol_set">Tipologia simboli</string>
     <string name="symbol_colour">Colore simboli</string>
     <string name="today_symbol_colour">Colore simboli di oggi</string>
-    <string name="use_provider_symbol_colours">Usa i colori dei calendari e degli eventi</string>
-    <string name="use_provider_symbol_colours_summary">Usa i colori del widget per oggi o quando i colori degli eventi sono diversi o assenti.</string>
+    <string name="use_event_colours">Usa i colori degli eventi</string>
+    <string name="use_event_colours_summary">Quando tutti gli eventi di un giorno hanno lo stesso colore (tranne oggi)</string>
     <string name="transparency">Trasparenza</string>
     <string name="text_size">Dimensione testo</string>
     <!--configuration - about-->

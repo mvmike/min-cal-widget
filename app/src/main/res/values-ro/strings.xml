@@ -24,8 +24,8 @@
     <string name="symbol_set">Set de simboluri</string>
     <string name="symbol_colour">Culoare simboluri</string>
     <string name="today_symbol_colour">Culoare simboluri de azi</string>
-    <string name="use_provider_symbol_colours">Folosește culorile calendarelor și ale evenimentelor</string>
-    <string name="use_provider_symbol_colours_summary">Folosește culorile widgetului pentru azi sau când culorile evenimentelor diferă ori lipsesc.</string>
+    <string name="use_event_colours">Folosește culorile evenimentelor</string>
+    <string name="use_event_colours_summary">Când toate evenimentele dintr-o zi au aceeași culoare (cu excepția zilei de azi)</string>
     <string name="transparency">Transparență</string>
     <string name="text_size">Dimensiunea textului</string>
     <!--configuration - about-->
