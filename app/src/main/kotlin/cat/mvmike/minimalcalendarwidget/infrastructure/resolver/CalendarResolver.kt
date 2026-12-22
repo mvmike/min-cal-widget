@@ -117,7 +117,7 @@ object CalendarResolver {
             displayName = getString(2),
             isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
             isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
-            colour = if (isNull(5)) null else getInt(5)
+            colour = if (isNull(5)) null else Colour.Argb(getInt(5))
         )
     }.getOrNull()
 

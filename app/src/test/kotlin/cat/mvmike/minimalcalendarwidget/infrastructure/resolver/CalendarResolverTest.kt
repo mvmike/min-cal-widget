@@ -182,7 +182,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 2",
                 isPrimary = false,
                 isVisible = true,
-                colour = 0xFF0F9D58.toInt()
+                colour = Colour.Argb(0xFF0F9D58.toInt())
             )
         )
         verify { context.contentResolver }
@@ -283,7 +283,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 1",
                 isPrimary = true,
                 isVisible = true,
-                colour = 0xFF4285F4.toInt()
+                colour = Colour.Argb(0xFF4285F4.toInt())
             ),
             Calendar(
                 id = 2,
@@ -291,7 +291,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 2",
                 isPrimary = false,
                 isVisible = true,
-                colour = 0xFF0F9D58.toInt()
+                colour = Colour.Argb(0xFF0F9D58.toInt())
             ),
             Calendar(
                 id = 3,
@@ -307,7 +307,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar $",
                 isPrimary = true,
                 isVisible = true,
-                colour = 0xFFDB4437.toInt()
+                colour = Colour.Argb(0xFFDB4437.toInt())
             )
         )
         verify { context.contentResolver }

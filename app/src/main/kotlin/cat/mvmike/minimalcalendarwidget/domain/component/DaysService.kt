@@ -72,8 +72,8 @@ object DaysService {
             to = initialLocalDate.plusDays(numberOfDays)
         )
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
-        val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
-        val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
+        val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
+        val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val useProviderSymbolColours = BooleanConfigurationItem.UseProviderSymbolColours.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
@@ -121,9 +121,9 @@ object DaysService {
                 val dayInstances = instanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
-                    isToday -> instancesTodayColour.getInstancesColour(widgetTheme)
-                    useProviderSymbolColours -> dayInstances.sharedDisplayColour() ?: instancesColour.getInstancesColour(widgetTheme)
-                    else -> instancesColour.getInstancesColour(widgetTheme)
+                    isToday -> instancesTodayColour
+                    useProviderSymbolColours -> dayInstances.sharedDisplayColour() ?: instancesColour
+                    else -> instancesColour
                 }
                 val backgroundWithTransparency = dayCell.background
                     ?.let { GraphicResolver.getColourAsString(context, it) }
