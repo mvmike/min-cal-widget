@@ -109,7 +109,7 @@ class SettingsFragment :
             Page.reset(context, appWidgetId)
         }
         updateCurrentSelection(context)
-        RedrawWidgetUseCase.execute(context)
+        RedrawWidgetUseCase.execute(context, appWidgetId)
     }
 
     private fun fillEntriesAndValues(context: Context) = enumConfigurationItems().forEach {

@@ -7,6 +7,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
 
@@ -21,10 +24,12 @@ class PermissionsActivity : Activity() {
         )
     }
 
-    override fun onStart() {
-        super.onStart()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
-        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CALENDAR), READ_CALENDAR_PERM)
+        if (savedInstanceState == null) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_CALENDAR), READ_CALENDAR_PERM)
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -32,11 +37,26 @@ class PermissionsActivity : Activity() {
         permissions: Array<String>,
         grantResults: IntArray
     ) {
-        if (requestCode.isReadCalendarPermission() && grantResults.isPermissionGranted()) {
-            setResult(RESULT_OK)
-            RedrawWidgetUseCase.execute(this)
+        if (requestCode.isReadCalendarPermission()) {
+            if (grantResults.isPermissionGranted()) {
+                setResult(RESULT_OK)
+                RedrawWidgetUseCase.execute(this)
+            } else if (
+                grantResults.isNotEmpty() &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.READ_CALENDAR)
+            ) {
+                openAppSettings()
+            }
         }
         finish()
+    }
+
+    private fun openAppSettings() = runCatching {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        )
     }
 
     private fun Int.isReadCalendarPermission() = this == READ_CALENDAR_PERM

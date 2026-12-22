@@ -36,27 +36,30 @@ object ProcessIntentUseCase {
         context: Context,
         variant: Variant,
         intent: Intent
-    ) = when (intent.action) {
-        ACTION_AUTO_UPDATE -> {
-            resetPages(context, variant)
-            RedrawWidgetUseCase.execute(context, variant)
-        }
-        else -> when (intent.toActionableView()) {
-            ConfigurationIcon -> ConfigurationActivity.start(context, intent.getAppWidgetId())
-            MonthAndYearHeader -> {
+    ) {
+        when (intent.action) {
+            ACTION_AUTO_UPDATE -> {
+                resetPages(context, variant)
+                RedrawWidgetUseCase.execute(context, variant)
+            }
+            else -> {
+                val actionableView = intent.toActionableView() ?: return
                 val appWidgetId = intent.getAppWidgetId()
-                context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) {
-                    when (BooleanConfigurationItem.AllowPagination.get(context, appWidgetId)) {
-                        true -> Page.reset(context, appWidgetId)
-                        else -> startCalendarActivity(context)
+                if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                when (actionableView) {
+                    ConfigurationIcon -> ConfigurationActivity.start(context, appWidgetId)
+                    MonthAndYearHeader -> context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) {
+                        when (BooleanConfigurationItem.AllowPagination.get(context, appWidgetId)) {
+                            true -> Page.reset(context, appWidgetId)
+                            else -> startCalendarActivity(context)
+                        }
                     }
+                    PreviousIcon -> context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) { Page.decrement(context, appWidgetId) }
+                    NextIcon -> context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) { Page.increment(context, appWidgetId) }
+                    RowHeader -> context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) { startCalendarActivity(context) }
+                    CellDay -> context.askForPermissionsOrExecuteAndRedraw(appWidgetId, variant) { startCalendarActivity(context, intent) }
                 }
             }
-            PreviousIcon -> context.askForPermissionsOrExecuteAndRedraw(intent.getAppWidgetId(), variant) { Page.decrement(context, intent.getAppWidgetId()) }
-            NextIcon -> context.askForPermissionsOrExecuteAndRedraw(intent.getAppWidgetId(), variant) { Page.increment(context, intent.getAppWidgetId()) }
-            RowHeader -> context.askForPermissionsOrExecuteAndRedraw(intent.getAppWidgetId(), variant) { startCalendarActivity(context) }
-            CellDay -> context.askForPermissionsOrExecuteAndRedraw(intent.getAppWidgetId(), variant) { startCalendarActivity(context, intent) }
-            else -> null
         }
     }
 
@@ -88,7 +91,7 @@ object ProcessIntentUseCase {
     private fun Context.askForPermissionsOrExecuteAndRedraw(appWidgetId: Int, variant: Variant, function: () -> Unit) = when {
         isReadCalendarPermitted(this) || InstancesSymbolSet.get(this, appWidgetId) == SymbolSet.NONE -> {
             function.invoke()
-            RedrawWidgetUseCase.execute(this)
+            RedrawWidgetUseCase.execute(this, appWidgetId, variant)
         }
         else -> PermissionsActivity.start(this)
     }.also {

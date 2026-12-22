@@ -11,6 +11,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentManager
 import cat.mvmike.minimalcalendarwidget.R
+import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
 import cat.mvmike.minimalcalendarwidget.domain.configuration.clearAllConfiguration
 import cat.mvmike.minimalcalendarwidget.domain.intent.getAppWidgetId
 import cat.mvmike.minimalcalendarwidget.infrastructure.fragment.SettingsFragment
@@ -50,8 +51,10 @@ class ConfigurationActivity : AppCompatActivity() {
     }
 
     @Suppress("unused_parameter")
-    fun onClickResetSettingsButton(view: View) =
+    fun onClickResetSettingsButton(view: View) {
         clearAllConfiguration(applicationContext, appWidgetId)
+        RedrawWidgetUseCase.execute(applicationContext, appWidgetId)
+    }
 
     @Suppress("unused_parameter")
     fun onClickCloseSettingsButton(view: View) {

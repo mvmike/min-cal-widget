@@ -77,10 +77,11 @@ internal class AutoUpdateTest : BaseTest() {
                 context,
                 859345,
                 intent,
-                PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
         } returns pendingIntent
         justRun { alarmManager.cancel(pendingIntent) }
+        justRun { pendingIntent.cancel() }
 
         AutoUpdate.cancel(context, variant)
 
@@ -92,10 +93,38 @@ internal class AutoUpdateTest : BaseTest() {
                 context,
                 859345,
                 intent,
-                PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
         }
         verify { alarmManager.cancel(pendingIntent) }
-        confirmVerified(alarmManager)
+        verify { pendingIntent.cancel() }
+        confirmVerified(alarmManager, pendingIntent)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
+    fun cancel_shouldDoNothingWhenNoPendingIntentExists(variant: Variant) {
+        every {
+            PendingIntent.getBroadcast(
+                context,
+                859345,
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+        } returns null
+
+        AutoUpdate.cancel(context, variant)
+
+        verify { Widget.getReceiverClass(variant) }
+        verify { anyConstructed<Intent>().action = AutoUpdate.ACTION_AUTO_UPDATE }
+        verify {
+            PendingIntent.getBroadcast(
+                context,
+                859345,
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+        confirmVerified(alarmManager, pendingIntent)
     }
 }

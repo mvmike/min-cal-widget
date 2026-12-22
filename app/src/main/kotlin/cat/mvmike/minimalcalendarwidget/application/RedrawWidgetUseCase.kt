@@ -42,6 +42,32 @@ object RedrawWidgetUseCase {
 
     fun execute(
         context: Context,
+        appWidgetId: Int
+    ) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val providerClassName = runCatching { appWidgetManager.getAppWidgetInfo(appWidgetId)?.provider?.className }.getOrNull()
+        val variant = Variant.entries.firstOrNull { Widget.getReceiverClass(it).name == providerClassName } ?: return
+        execute(
+            context = context,
+            appWidgetManager = appWidgetManager,
+            appWidgetId = appWidgetId,
+            variant = variant
+        )
+    }
+
+    fun execute(
+        context: Context,
+        appWidgetId: Int,
+        variant: Variant
+    ) = execute(
+        context = context,
+        appWidgetManager = AppWidgetManager.getInstance(context),
+        appWidgetId = appWidgetId,
+        variant = variant
+    )
+
+    fun execute(
+        context: Context,
         variant: Variant
     ) {
         val name = ComponentName(context, Widget.getReceiverClass(variant))

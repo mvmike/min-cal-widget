@@ -59,7 +59,7 @@ class CalendarSelectionSettingsFragment :
         if (p1 == DefaultVisibleCalendars.key) {
             updateInstanceCalendarSelection(context)
         }
-        RedrawWidgetUseCase.execute(context)
+        RedrawWidgetUseCase.execute(context, appWidgetId)
     }
 
     override fun onDestroyView() {

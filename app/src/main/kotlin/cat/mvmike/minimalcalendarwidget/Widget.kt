@@ -55,6 +55,7 @@ sealed class Widget(
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
+        EnableWidgetUseCase.execute(context, variant)
         RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetIds, variant)
     }
 

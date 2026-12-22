@@ -4,6 +4,7 @@ package cat.mvmike.minimalcalendarwidget.application.user
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
+import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.Widget
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
@@ -116,6 +117,28 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        "MONTH,action.mincal.configuration_icon_click",
+        "MONTH,$MONTH_AND_YEAR_HEADER_CLICK_ACTION",
+        "WEEK,$PREVIOUS_ICON_CLICK_ACTION",
+        "MONTH,$NEXT_ICON_CLICK_ACTION",
+        "WEEK,$ROW_HEADER_CLICK_ACTION",
+        "MONTH,$CELL_DAY_CLICK_ACTION.1675886154"
+    )
+    fun execute_shouldDoNothing_whenInvalidAppWidgetId(
+        variant: Variant,
+        action: String
+    ) {
+        mockIntent(action)
+        mockIntentAppWidgetId(INVALID_APPWIDGET_ID)
+
+        ProcessIntentUseCase.execute(context, variant, intent)
+
+        verifyIntentAction()
+        verifyIntentAppWidgetId()
+    }
+
+    @ParameterizedTest
     @EnumSource(value = Variant::class)
     fun execute_shouldLaunchConfigurationActivity(variant: Variant) {
         mockIntent("action.mincal.configuration_icon_click")
@@ -175,7 +198,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(RedrawWidgetUseCase)
         mockkObject(AutoUpdate)
 
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
@@ -185,7 +208,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         verifyIsReadCalendarPermitted()
         verifyAllowPagination()
         verifySetPage(0)
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -204,7 +227,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(AutoUpdate)
 
         justRun { CalendarActivity.start(context, systemInstant) }
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
@@ -215,7 +238,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         verifyAllowPagination()
         verifyGetSystemInstant()
         verify { CalendarActivity.start(context, systemInstant) }
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -238,17 +261,17 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(RedrawWidgetUseCase)
         mockkObject(AutoUpdate)
 
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
 
         verifyIntentAction()
-        verifyIntentAppWidgetId(times = 2)
+        verifyIntentAppWidgetId()
         verifyIsReadCalendarPermitted()
         verifyPage()
         verifySetPage(expectedPage)
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -271,17 +294,17 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(RedrawWidgetUseCase)
         mockkObject(AutoUpdate)
 
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
 
         verifyIntentAction()
-        verifyIntentAppWidgetId(times = 2)
+        verifyIntentAppWidgetId()
         verifyIsReadCalendarPermitted()
         verifyPage()
         verifySetPage(expectedPage)
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -299,7 +322,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(AutoUpdate)
 
         justRun { CalendarActivity.start(context, systemInstant) }
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
@@ -309,7 +332,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         verifyIsReadCalendarPermitted()
         verifyGetSystemInstant()
         verify { CalendarActivity.start(context, systemInstant) }
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -328,7 +351,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(AutoUpdate)
 
         justRun { CalendarActivity.start(context, systemInstant) }
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
@@ -339,7 +362,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         verifyInstancesSymbolSet()
         verifyGetSystemInstant()
         verify { CalendarActivity.start(context, systemInstant) }
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }
@@ -366,7 +389,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         mockkObject(AutoUpdate)
 
         justRun { CalendarActivity.start(context, startTimeInstant) }
-        justRun { RedrawWidgetUseCase.execute(context) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         justRun { AutoUpdate.set(context, variant) }
 
         ProcessIntentUseCase.execute(context, variant, intent)
@@ -377,7 +400,7 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
         verifyGetSystemInstant()
         verifyGetSystemZoneId()
         verify { CalendarActivity.start(context, startTimeInstant) }
-        verify { RedrawWidgetUseCase.execute(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
         verify { AutoUpdate.set(context, variant) }
         confirmVerified(RedrawWidgetUseCase, AutoUpdate)
     }

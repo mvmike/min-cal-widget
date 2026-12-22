@@ -35,14 +35,16 @@ object AutoUpdate {
         )
     }
 
-    fun cancel(context: Context, variant: Variant) = context.getAlarmManager().cancel(
-        PendingIntent.getBroadcast(
+    fun cancel(context: Context, variant: Variant) {
+        val pendingIntent = PendingIntent.getBroadcast(
             context,
             ALARM_ID,
             Intent(context, Widget.getReceiverClass(variant)).setAction(ACTION_AUTO_UPDATE),
-            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    )
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        ) ?: return
+        context.getAlarmManager().cancel(pendingIntent)
+        pendingIntent.cancel()
+    }
 
     private fun Context.getAlarmManager() = getSystemService(Context.ALARM_SERVICE) as AlarmManager
 }

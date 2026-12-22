@@ -3,6 +3,8 @@
 package cat.mvmike.minimalcalendarwidget.application
 
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.R
@@ -60,6 +62,85 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         }
         verify { RedrawWidgetUseCase.execute(context) }
         confirmVerified(RedrawWidgetUseCase)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
+    fun execute_shouldResolveVariantAndRedrawSingleWidget(variant: Variant) {
+        mockkObject(RedrawWidgetUseCase)
+        mockkStatic(AppWidgetManager::class)
+        val provider = mockk<ComponentName>()
+        val providerInfo = mockk<AppWidgetProviderInfo>().apply { this.provider = provider }
+
+        every { AppWidgetManager.getInstance(context) } returns appWidgetManager
+        every { appWidgetManager.getAppWidgetInfo(appWidgetId) } returns providerInfo
+        every { provider.className } returns Widget.getReceiverClass(variant).name
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetId, variant) }
+        every { RedrawWidgetUseCase.execute(context, appWidgetId) } answers { callOriginal() }
+
+        RedrawWidgetUseCase.execute(context, appWidgetId)
+
+        verify { AppWidgetManager.getInstance(context) }
+        verify { appWidgetManager.getAppWidgetInfo(appWidgetId) }
+        verify { provider.className }
+        verify { Widget.getReceiverClass(any()) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetId, variant) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId) }
+        confirmVerified(appWidgetManager, provider, RedrawWidgetUseCase)
+    }
+
+    @Test
+    fun execute_shouldDoNothingWhenSingleWidgetInfoIsUnavailable() {
+        mockkObject(RedrawWidgetUseCase)
+        mockkStatic(AppWidgetManager::class)
+
+        every { AppWidgetManager.getInstance(context) } returns appWidgetManager
+        every { appWidgetManager.getAppWidgetInfo(appWidgetId) } returns null
+        every { RedrawWidgetUseCase.execute(context, appWidgetId) } answers { callOriginal() }
+
+        RedrawWidgetUseCase.execute(context, appWidgetId)
+
+        verify { AppWidgetManager.getInstance(context) }
+        verify { appWidgetManager.getAppWidgetInfo(appWidgetId) }
+        Variant.entries.forEach { verify { Widget.getReceiverClass(it) } }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId) }
+        confirmVerified(appWidgetManager, RedrawWidgetUseCase)
+    }
+
+    @Test
+    fun execute_shouldDoNothingWhenSingleWidgetInfoThrowsException() {
+        mockkObject(RedrawWidgetUseCase)
+        mockkStatic(AppWidgetManager::class)
+
+        every { AppWidgetManager.getInstance(context) } returns appWidgetManager
+        every { appWidgetManager.getAppWidgetInfo(appWidgetId) } throws IllegalStateException("User 0 must be unlocked")
+        every { RedrawWidgetUseCase.execute(context, appWidgetId) } answers { callOriginal() }
+
+        RedrawWidgetUseCase.execute(context, appWidgetId)
+
+        verify { AppWidgetManager.getInstance(context) }
+        verify { appWidgetManager.getAppWidgetInfo(appWidgetId) }
+        Variant.entries.forEach { verify { Widget.getReceiverClass(it) } }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId) }
+        confirmVerified(appWidgetManager, RedrawWidgetUseCase)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
+    fun execute_shouldFetchAppWidgetManagerAndRedrawSingleWidget(variant: Variant) {
+        mockkObject(RedrawWidgetUseCase)
+        mockkStatic(AppWidgetManager::class)
+
+        every { AppWidgetManager.getInstance(context) } returns appWidgetManager
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetId, variant) }
+        every { RedrawWidgetUseCase.execute(context, appWidgetId, variant) } answers { callOriginal() }
+
+        RedrawWidgetUseCase.execute(context, appWidgetId, variant)
+
+        verify { AppWidgetManager.getInstance(context) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetManager, appWidgetId, variant) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        confirmVerified(appWidgetManager, RedrawWidgetUseCase)
     }
 
     @ParameterizedTest
