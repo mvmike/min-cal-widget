@@ -28,9 +28,10 @@ import java.time.DayOfWeek
 const val PREFERENCE_KEY = "mincal_prefs"
 
 sealed class ConfigurationItem<E>(
-    internal open val key: String,
-    internal open val defaultValue: E
+    internal open val key: String
 ) {
+    internal abstract val defaultValue: E
+
     abstract fun get(context: Context, appWidgetId: Int): E
 }
 
@@ -38,8 +39,7 @@ sealed class BooleanConfigurationItem(
     override val key: String,
     override val defaultValue: Boolean = false
 ) : ConfigurationItem<Boolean>(
-        key = key,
-        defaultValue = defaultValue
+        key = key
     ) {
 
     override fun get(context: Context, appWidgetId: Int) =
@@ -90,8 +90,7 @@ sealed class IntConfigurationItem(
     override val key: String,
     override val defaultValue: Int = 0
 ) : ConfigurationItem<Int>(
-        key = key,
-        defaultValue = defaultValue
+        key = key
     ) {
 
     override fun get(context: Context, appWidgetId: Int) =
@@ -119,14 +118,15 @@ sealed class EnumConfigurationItem<E : Enum<E>>(
     override val defaultValue: E,
     private val enumClass: Class<E>
 ) : ConfigurationItem<E>(
-        key = key,
-        defaultValue = defaultValue
+        key = key
     ) {
 
-    override fun get(context: Context, appWidgetId: Int): E = valueOf(
-        enumClass,
-        getConfiguration(context, appWidgetId).getString(key, defaultValue.name)!!
-    )
+    override fun get(context: Context, appWidgetId: Int): E = runCatching {
+        valueOf(
+            enumClass,
+            getConfiguration(context, appWidgetId).getString(key, defaultValue.name)!!
+        )
+    }.getOrDefault(defaultValue)
 
     fun getKeys() = getEnumConstants().map { it.name }.toTypedArray()
 
@@ -181,53 +181,64 @@ sealed class EnumConfigurationItem<E : Enum<E>>(
 
 sealed class ColourConfigurationItem(
     override val key: String,
-    override val defaultValue: TextColour
+    private val allowInstancesTodayDefault: Boolean = false,
+    private val allowSystemAccent: Boolean = false
 ) : ConfigurationItem<TextColour>(
-        key = key,
-        defaultValue = defaultValue
+        key = key
     ) {
 
-    override fun get(context: Context, appWidgetId: Int) =
-        textColourFromStoredValue(getConfiguration(context, appWidgetId).getString(key, null), defaultValue)
+    override fun get(context: Context, appWidgetId: Int) = textColourFromStoredValue(
+        value = getConfiguration(context, appWidgetId).getString(key, null),
+        allowInstancesTodayDefault = allowInstancesTodayDefault,
+        allowSystemAccent = allowSystemAccent
+    ) { defaultValue }
 
     fun set(context: Context, appWidgetId: Int, value: TextColour) =
         getConfiguration(context, appWidgetId).edit { putString(key, value.getStoredValue()) }
 
     data object InstancesColour : ColourConfigurationItem(
         key = "INSTANCES_COLOUR",
-        defaultValue = instancesDefaultTextColour()
-    )
+        allowSystemAccent = true
+    ) {
+        override val defaultValue: TextColour
+            get() = instancesDefaultTextColour()
+    }
 
     data object InstancesTodayColour : ColourConfigurationItem(
         key = "INSTANCES_TODAY_COLOUR",
-        defaultValue = TextColour.InstancesTodayDefault
-    )
+        allowInstancesTodayDefault = true
+    ) {
+        override val defaultValue: TextColour = TextColour.InstancesTodayDefault
+    }
 }
 
 sealed class PercentageConfigurationItem<E : Percentage>(
     override val key: String,
     override val defaultValue: E
 ) : ConfigurationItem<E>(
-        key = key,
-        defaultValue = defaultValue
+        key = key
     ) {
 
     data object WidgetTransparency : PercentageConfigurationItem<Transparency>(
         key = "WIDGET_TRANSPARENCY",
         defaultValue = Transparency(20)
     ) {
-        override fun get(context: Context, appWidgetId: Int) = Transparency(
-            getConfiguration(context, appWidgetId).getInt(key, defaultValue.percentage)
-        )
+        override fun get(context: Context, appWidgetId: Int) = runCatching {
+            Transparency(
+                getConfiguration(context, appWidgetId).getInt(key, defaultValue.percentage)
+            )
+        }.getOrDefault(defaultValue)
     }
 
     data object WidgetTextSize : PercentageConfigurationItem<TextSize>(
         key = "WIDGET_TEXT_SIZE",
         defaultValue = TextSize(40)
     ) {
-        override fun get(context: Context, appWidgetId: Int) = TextSize(
-            getConfiguration(context, appWidgetId).getInt(key, defaultValue.percentage)
-        )
+        override fun get(context: Context, appWidgetId: Int) = runCatching {
+            TextSize(
+                getConfiguration(context, appWidgetId).getInt(key, defaultValue.percentage)
+            )
+        }.getOrDefault(defaultValue)
     }
 }
 

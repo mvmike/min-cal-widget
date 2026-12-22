@@ -81,8 +81,6 @@ open class BaseTest {
         clearAllMocks()
         unmockkAll()
 
-        // needed to assert default value based on runtimeSDK
-        ColourConfigurationItem.InstancesColour.let {}
         mockkObject(
             CalendarResolver,
             GraphicResolver,

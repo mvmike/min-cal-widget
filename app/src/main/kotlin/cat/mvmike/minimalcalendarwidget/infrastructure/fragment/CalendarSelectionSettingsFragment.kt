@@ -21,6 +21,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.getConfigurationName
 import cat.mvmike.minimalcalendarwidget.domain.getCalendars
 import cat.mvmike.minimalcalendarwidget.infrastructure.activity.PermissionsActivity
+import cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
 import cat.mvmike.minimalcalendarwidget.infrastructure.preference.createColourSwatchDrawable
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver.isReadCalendarPermitted
 
@@ -48,7 +49,16 @@ class CalendarSelectionSettingsFragment :
         preferenceManager.sharedPreferencesName = getConfigurationName(appWidgetId)
         setPreferencesFromResource(R.xml.preferences_calendars, rootKey)
         fillInstanceCalendarSelection(context)
-        preferenceManager.sharedPreferences!!.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
     }
 
     override fun onSharedPreferenceChanged(
@@ -62,17 +72,13 @@ class CalendarSelectionSettingsFragment :
         RedrawWidgetUseCase.execute(context, appWidgetId)
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
-    }
-
     private fun fillInstanceCalendarSelection(context: Context) {
         val defaultCalendarVisibility = getDefaultCalendarVisibility()
 
         // always reset all calendar selection preferences since we could have changes in accounts/calendars
         preferenceScreen.children
             .filterNot { it.key == DefaultVisibleCalendars.key }
+            .toList()
             .forEach { preferenceScreen.removePreference(it) }
 
         val calendars = getCalendars(context)
@@ -88,7 +94,7 @@ class CalendarSelectionSettingsFragment :
 
                 accountCalendars.forEach { calendar ->
                     val calendarVisibilitySelection = CalendarVisibilitySelection(calendar.id)
-                    val checkBoxPreference = CheckBoxPreference(preferenceScreen.context)
+                    val checkBoxPreference = MultilineCheckBoxPreference(preferenceScreen.context)
                     checkBoxPreference.title = calendar.displayName
                     checkBoxPreference.key = calendarVisibilitySelection.key
                     checkBoxPreference.icon = calendar.colour?.let {

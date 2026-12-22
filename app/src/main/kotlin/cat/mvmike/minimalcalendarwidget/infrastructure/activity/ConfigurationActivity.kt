@@ -41,7 +41,13 @@ class ConfigurationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.configuration)
-        showSettings()
+        if (savedInstanceState == null) {
+            showSettings()
+        } else if (appWidgetId == INVALID_APPWIDGET_ID) {
+            finish()
+        } else {
+            setResult(RESULT_OK, Intent().putExtra(EXTRA_APPWIDGET_ID, appWidgetId))
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -53,20 +59,19 @@ class ConfigurationActivity : AppCompatActivity() {
     @Suppress("unused_parameter")
     fun onClickResetSettingsButton(view: View) {
         clearAllConfiguration(applicationContext, appWidgetId)
+        (supportFragmentManager.findFragmentById(R.id.configuration_view) as? SettingsFragment)?.updateCurrentSelection(this)
         RedrawWidgetUseCase.execute(applicationContext, appWidgetId)
     }
 
     @Suppress("unused_parameter")
-    fun onClickCloseSettingsButton(view: View) {
-        setResult(RESULT_OK, Intent().putExtra(EXTRA_APPWIDGET_ID, appWidgetId))
-        finishAfterTransition()
-    }
+    fun onClickCloseSettingsButton(view: View) = finishAfterTransition()
 
     private fun showSettings() {
         if (appWidgetId == INVALID_APPWIDGET_ID) {
             finish()
             return
         }
+        setResult(RESULT_OK, Intent().putExtra(EXTRA_APPWIDGET_ID, appWidgetId))
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         supportFragmentManager
             .beginTransaction()

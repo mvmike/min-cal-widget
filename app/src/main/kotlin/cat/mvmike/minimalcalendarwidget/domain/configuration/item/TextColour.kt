@@ -71,17 +71,19 @@ sealed class TextColour {
 
 fun textColourFromStoredValue(
     value: String?,
-    default: TextColour
+    allowInstancesTodayDefault: Boolean = false,
+    allowSystemAccent: Boolean = false,
+    default: () -> TextColour
 ): TextColour = when {
-    value == null -> default
-    value == INSTANCES_TODAY_DEFAULT_KEY -> InstancesTodayDefault
-    value == SYSTEM_ACCENT_KEY -> when {
+    value == null -> default()
+    allowInstancesTodayDefault && value == INSTANCES_TODAY_DEFAULT_KEY -> InstancesTodayDefault
+    allowSystemAccent && value == SYSTEM_ACCENT_KEY -> when {
         isSystemAccentAvailable() -> SystemAccent
         else -> CustomHex(DEFAULT_CUSTOM_HEX)
     }
     value in LEGACY_COLOUR_HEX -> CustomHex(LEGACY_COLOUR_HEX.getValue(value))
     HEX_COLOUR_REGEX.matches(value) -> CustomHex(value)
-    else -> default
+    else -> default()
 }
 
 fun isSystemAccentAvailable() =

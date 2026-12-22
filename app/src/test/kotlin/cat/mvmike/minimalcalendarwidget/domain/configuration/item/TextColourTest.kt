@@ -94,8 +94,8 @@ internal class TextColourTest : BaseTest() {
     @CsvSource(
         "31,,SYSTEM_ACCENT",
         "30,,#FF00CCCC",
-        "31,DEFAULT,DEFAULT",
-        "30,DEFAULT,DEFAULT",
+        "31,DEFAULT,SYSTEM_ACCENT",
+        "30,DEFAULT,#FF00CCCC",
         "31,SYSTEM_ACCENT,SYSTEM_ACCENT",
         "30,SYSTEM_ACCENT,#FF00CCCC",
         "31,CYAN,#FF00CCCC",
@@ -115,18 +115,27 @@ internal class TextColourTest : BaseTest() {
         storedValue: String?,
         expectedStoredValue: String
     ) {
-        mockGetRuntimeSDK(sdkVersion)
+        val checksRuntimeSdk = storedValue == null ||
+            storedValue == INSTANCES_TODAY_DEFAULT_KEY ||
+            storedValue == SYSTEM_ACCENT_KEY ||
+            storedValue == "INVALID_HEX"
+        if (checksRuntimeSdk) {
+            mockGetRuntimeSDK(sdkVersion)
+        }
 
-        val result = textColourFromStoredValue(storedValue, instancesDefaultTextColour())
+        val result = textColourFromStoredValue(storedValue, allowSystemAccent = true) { instancesDefaultTextColour() }
 
         assertThat(result.getStoredValue()).isEqualTo(expectedStoredValue)
-        verifyGetRuntimeSDK()
+        if (checksRuntimeSdk) {
+            verifyGetRuntimeSDK()
+        }
     }
 
     @ParameterizedTest
     @CsvSource(
         ",DEFAULT",
         "INVALID_HEX,DEFAULT",
+        "SYSTEM_ACCENT,DEFAULT",
         "DEFAULT,DEFAULT",
         "#FF123456,#FF123456"
     )
@@ -134,7 +143,7 @@ internal class TextColourTest : BaseTest() {
         storedValue: String?,
         expectedStoredValue: String
     ) {
-        val result = textColourFromStoredValue(storedValue, TextColour.InstancesTodayDefault)
+        val result = textColourFromStoredValue(storedValue, allowInstancesTodayDefault = true) { TextColour.InstancesTodayDefault }
 
         assertThat(result.getStoredValue()).isEqualTo(expectedStoredValue)
     }

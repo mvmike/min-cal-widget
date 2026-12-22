@@ -27,6 +27,8 @@ object SystemResolver {
 
     fun getSystemLocale(): Locale = Resources.getSystem().configuration.locales[0]
 
+    fun getAppLocale(context: Context): Locale = context.resources.configuration.locales[0]
+
     fun getSystemFirstDayOfWeek(): DayOfWeek = when (LocalePreferences.getFirstDayOfWeek()) {
         LocalePreferences.FirstDayOfWeek.MONDAY -> DayOfWeek.MONDAY
         LocalePreferences.FirstDayOfWeek.TUESDAY -> DayOfWeek.TUESDAY

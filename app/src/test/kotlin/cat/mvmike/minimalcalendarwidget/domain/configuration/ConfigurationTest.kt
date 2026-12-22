@@ -267,6 +267,23 @@ internal class ConfigurationTest : BaseTest() {
         }
 
         @ParameterizedTest
+        @MethodSource("getEnumConfigurationItemsWithValue")
+        fun get_shouldReturnDefaultValue_whenStoredValueIsInvalid(
+            enumConfigurationItem: EnumConfigurationItem<*>,
+            @Suppress("UNUSED_PARAMETER") value: Enum<*>
+        ) {
+            mockSharedPreferences()
+            every { sharedPreferences.getString(enumConfigurationItem.key, enumConfigurationItem.defaultValue.name) } returns "INVALID_VALUE"
+
+            val result = enumConfigurationItem.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(enumConfigurationItem.defaultValue)
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.getString(enumConfigurationItem.key, enumConfigurationItem.defaultValue.name) }
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
         @MethodSource("getEnumConfigurationItemsWithExpectedKeys")
         fun getKeys_shouldReturnEveryEnumConstantName(
             enumConfigurationItem: EnumConfigurationItem<*>,
@@ -417,6 +434,24 @@ internal class ConfigurationTest : BaseTest() {
         }
 
         @ParameterizedTest
+        @ValueSource(ints = [Int.MIN_VALUE, -1, 101, Int.MAX_VALUE])
+        fun getWidgetTransparency_shouldReturnDefaultValue_whenStoredValueIsOutOfRange(percentage: Int) {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getInt(
+                    PercentageConfigurationItem.WidgetTransparency.key,
+                    PercentageConfigurationItem.WidgetTransparency.defaultValue.percentage
+                )
+            } returns percentage
+
+            val result = PercentageConfigurationItem.WidgetTransparency.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(PercentageConfigurationItem.WidgetTransparency.defaultValue)
+            verifyWidgetTransparency()
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
         @ValueSource(ints = [0, 1, 5, 17, 50, 51, 72, 80, 99, 100])
         fun getWidgetTextSize_shouldReturnSharedPreferencesValue(percentage: Int) {
             val textSize = TextSize(percentage)
@@ -428,11 +463,50 @@ internal class ConfigurationTest : BaseTest() {
             verifyWidgetTextSize()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(ints = [Int.MIN_VALUE, -1, 101, Int.MAX_VALUE])
+        fun getWidgetTextSize_shouldReturnDefaultValue_whenStoredValueIsOutOfRange(percentage: Int) {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getInt(
+                    PercentageConfigurationItem.WidgetTextSize.key,
+                    PercentageConfigurationItem.WidgetTextSize.defaultValue.percentage
+                )
+            } returns percentage
+
+            val result = PercentageConfigurationItem.WidgetTextSize.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(PercentageConfigurationItem.WidgetTextSize.defaultValue)
+            verifyWidgetTextSize()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     inner class ColourConfigurationItems {
+
+        @ParameterizedTest
+        @CsvSource(
+            "30,#FF00CCCC",
+            "31,SYSTEM_ACCENT"
+        )
+        fun getInstancesColour_shouldReturnDynamicDefaultWhenNotStored(
+            sdkVersion: Int,
+            expectedStoredValue: String
+        ) {
+            mockGetRuntimeSDK(sdkVersion)
+            mockSharedPreferences()
+            every { sharedPreferences.getString(ColourConfigurationItem.InstancesColour.key, null) } returns null
+
+            val result = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
+
+            assertThat(result.getStoredValue()).isEqualTo(expectedStoredValue)
+            verifyInstancesColour()
+            verifyGetRuntimeSDK()
+            verify { editor wasNot Called }
+        }
 
         @ParameterizedTest
         @MethodSource("getInstancesColours")

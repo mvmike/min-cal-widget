@@ -36,6 +36,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigura
 import cat.mvmike.minimalcalendarwidget.domain.configuration.getConfigurationName
 import cat.mvmike.minimalcalendarwidget.domain.configuration.isFirstDayOfWeekLocalePreferenceEnabled
 import cat.mvmike.minimalcalendarwidget.domain.configuration.isPerAppLanguagePreferenceEnabled
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.isSystemAccentAvailable
 import cat.mvmike.minimalcalendarwidget.domain.getDisplayValue
@@ -78,7 +79,7 @@ class SettingsFragment :
         val context = requireContext()
         fillEntriesAndValues(context)
         if (isFirstDayOfWeekLocalePreferenceEnabled()) {
-            fillRegionalPreferencesValues(context)
+            fillRegionalPreferencesValues()
         }
         if (isPerAppLanguagePreferenceEnabled()) {
             fillAppLocaleSettings(context)
@@ -104,6 +105,7 @@ class SettingsFragment :
         p0: SharedPreferences?,
         p1: String?
     ) {
+        if (p1 == null) return
         val context = requireContext()
         if (p1 == BooleanConfigurationItem.AllowPagination.key) {
             Page.reset(context, appWidgetId)
@@ -116,43 +118,36 @@ class SettingsFragment :
         it.asListPreference()?.apply {
             entries = it.getDisplayValues(context).toTypedArray()
             entryValues = it.getKeys()
-            value = it.getCurrentKey(context, appWidgetId)
         }
     }
 
     @SuppressLint("InlinedApi")
     private fun fillAppLocaleSettings(context: Context) =
-        LANGUAGE_KEY.asPreference()?.let {
-            it.summary = SystemResolver.getSystemLocale().displayLanguage
-            it.setOnPreferenceClickListener {
-                runCatching {
-                    startActivity(
-                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS)
-                            .setData(Uri.fromParts("package", context.packageName, null))
-                            .addFlags(
-                                Intent.FLAG_ACTIVITY_NO_HISTORY or
-                                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                            )
-                    )
-                }.let { true }
-            }
+        LANGUAGE_KEY.asPreference()?.setOnPreferenceClickListener {
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS)
+                        .setData(Uri.fromParts("package", context.packageName, null))
+                        .addFlags(
+                            Intent.FLAG_ACTIVITY_NO_HISTORY or
+                                Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                        )
+                )
+            }.let { true }
         }
 
     @SuppressLint("InlinedApi")
-    private fun fillRegionalPreferencesValues(context: Context) =
-        EnumConfigurationItem.FirstDayOfWeek.key.asPreference()?.let {
-            it.summary = getSystemFirstDayOfWeek().getDisplayValue(context)
-            it.setOnPreferenceClickListener {
-                runCatching {
-                    startActivity(
-                        Intent(Settings.ACTION_REGIONAL_PREFERENCES_SETTINGS)
-                            .addFlags(
-                                Intent.FLAG_ACTIVITY_NO_HISTORY or
-                                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                            )
-                    )
-                }.let { true }
-            }
+    private fun fillRegionalPreferencesValues() =
+        EnumConfigurationItem.FirstDayOfWeek.key.asPreference()?.setOnPreferenceClickListener {
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_REGIONAL_PREFERENCES_SETTINGS)
+                        .addFlags(
+                            Intent.FLAG_ACTIVITY_NO_HISTORY or
+                                Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                        )
+                )
+            }.let { true }
         }
 
     private fun fillVisibleCalendarSelection() =
@@ -199,15 +194,9 @@ class SettingsFragment :
             }.attachAlphaSlideBar(true)
             .attachBrightnessSlideBar(true)
 
-        val currentColour = configurationItem.get(context, appWidgetId)
-        val initialColour = when (currentColour) {
-            is TextColour.CustomHex -> Colour.Hex(currentColour.hexColour)
-            is TextColour.InstancesTodayDefault -> currentColour.getInstancesColour(EnumConfigurationItem.WidgetTheme.get(context, appWidgetId))
-            is TextColour.SystemAccent -> null
-        }
-        initialColour?.let {
-            builder.colorPickerView.setInitialColor(GraphicResolver.getColour(context, it))
-        }
+        val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
+        val initialColour = configurationItem.get(context, appWidgetId).getInstancesColour(widgetTheme)
+        builder.colorPickerView.setInitialColor(GraphicResolver.getColour(context, initialColour))
 
         if (neutralButtonTextRes != null) {
             builder.setNeutralButton(neutralButtonTextRes) { _, _ ->
@@ -248,7 +237,7 @@ class SettingsFragment :
         VERSION_KEY.asPreference()?.summary = BuildConfig.VERSION_NAME
     }
 
-    private fun updateCurrentSelection(context: Context) {
+    internal fun updateCurrentSelection(context: Context) {
         VISIBLE_CALENDAR_SELECTION_KEY.asPreference()?.let {
             val isReadCalendarPermitted = isReadCalendarPermitted(context)
             val default = DefaultVisibleCalendars.get(context, appWidgetId)
@@ -259,19 +248,43 @@ class SettingsFragment :
             }?.let { resource -> context.getString(resource) }
         }
 
+        if (isFirstDayOfWeekLocalePreferenceEnabled()) {
+            EnumConfigurationItem.FirstDayOfWeek.key
+                .asPreference()
+                ?.summary = getSystemFirstDayOfWeek().getDisplayValue(context)
+        }
+        if (isPerAppLanguagePreferenceEnabled()) {
+            val appLocale = SystemResolver.getAppLocale(context)
+            LANGUAGE_KEY.asPreference()?.summary = appLocale.getDisplayName(appLocale).replaceFirstChar { it.uppercase() }
+        }
+
+        val showEventSymbols = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId) != SymbolSet.NONE
+        setOf(
+            BooleanConfigurationItem.ShowDeclinedEvents.key,
+            VISIBLE_CALENDAR_SELECTION_KEY,
+            ColourConfigurationItem.InstancesColour.key,
+            ColourConfigurationItem.InstancesTodayColour.key,
+            BooleanConfigurationItem.UseEventColours.key
+        ).forEach { key ->
+            key.asPreference()?.isEnabled = showEventSymbols
+        }
+
         enumConfigurationItems().forEach {
-            it.asListPreference()?.summary = it.getCurrentDisplayValue(context, appWidgetId)
+            it.asListPreference()?.apply {
+                updateWithoutPersisting { value = it.getCurrentKey(context, appWidgetId) }
+                summary = it.getCurrentDisplayValue(context, appWidgetId)
+            }
         }
 
         updateColourPreference(context, ColourConfigurationItem.InstancesColour)
         updateColourPreference(context, ColourConfigurationItem.InstancesTodayColour)
 
         booleanConfigurationItems().forEach {
-            it.asCheckBoxPreference()?.isChecked = it.get(context, appWidgetId)
+            it.asCheckBoxPreference()?.updateWithoutPersisting { isChecked = it.get(context, appWidgetId) }
         }
 
         percentageConfigurationItems().forEach {
-            it.asSeekBarPreference()?.value = it.get(context, appWidgetId).value
+            it.asSeekBarPreference()?.updateWithoutPersisting { value = it.get(context, appWidgetId).value }
         }
     }
 
@@ -326,6 +339,12 @@ class SettingsFragment :
 
     private fun <E> ConfigurationItem<E>.asSeekBarPreference() =
         preferenceManager.findPreference<Preference>(key) as? SeekBarPreference
+
+    private fun <P : Preference> P.updateWithoutPersisting(update: P.() -> Unit) {
+        isPersistent = false
+        update()
+        isPersistent = true
+    }
 
     private fun String.openInBrowser(context: Context) = try {
         context.startActivity(
