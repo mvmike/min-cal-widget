@@ -31,10 +31,11 @@ internal class CalendarResolverTest : BaseTest() {
 
     private val cursor = mockk<Cursor>()
     private val orangeDisplayColour = 0xFFFFA500.toInt()
+    private val greenDisplayColour = 0xFF00FF00.toInt()
 
     private val instanceCursors = listOf(
         InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
-        InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1),
+        InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
         InstanceCursor(4, 40, 1657097518738, 1659775918430, "America/Los_Angeles", ATTENDEE_STATUS_TENTATIVE, 0),
         InstanceCursor(5, 50, 1657097518736, 1659775918428, "Mars/Olympus_Mons", ATTENDEE_STATUS_ACCEPTED, 0)
@@ -134,7 +135,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returns instanceCursors[1].zoneId
         every { cursor.getInt(5) } returns instanceCursors[1].status
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
-        every { cursor.isNull(7) } returns (instanceCursors[1].displayColour == null)
+        every { cursor.isNull(7) } returns false
+        every { cursor.getInt(7) } returns instanceCursors[1].displayColour!!
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -145,7 +147,8 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarId = 20,
                 isDeclined = false,
                 start = LocalDate.parse("2022-07-06"),
-                end = LocalDate.parse("2022-07-06")
+                end = LocalDate.parse("2022-07-06"),
+                displayColour = Colour.Argb(greenDisplayColour)
             )
         )
         verify { context.contentResolver }
@@ -223,7 +226,8 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarId = 20,
                 isDeclined = false,
                 start = LocalDate.parse("2022-07-06"),
-                end = LocalDate.parse("2022-07-06")
+                end = LocalDate.parse("2022-07-06"),
+                displayColour = Colour.Argb(greenDisplayColour)
             ),
             TimedInstance(
                 id = 3,
