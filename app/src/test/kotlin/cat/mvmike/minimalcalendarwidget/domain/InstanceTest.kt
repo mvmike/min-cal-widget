@@ -140,6 +140,13 @@ internal class InstanceTest : BaseTest() {
             id = random.nextInt(),
             calendarId = random.nextInt(),
             isDeclined = false,
+            start = ZonedDateTime.parse("2018-12-04T00:00:00+03:00"),
+            end = ZonedDateTime.parse("2018-12-04T00:00:00+03:00")
+        ),
+        TimedInstance(
+            id = random.nextInt(),
+            calendarId = random.nextInt(),
+            isDeclined = false,
             start = ZonedDateTime.parse("2018-12-04T23:00:00+03:00"),
             end = ZonedDateTime.parse("2018-12-04T23:50:00+03:00")
         ),

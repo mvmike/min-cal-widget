@@ -37,7 +37,7 @@ internal class CalendarResolverTest : BaseTest() {
 
     private val instanceCursors = listOf(
         InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
-        InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
+        InstanceCursor(2, 20, 1657065600000, 1657152000000, "America/Los_Angeles", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
         InstanceCursor(
             4,
@@ -58,14 +58,18 @@ internal class CalendarResolverTest : BaseTest() {
             ATTENDEE_STATUS_ACCEPTED,
             0,
             displayColour = zeroAlphaOrangeDisplayColour
-        )
+        ),
+        InstanceCursor(6, 60, 1657065600000, 1657065600000, "UTC", ATTENDEE_STATUS_NONE, 0),
+        InstanceCursor(7, 70, 1657065600000, 1657065600000, null, ATTENDEE_STATUS_NONE, 1)
     )
 
     private val calendarCursors = listOf(
         CalendarCursor(1, "First Account", "Calendar 1", 1, 1, 0xFF4285F4.toInt()),
         CalendarCursor(2, "First Account", "Calendar 2", 0, 1, 0xFF0F9D58.toInt()),
         CalendarCursor(3, "Second Account", "Calendar A", 1, 0, null),
-        CalendarCursor(4, "Third Account", "Calendar $", 1, 1, 0xFFDB4437.toInt())
+        CalendarCursor(4, "Third Account", "Calendar $", 1, 1, 0xFFDB4437.toInt()),
+        CalendarCursor(5, null, null, 0, 1, transparentDisplayColour),
+        CalendarCursor(6, "Fourth Account", "Calendar 0", 0, 1, zeroAlphaOrangeDisplayColour)
     )
 
     @Test
@@ -222,7 +226,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getInt(1) } returnsMany instanceCursors.map { it.calendarId }
         every { cursor.getLong(2) } returnsMany instanceCursors.map { it.start }
         every { cursor.getLong(3) } returnsMany instanceCursors.map { it.end }
-        every { cursor.getString(4) } returnsMany instanceCursors.map { it.zoneId }
+        every { cursor.getString(4) } returnsMany instanceCursors.filter { it.allDay == 0 }.map { it.zoneId }
         every { cursor.getInt(5) } returnsMany instanceCursors.map { it.status }
         every { cursor.getInt(6) } returnsMany instanceCursors.map { it.allDay }
         every { cursor.isNull(7) } returnsMany instanceCursors.map { it.displayColour == null }
@@ -269,6 +273,20 @@ internal class CalendarResolverTest : BaseTest() {
                 isDeclined = false,
                 start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
                 end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]")
+            ),
+            TimedInstance(
+                id = 6,
+                calendarId = 60,
+                isDeclined = false,
+                start = ZonedDateTime.parse("2022-07-06T00:00:00Z[UTC]"),
+                end = ZonedDateTime.parse("2022-07-06T00:00:00Z[UTC]")
+            ),
+            AllDayInstance(
+                id = 7,
+                calendarId = 70,
+                isDeclined = false,
+                start = LocalDate.parse("2022-07-06"),
+                end = LocalDate.parse("2022-07-06")
             )
         )
         verify { context.contentResolver }
@@ -328,6 +346,22 @@ internal class CalendarResolverTest : BaseTest() {
                 isPrimary = true,
                 isVisible = true,
                 colour = Colour.Argb(0xFFDB4437.toInt())
+            ),
+            Calendar(
+                id = 5,
+                accountName = "",
+                displayName = "",
+                isPrimary = false,
+                isVisible = true,
+                colour = null
+            ),
+            Calendar(
+                id = 6,
+                accountName = "Fourth Account",
+                displayName = "Calendar 0",
+                isPrimary = false,
+                isVisible = true,
+                colour = null
             )
         )
         verify { context.contentResolver }
@@ -349,8 +383,8 @@ internal class CalendarResolverTest : BaseTest() {
 
     private data class CalendarCursor(
         val id: Int,
-        val accountName: String,
-        val displayName: String,
+        val accountName: String?,
+        val displayName: String?,
         val isPrimary: Int,
         val isVisible: Int,
         val colour: Int?

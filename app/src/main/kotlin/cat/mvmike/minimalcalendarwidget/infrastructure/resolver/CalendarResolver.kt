@@ -20,6 +20,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 internal val instanceQueryFields = arrayOf(
@@ -82,10 +83,11 @@ object CalendarResolver {
     private fun Cursor.toInstance(): Instance? = runCatching {
         val id = getInt(0)
         val calendarId = getInt(1)
-        val start = Instant.ofEpochMilli(getLong(2))
+        val startMillis = getLong(2)
+        val endMillis = getLong(3)
+        val start = Instant.ofEpochMilli(startMillis)
         // end of instances are exclusive (e.g. an hour event is from 10 to 11 and not from 10 to 10:59:59.999)
-        val end = Instant.ofEpochMilli(getLong(3) - 1)
-        val zoneId = toZoneIdOrDefault(getString(4))
+        val end = Instant.ofEpochMilli(maxOf(startMillis, endMillis - 1))
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
         val displayColour = getColourOrNull(7)
@@ -95,26 +97,29 @@ object CalendarResolver {
                 id = id,
                 calendarId = calendarId,
                 isDeclined = isDeclined,
-                start = LocalDateTime.ofInstant(start, zoneId).toLocalDate(),
-                end = LocalDateTime.ofInstant(end, zoneId).toLocalDate(),
+                start = LocalDateTime.ofInstant(start, ZoneOffset.UTC).toLocalDate(),
+                end = LocalDateTime.ofInstant(end, ZoneOffset.UTC).toLocalDate(),
                 displayColour = displayColour
             )
-            else -> TimedInstance(
-                id = id,
-                calendarId = calendarId,
-                isDeclined = isDeclined,
-                start = ZonedDateTime.ofInstant(start, zoneId),
-                end = ZonedDateTime.ofInstant(end, zoneId),
-                displayColour = displayColour
-            )
+            else -> {
+                val zoneId = toZoneIdOrDefault(getString(4))
+                TimedInstance(
+                    id = id,
+                    calendarId = calendarId,
+                    isDeclined = isDeclined,
+                    start = ZonedDateTime.ofInstant(start, zoneId),
+                    end = ZonedDateTime.ofInstant(end, zoneId),
+                    displayColour = displayColour
+                )
+            }
         }
     }.getOrNull()
 
     private fun Cursor.toCalendar(): Calendar? = runCatching {
         Calendar(
             id = getInt(0),
-            accountName = getString(1),
-            displayName = getString(2),
+            accountName = getString(1).orEmpty(),
+            displayName = getString(2).orEmpty(),
             isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
             isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
             colour = getColourOrNull(5)

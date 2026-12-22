@@ -154,24 +154,29 @@ internal class DaysServiceTest : BaseTest() {
         )
 
         verifyGetSystemLocalDate()
-        verifyGetSystemZoneId(times = 2)
+        verifyGetSystemZoneId(times = if (testProperties.instancesSymbolSet == SymbolSet.NONE) 1 else 2)
         verifyAllowPagination()
         if (testProperties.allowPagination) {
             verifyPage()
         }
-        verifyIsReadCalendarPermitted()
-        verify {
-            CalendarResolver.getInstances(
-                context = context,
-                begin = testProperties.expectedInstancesQueryInitEpochMillis,
-                end = testProperties.expectedInstancesQueryEndEpochMillis
-            )
+        if (testProperties.instancesSymbolSet != SymbolSet.NONE) {
+            verifyIsReadCalendarPermitted()
+            verify {
+                CalendarResolver.getInstances(
+                    context = context,
+                    begin = testProperties.expectedInstancesQueryInitEpochMillis,
+                    end = testProperties.expectedInstancesQueryEndEpochMillis
+                )
+            }
         }
 
         verifyShowDeclinedEvents()
-        verifyDefaultVisibleCalendars()
-        if (!testProperties.defaultVisibleCalendars) {
-            testProperties.systemCalendars.forEach { verifyCalendarVisibilitySelection(it.id) }
+        if (testProperties.instancesSymbolSet != SymbolSet.NONE && testProperties.systemInstances.isNotEmpty()) {
+            verifyDefaultVisibleCalendars()
+            verify { CalendarResolver.getCalendars(context) }
+            if (!testProperties.defaultVisibleCalendars) {
+                testProperties.systemCalendars.forEach { verifyCalendarVisibilitySelection(it.id) }
+            }
         }
         if (variant == Variant.MONTH) {
             verifyFocusOnCurrentWeek()
@@ -241,7 +246,6 @@ internal class DaysServiceTest : BaseTest() {
 
             val isOutlined = expectedDayProperties.isToday && testProperties.outlineToday
             verify {
-                CalendarResolver.getCalendars(context)
                 GraphicResolver.createDayLayout(context)
                 GraphicResolver.createDayLayout(context)
                 GraphicResolver.addDayToDaysRow(
@@ -687,7 +691,14 @@ internal class DaysServiceTest : BaseTest() {
                 expectedDayPropertiesResourcePath = "/test_case/component/day/day_properties_MONDAY_ROMAN_no_instances.csv"
             )
         ).let { cases ->
-            cases + cases.first().copy(useEventColours = true)
+            cases +
+                cases.first().copy(useEventColours = true) +
+                cases.last().copy(
+                    systemInstances = getSystemInstances(),
+                    systemCalendars = getSystemCalendars(),
+                    defaultVisibleCalendars = false,
+                    visibleCalendarIds = emptySet()
+                )
         }.map {
             val expectedFirstDay = when (variant) {
                 Variant.MONTH -> it.expectedFirstDay

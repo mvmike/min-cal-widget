@@ -66,11 +66,6 @@ object DaysService {
 
         val numberOfDays = (variant.numWeeks * DAYS_IN_WEEK).toLong()
 
-        val instanceSet = getInstances(
-            context = context,
-            from = initialLocalDate,
-            to = initialLocalDate.plusDays(numberOfDays)
-        )
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
@@ -82,14 +77,30 @@ object DaysService {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
             else -> null
         }
-        val defaultVisibleCalendars = BooleanConfigurationItem.DefaultVisibleCalendars.get(context, appWidgetId)
-        val visibleCalendarIds = getCalendars(context)
-            .filter {
-                when {
-                    defaultVisibleCalendars -> it.isVisible
-                    else -> CalendarVisibilitySelection(it.id).get(context, appWidgetId)
-                }
-            }.map { it.id }
+        val instanceSet = when (instancesSymbolSet) {
+            SymbolSet.NONE -> emptySet()
+            else -> getInstances(
+                context = context,
+                from = initialLocalDate,
+                to = initialLocalDate.plusDays(numberOfDays)
+            )
+        }
+        val visibleCalendarIds = when {
+            instanceSet.isEmpty() -> emptySet()
+            else -> {
+                val defaultVisibleCalendars = BooleanConfigurationItem.DefaultVisibleCalendars.get(context, appWidgetId)
+                getCalendars(context)
+                    .filter {
+                        when {
+                            defaultVisibleCalendars -> it.isVisible
+                            else -> CalendarVisibilitySelection(it.id).get(context, appWidgetId)
+                        }
+                    }.map { it.id }
+                    .toSet()
+            }
+        }
+        val visibleInstanceSet = instanceSet
+            .filter { it.calendarId in visibleCalendarIds && (showDeclinedEvents || !it.isDeclined) }
             .toSet()
 
         for (week in 0 until variant.numWeeks) {
@@ -118,7 +129,7 @@ object DaysService {
                     inMonth = currentDay.isInMonth(widgetLocalDate),
                     dayOfWeek = currentDay.getDayOfWeek()
                 )
-                val dayInstances = instanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
+                val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
                     isToday -> instancesTodayColour
@@ -138,7 +149,7 @@ object DaysService {
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
                 val instancesSymbolRemoteView = when {
                     instancesSymbolSet == SymbolSet.NONE -> null
-                    instanceSet.isEmpty() -> null
+                    visibleInstanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
                 }
                 val isOutlined = isToday && outlineToday
