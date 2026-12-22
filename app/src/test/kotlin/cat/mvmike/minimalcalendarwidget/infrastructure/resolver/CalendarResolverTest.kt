@@ -32,13 +32,33 @@ internal class CalendarResolverTest : BaseTest() {
     private val cursor = mockk<Cursor>()
     private val orangeDisplayColour = 0xFFFFA500.toInt()
     private val greenDisplayColour = 0xFF00FF00.toInt()
+    private val transparentDisplayColour = 0x00000000
+    private val zeroAlphaOrangeDisplayColour = 0x00FFA500
 
     private val instanceCursors = listOf(
         InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
         InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
-        InstanceCursor(4, 40, 1657097518738, 1659775918430, "America/Los_Angeles", ATTENDEE_STATUS_TENTATIVE, 0),
-        InstanceCursor(5, 50, 1657097518736, 1659775918428, "Mars/Olympus_Mons", ATTENDEE_STATUS_ACCEPTED, 0)
+        InstanceCursor(
+            4,
+            40,
+            1657097518738,
+            1659775918430,
+            "America/Los_Angeles",
+            ATTENDEE_STATUS_TENTATIVE,
+            0,
+            displayColour = transparentDisplayColour
+        ),
+        InstanceCursor(
+            5,
+            50,
+            1657097518736,
+            1659775918428,
+            "Mars/Olympus_Mons",
+            ATTENDEE_STATUS_ACCEPTED,
+            0,
+            displayColour = zeroAlphaOrangeDisplayColour
+        )
     )
 
     private val calendarCursors = listOf(

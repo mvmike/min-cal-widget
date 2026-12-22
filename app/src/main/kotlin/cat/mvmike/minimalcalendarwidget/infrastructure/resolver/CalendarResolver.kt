@@ -88,7 +88,7 @@ object CalendarResolver {
         val zoneId = toZoneIdOrDefault(getString(4))
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
-        val displayColour = if (isNull(7)) null else Colour.Argb(getInt(7))
+        val displayColour = getColourOrNull(7)
 
         when {
             isAllDay -> AllDayInstance(
@@ -117,9 +117,16 @@ object CalendarResolver {
             displayName = getString(2),
             isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
             isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
-            colour = if (isNull(5)) null else Colour.Argb(getInt(5))
+            colour = getColourOrNull(5)
         )
     }.getOrNull()
+
+    private fun Cursor.getColourOrNull(columnIndex: Int): Colour.Argb? = when {
+        isNull(columnIndex) -> null
+        else -> getInt(columnIndex)
+            .takeIf { (it ushr 24) != 0 }
+            ?.let(Colour::Argb)
+    }
 
     private fun toZoneIdOrDefault(zoneId: String?): ZoneId = zoneId?.let {
         runCatching {
