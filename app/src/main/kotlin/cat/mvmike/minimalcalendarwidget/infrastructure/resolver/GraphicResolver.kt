@@ -150,6 +150,7 @@ object GraphicResolver {
         context: Context,
         colour: Colour
     ) = when (colour) {
+        is Colour.Argb -> colour.value
         is Colour.Hex -> getColour(colour)
         is Colour.Resource -> ContextCompat.getColor(context, colour.value)
     }

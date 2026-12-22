@@ -24,6 +24,8 @@
     <string name="symbol_set">Набор символов</string>
     <string name="symbol_colour">Цвет символов</string>
     <string name="today_symbol_colour">Цвет символов сегодня</string>
+    <string name="use_event_colours">Использовать цвета событий</string>
+    <string name="use_event_colours_summary">Когда все события за день одного цвета (кроме сегодняшнего дня)</string>
     <string name="transparency">Прозрачность</string>
     <string name="text_size">Размер текста</string>
     <!--configuration - about-->

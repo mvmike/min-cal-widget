@@ -72,8 +72,9 @@ object DaysService {
             to = initialLocalDate.plusDays(numberOfDays)
         )
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
-        val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId)
-        val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
+        val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
+        val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
+        val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
@@ -117,12 +118,12 @@ object DaysService {
                     inMonth = currentDay.isInMonth(widgetLocalDate),
                     dayOfWeek = currentDay.getDayOfWeek()
                 )
-                val instancesSymbol = instanceSet
-                    .getNumberOfInstances(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
-                    .let { instancesSymbolSet.get(it) }
+                val dayInstances = instanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
+                val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
-                    isToday -> instancesTodayColour.getInstancesColour(widgetTheme)
-                    else -> instancesColour.getInstancesColour(widgetTheme)
+                    isToday -> instancesTodayColour
+                    useEventColours -> dayInstances.sharedDisplayColour() ?: instancesColour
+                    else -> instancesColour
                 }
                 val backgroundWithTransparency = dayCell.background
                     ?.let { GraphicResolver.getColourAsString(context, it) }
@@ -226,16 +227,19 @@ object DaysService {
         }
     }
 
-    internal fun Set<Instance>.getNumberOfInstances(
+    internal fun Set<Instance>.getInstancesForDay(
         day: Day,
         systemZoneId: ZoneId,
         includeDeclinedEvents: Boolean,
         visibleCalendarIds: Set<Int>
-    ) = count {
+    ) = filter {
         it.calendarId in visibleCalendarIds
             && (includeDeclinedEvents || !it.isDeclined)
             && it.isInDay(day.dayLocalDate, systemZoneId)
     }
+
+    internal fun List<Instance>.sharedDisplayColour() =
+        firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }
 
     private fun LocalDate.toCurrentWeekAndWeekDay(
         week: Int,

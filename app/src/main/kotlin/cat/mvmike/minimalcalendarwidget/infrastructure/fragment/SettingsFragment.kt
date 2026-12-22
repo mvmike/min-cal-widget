@@ -306,7 +306,8 @@ class SettingsFragment :
         BooleanConfigurationItem.ShowWeekNumber,
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.UnderlineToday,
-        BooleanConfigurationItem.OutlineToday
+        BooleanConfigurationItem.OutlineToday,
+        BooleanConfigurationItem.UseEventColours
     )
 
     private fun percentageConfigurationItems() = setOf(

@@ -24,6 +24,8 @@
     <string name="symbol_set">Zeichensatz</string>
     <string name="symbol_colour">Farbe des Symbols</string>
     <string name="today_symbol_colour">Farbe des heutigen Symbols</string>
+    <string name="use_event_colours">Terminfarben verwenden</string>
+    <string name="use_event_colours_summary">Wenn alle Termine eines Tages dieselbe Farbe haben (außer heute)</string>
     <string name="transparency">Transparenz</string>
     <string name="text_size">Textgröße</string>
     <!--configuration - about-->

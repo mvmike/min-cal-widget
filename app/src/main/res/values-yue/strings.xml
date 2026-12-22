@@ -24,6 +24,8 @@
     <string name="symbol_set">公仔符號花款</string>
     <string name="symbol_colour">公仔符號色水</string>
     <string name="today_symbol_colour">今日公仔符號色水</string>
+    <string name="use_event_colours">用活動嘅色水</string>
+    <string name="use_event_colours_summary">當嗰日所有活動都係同一隻色嗰陣（今日除外）</string>
     <string name="transparency">通透度</string>
     <string name="text_size">啲字嘅大細</string>
     <!--configuration - about-->

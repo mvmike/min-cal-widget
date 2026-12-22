@@ -80,6 +80,10 @@ sealed class BooleanConfigurationItem(
     data object OutlineToday : BooleanConfigurationItem(
         key = "OUTLINE_TODAY"
     )
+
+    data object UseEventColours : BooleanConfigurationItem(
+        key = "USE_EVENT_COLOURS"
+    )
 }
 
 sealed class IntConfigurationItem(

@@ -141,6 +141,18 @@ internal class ConfigurationTest : BaseTest() {
             verifyOutlineToday()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun getUseEventColours__shouldReturnSharedPreferencesValue(enabled: Boolean) {
+            mockUseEventColours(enabled)
+
+            val result = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(enabled)
+            verifyUseEventColours()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested
@@ -678,6 +690,7 @@ internal class ConfigurationTest : BaseTest() {
         of(BooleanConfigurationItem.AllowPagination, "ALLOW_PAGINATION"),
         of(BooleanConfigurationItem.UnderlineToday, "UNDERLINE_TODAY"),
         of(BooleanConfigurationItem.OutlineToday, "OUTLINE_TODAY"),
+        of(BooleanConfigurationItem.UseEventColours, "USE_EVENT_COLOURS"),
         of(IntConfigurationItem.Page, "PAGE"),
         of(EnumConfigurationItem.WidgetTheme, "WIDGET_THEME"),
         of(EnumConfigurationItem.WidgetCalendar, "WIDGET_CALENDAR"),

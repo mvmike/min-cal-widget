@@ -24,6 +24,8 @@
     <string name="symbol_set">Tipus símbols</string>
     <string name="symbol_colour">Color símbols</string>
     <string name="today_symbol_colour">Color símbols d\'avui</string>
+    <string name="use_event_colours">Utilitza els colors dels esdeveniments</string>
+    <string name="use_event_colours_summary">Quan tots els esdeveniments d\'un dia tenen el mateix color (excepte avui)</string>
     <string name="transparency">Transparència</string>
     <string name="text_size">Mida del text</string>
     <!--configuration - about-->

@@ -92,7 +92,7 @@ class CalendarSelectionSettingsFragment :
                     checkBoxPreference.title = calendar.displayName
                     checkBoxPreference.key = calendarVisibilitySelection.key
                     checkBoxPreference.icon = calendar.colour?.let {
-                        createColourSwatchDrawable(preferenceScreen.context, it)
+                        createColourSwatchDrawable(preferenceScreen.context, it.value)
                     }
                     applyCalendarSelectionState(
                         context = context,

@@ -11,6 +11,7 @@ import android.provider.CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE
 import android.provider.CalendarContract.Calendars.CONTENT_URI
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import io.mockk.every
@@ -29,13 +30,35 @@ internal class CalendarResolverTest : BaseTest() {
     private val end = 1659775918428
 
     private val cursor = mockk<Cursor>()
+    private val orangeDisplayColour = 0xFFFFA500.toInt()
+    private val greenDisplayColour = 0xFF00FF00.toInt()
+    private val transparentDisplayColour = 0x00000000
+    private val zeroAlphaOrangeDisplayColour = 0x00FFA500
 
     private val instanceCursors = listOf(
-        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0),
-        InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1),
+        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
+        InstanceCursor(2, 20, 1657065600000, 1657152000000, "UTC", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
-        InstanceCursor(4, 40, 1657097518738, 1659775918430, "America/Los_Angeles", ATTENDEE_STATUS_TENTATIVE, 0),
-        InstanceCursor(5, 50, 1657097518736, 1659775918428, "Mars/Olympus_Mons", ATTENDEE_STATUS_ACCEPTED, 0)
+        InstanceCursor(
+            4,
+            40,
+            1657097518738,
+            1659775918430,
+            "America/Los_Angeles",
+            ATTENDEE_STATUS_TENTATIVE,
+            0,
+            displayColour = transparentDisplayColour
+        ),
+        InstanceCursor(
+            5,
+            50,
+            1657097518736,
+            1659775918428,
+            "Mars/Olympus_Mons",
+            ATTENDEE_STATUS_ACCEPTED,
+            0,
+            displayColour = zeroAlphaOrangeDisplayColour
+        )
     )
 
     private val calendarCursors = listOf(
@@ -132,6 +155,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returns instanceCursors[1].zoneId
         every { cursor.getInt(5) } returns instanceCursors[1].status
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
+        every { cursor.isNull(7) } returns false
+        every { cursor.getInt(7) } returns instanceCursors[1].displayColour!!
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -142,7 +167,8 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarId = 20,
                 isDeclined = false,
                 start = LocalDate.parse("2022-07-06"),
-                end = LocalDate.parse("2022-07-06")
+                end = LocalDate.parse("2022-07-06"),
+                displayColour = Colour.Argb(greenDisplayColour)
             )
         )
         verify { context.contentResolver }
@@ -176,7 +202,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 2",
                 isPrimary = false,
                 isVisible = true,
-                colour = 0xFF0F9D58.toInt()
+                colour = Colour.Argb(0xFF0F9D58.toInt())
             )
         )
         verify { context.contentResolver }
@@ -199,6 +225,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getString(4) } returnsMany instanceCursors.map { it.zoneId }
         every { cursor.getInt(5) } returnsMany instanceCursors.map { it.status }
         every { cursor.getInt(6) } returnsMany instanceCursors.map { it.allDay }
+        every { cursor.isNull(7) } returnsMany instanceCursors.map { it.displayColour == null }
+        every { cursor.getInt(7) } returnsMany instanceCursors.mapNotNull { it.displayColour }
         justRun { cursor.close() }
         mockGetSystemZoneId()
 
@@ -210,14 +238,16 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarId = 10,
                 isDeclined = false,
                 start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
-                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]")
+                end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
+                displayColour = Colour.Argb(orangeDisplayColour)
             ),
             AllDayInstance(
                 id = 2,
                 calendarId = 20,
                 isDeclined = false,
                 start = LocalDate.parse("2022-07-06"),
-                end = LocalDate.parse("2022-07-06")
+                end = LocalDate.parse("2022-07-06"),
+                displayColour = Colour.Argb(greenDisplayColour)
             ),
             TimedInstance(
                 id = 3,
@@ -273,7 +303,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 1",
                 isPrimary = true,
                 isVisible = true,
-                colour = 0xFF4285F4.toInt()
+                colour = Colour.Argb(0xFF4285F4.toInt())
             ),
             Calendar(
                 id = 2,
@@ -281,7 +311,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar 2",
                 isPrimary = false,
                 isVisible = true,
-                colour = 0xFF0F9D58.toInt()
+                colour = Colour.Argb(0xFF0F9D58.toInt())
             ),
             Calendar(
                 id = 3,
@@ -297,7 +327,7 @@ internal class CalendarResolverTest : BaseTest() {
                 displayName = "Calendar $",
                 isPrimary = true,
                 isVisible = true,
-                colour = 0xFFDB4437.toInt()
+                colour = Colour.Argb(0xFFDB4437.toInt())
             )
         )
         verify { context.contentResolver }
@@ -313,7 +343,8 @@ internal class CalendarResolverTest : BaseTest() {
         val end: Long,
         val zoneId: String?,
         val status: Int,
-        val allDay: Int
+        val allDay: Int,
+        val displayColour: Int? = null
     )
 
     private data class CalendarCursor(

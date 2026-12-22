@@ -24,6 +24,8 @@
     <string name="symbol_set">Zestaw symboli</string>
     <string name="symbol_colour">Kolor symbolu</string>
     <string name="today_symbol_colour">Kolor dzisiejszego symbolu</string>
+    <string name="use_event_colours">Używaj kolorów wydarzeń</string>
+    <string name="use_event_colours_summary">Gdy wszystkie wydarzenia danego dnia mają ten sam kolor (z wyjątkiem dzisiaj)</string>
     <string name="transparency">Przezroczystość</string>
     <string name="text_size">Rozmiar czcionki</string>
     <!--configuration - about-->

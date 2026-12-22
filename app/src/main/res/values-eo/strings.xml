@@ -24,6 +24,8 @@
     <string name="symbol_set">Simbolaro</string>
     <string name="symbol_colour">Koloro de simboloj</string>
     <string name="today_symbol_colour">Koloro de hodiaŭaj simboloj</string>
+    <string name="use_event_colours">Uzi eventajn kolorojn</string>
+    <string name="use_event_colours_summary">Kiam ĉiuj eventoj de tago havas la saman koloron (krom hodiaŭ)</string>
     <string name="transparency">Travidebleco</string>
     <string name="text_size">Teksta grandeco</string>
     <!--configuration - about-->

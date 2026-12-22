@@ -24,6 +24,8 @@
     <string name="symbol_set">Símbolos tipo</string>
     <string name="symbol_colour">Símbolos cor</string>
     <string name="today_symbol_colour">Cor dos símbolos de hoje</string>
+    <string name="use_event_colours">Usar as cores dos eventos</string>
+    <string name="use_event_colours_summary">Quando todos os eventos de um dia têm a mesma cor (exceto hoje)</string>
     <string name="transparency">Transparência</string>
     <string name="text_size">Tamanho do texto</string>
     <!--configuration - about-->

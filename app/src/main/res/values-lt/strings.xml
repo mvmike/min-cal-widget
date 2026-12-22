@@ -24,6 +24,8 @@
     <string name="symbol_set">Simbolių rinkinys</string>
     <string name="symbol_colour">Simbolių spalva</string>
     <string name="today_symbol_colour">Šiandienos simbolių spalva</string>
+    <string name="use_event_colours">Naudoti įvykių spalvas</string>
+    <string name="use_event_colours_summary">Kai visi dienos įvykiai yra tos pačios spalvos (išskyrus šiandien)</string>
     <string name="transparency">Skaidrumas</string>
     <string name="text_size">Teksto dydis</string>
     <!--configuration - about-->
