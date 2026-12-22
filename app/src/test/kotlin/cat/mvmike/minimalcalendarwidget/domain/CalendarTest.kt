@@ -43,28 +43,24 @@ internal class CalendarTest : BaseTest() {
                 id = random.nextInt(),
                 accountName = "First Account",
                 displayName = "Calendar ${random.nextInt()}",
-                isPrimary = true,
                 isVisible = true
             ),
             Calendar(
                 id = random.nextInt(),
                 accountName = "First Account",
                 displayName = "Calendar ${random.nextInt()}",
-                isPrimary = false,
                 isVisible = true
             ),
             Calendar(
                 id = random.nextInt(),
                 accountName = "First Account",
                 displayName = "Calendar ${random.nextInt()}",
-                isPrimary = false,
                 isVisible = false
             ),
             Calendar(
                 id = random.nextInt(),
                 accountName = "Second Account",
                 displayName = "Calendar ${random.nextInt()}",
-                isPrimary = true,
                 isVisible = true
             )
         )

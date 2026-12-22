@@ -99,9 +99,7 @@ object DaysService {
                     .toSet()
             }
         }
-        val visibleInstanceSet = instanceSet
-            .filter { it.calendarId in visibleCalendarIds && (showDeclinedEvents || !it.isDeclined) }
-            .toSet()
+        val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
 
         for (week in 0 until variant.numWeeks) {
             val weekRowRemoteView: RemoteViews = GraphicResolver.createDaysRow(context)
@@ -129,7 +127,7 @@ object DaysService {
                     inMonth = currentDay.isInMonth(widgetLocalDate),
                     dayOfWeek = currentDay.getDayOfWeek()
                 )
-                val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId, showDeclinedEvents, visibleCalendarIds)
+                val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
                     isToday -> instancesTodayColour
@@ -238,16 +236,17 @@ object DaysService {
         }
     }
 
+    internal fun Set<Instance>.filterVisibleInstances(
+        visibleCalendarIds: Set<Int>,
+        includeDeclinedEvents: Boolean
+    ) = filter {
+        it.calendarId in visibleCalendarIds && (includeDeclinedEvents || !it.isDeclined)
+    }.toSet()
+
     internal fun Set<Instance>.getInstancesForDay(
         day: Day,
-        systemZoneId: ZoneId,
-        includeDeclinedEvents: Boolean,
-        visibleCalendarIds: Set<Int>
-    ) = filter {
-        it.calendarId in visibleCalendarIds
-            && (includeDeclinedEvents || !it.isDeclined)
-            && it.isInDay(day.dayLocalDate, systemZoneId)
-    }
+        systemZoneId: ZoneId
+    ) = filter { it.isInDay(day.dayLocalDate, systemZoneId) }
 
     internal fun List<Instance>.sharedDisplayColour() =
         firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }

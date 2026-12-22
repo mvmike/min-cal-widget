@@ -9,7 +9,6 @@ data class Calendar(
     val id: Int,
     val accountName: String,
     val displayName: String,
-    val isPrimary: Boolean,
     val isVisible: Boolean,
     val colour: Colour.Argb? = null
 )

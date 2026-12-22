@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Aktueller Wochenfokus</string>
     <string name="show_week_number">Wochennummer anzeigen</string>
     <string name="allow_pagination">Seitennavigation erlauben</string>
+    <string name="previous">Vorherige</string>
+    <string name="next">Nächste</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Sichtbare Kalender auswählen</string>
     <string name="visible_calendar_selection_default">"Standardmäßig sichtbare Kalender"</string>

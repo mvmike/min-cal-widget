@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Concentrare pe săptămâna curentă</string>
     <string name="show_week_number">Arată numărul săptămânii</string>
     <string name="allow_pagination">Permite paginarea</string>
+    <string name="previous">Anterior</string>
+    <string name="next">Următor</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Selectați calendarele vizibile</string>
     <string name="visible_calendar_selection_default">"Calendare vizibile implicite"</string>

@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Focus en la setmana actual</string>
     <string name="show_week_number">Mostra el número de la setmana</string>
     <string name="allow_pagination">Permet la paginació</string>
+    <string name="previous">Anterior</string>
+    <string name="next">Següent</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Seleccionar calendaris visibles</string>
     <string name="visible_calendar_selection_default">"Calendaris visibles predeterminats"</string>

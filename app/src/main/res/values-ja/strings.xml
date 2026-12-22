@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">今週を中心に表示</string>
     <string name="show_week_number">週番号を表示する</string>
     <string name="allow_pagination">ページ送りを許可する</string>
+    <string name="previous">前へ</string>
+    <string name="next">次へ</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">表示するカレンダーを選択</string>
     <string name="visible_calendar_selection_default">"デフォルトの表示カレンダー"</string>

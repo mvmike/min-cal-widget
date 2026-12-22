@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
         android:defaultValue="true"
-        android:iconSpaceReserved="false"
         android:key="DEFAULT_VISIBLE_CALENDARS"
-        android:title="@string/visible_calendar_selection_default" />
+        android:title="@string/visible_calendar_selection_default"
+        app:iconSpaceReserved="false" />
 
 </PreferenceScreen>

@@ -13,6 +13,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisibleInstances
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
@@ -466,10 +467,12 @@ internal class DaysServiceTest : BaseTest() {
         val visibleCalendarIds = getSystemCalendars().filter { it.isVisible }.map { it.id }.toSet()
 
         val numberOfInstancesWithDeclinedEvents = systemInstances
-            .getInstancesForDay(day, systemZoneId, true, visibleCalendarIds)
+            .filterVisibleInstances(visibleCalendarIds, true)
+            .getInstancesForDay(day, systemZoneId)
             .size
         val numberOfInstancesWithoutDeclinedEvents = systemInstances
-            .getInstancesForDay(day, systemZoneId, false, visibleCalendarIds)
+            .filterVisibleInstances(visibleCalendarIds, false)
+            .getInstancesForDay(day, systemZoneId)
             .size
 
         assertThat(numberOfInstancesWithDeclinedEvents).isEqualTo(expectedNumberOfInstancesWithDeclinedEvents)
@@ -525,8 +528,7 @@ internal class DaysServiceTest : BaseTest() {
                 id = it[0].toInt(),
                 accountName = it[1],
                 displayName = it[2],
-                isPrimary = it[3].toBoolean(),
-                isVisible = it[4].toBoolean()
+                isVisible = it[3].toBoolean()
             )
         }
 

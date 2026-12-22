@@ -38,7 +38,6 @@ internal val calendarQueryFields = arrayOf(
     Calendars._ID,
     Calendars.ACCOUNT_NAME,
     Calendars.CALENDAR_DISPLAY_NAME,
-    Calendars.IS_PRIMARY,
     Calendars.VISIBLE,
     Calendars.CALENDAR_COLOR
 )
@@ -120,9 +119,8 @@ object CalendarResolver {
             id = getInt(0),
             accountName = getString(1).orEmpty(),
             displayName = getString(2).orEmpty(),
-            isPrimary = getInt(3) == CALENDAR_CONTRACT_TRUE,
-            isVisible = getInt(4) == CALENDAR_CONTRACT_TRUE,
-            colour = getColourOrNull(5)
+            isVisible = getInt(3) == CALENDAR_CONTRACT_TRUE,
+            colour = getColourOrNull(4)
         )
     }.getOrNull()
 

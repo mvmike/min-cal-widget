@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Fokus på inneværende uke</string>
     <string name="show_week_number">Vis ukenummer</string>
     <string name="allow_pagination">Tillat sideblaing</string>
+    <string name="previous">Forrige</string>
+    <string name="next">Neste</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Velg synlige kalendere</string>
     <string name="visible_calendar_selection_default">"Standard synlige kalendere"</string>

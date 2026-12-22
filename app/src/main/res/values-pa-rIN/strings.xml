@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">ਮੌਜੂਦਾ ਹਫ਼ਤੇ ’ਤੇ ਧਿਆਨ ਦਿਓ</string>
     <string name="show_week_number">ਹਫ਼ਤਾ ਨੰਬਰ ਦਿਖਾਓ</string>
     <string name="allow_pagination">ਪੰਨਾਬੰਦੀ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ</string>
+    <string name="previous">ਪਿਛਲਾ</string>
+    <string name="next">ਅਗਲਾ</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">ਦਿਖਾਈ ਦੇਣ ਵਾਲੇ ਕੈਲੰਡਰ ਚੁਣੋ</string>
     <string name="visible_calendar_selection_default">"ਡਿਫੌਲਟ ਦਿਖਾਈ ਦੇਣ ਵਾਲੇ ਕੈਲੰਡਰ"</string>

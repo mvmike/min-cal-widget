@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Сосредоточиться на текущей неделе</string>
     <string name="show_week_number">Показать номер недели</string>
     <string name="allow_pagination">Разрешить листание страниц</string>
+    <string name="previous">Предыдущий</string>
+    <string name="next">Следующий</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Выберите видимые календари</string>
     <string name="visible_calendar_selection_default">"Видимые календари по умолчанию"</string>

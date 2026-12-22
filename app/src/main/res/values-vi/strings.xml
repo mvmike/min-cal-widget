@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Tập trung vào tuần hiện tại</string>
     <string name="show_week_number">Hiển thị số tuần</string>
     <string name="allow_pagination">Cho phép phân trang</string>
+    <string name="previous">Trước</string>
+    <string name="next">Tiếp</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Chọn lịch hiển thị</string>
     <string name="visible_calendar_selection_default">"Lịch hiển thị mặc định"</string>

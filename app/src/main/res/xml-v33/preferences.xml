@@ -7,11 +7,13 @@
         app:iconSpaceReserved="false">
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
+            android:defaultValue="MONDAY"
             android:icon="@drawable/ic_today"
             android:key="FIRST_DAY_OF_WEEK"
             android:title="@string/start_week_day" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
+            android:defaultValue="GREGORIAN"
             android:icon="@drawable/ic_calendar"
             android:key="WIDGET_CALENDAR"
             android:title="@string/calendar" />
@@ -54,11 +56,13 @@
             android:title="@string/language" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
+            android:defaultValue="DARK"
             android:icon="@drawable/ic_invert_colors"
             android:key="WIDGET_THEME"
             android:title="@string/theme" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
             android:icon="@drawable/ic_underline_today"
             android:key="UNDERLINE_TODAY"
             android:title="@string/underline_today" />
@@ -69,6 +73,7 @@
             android:title="@string/outline_today" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
+            android:defaultValue="MINIMAL"
             android:icon="@drawable/ic_glyphs"
             android:key="INSTANCES_SYMBOL_SET"
             android:title="@string/symbol_set" />
@@ -90,6 +95,7 @@
             android:title="@string/use_event_colours" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
+            android:defaultValue="20"
             android:icon="@drawable/ic_gradient"
             android:key="WIDGET_TRANSPARENCY"
             android:max="100"
@@ -97,6 +103,7 @@
             app:showSeekBarValue="true" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
+            android:defaultValue="40"
             android:icon="@drawable/ic_text_size"
             android:key="WIDGET_TEXT_SIZE"
             android:max="100"

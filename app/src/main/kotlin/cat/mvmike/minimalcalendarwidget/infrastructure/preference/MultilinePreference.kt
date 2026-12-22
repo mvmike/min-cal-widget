@@ -114,7 +114,6 @@ class MultilineColourPreference : MultilinePreference {
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
-        holder.allowMultilineTitleAndSummary()
         val widgetFrame = holder.findViewById(android.R.id.widget_frame) as? ViewGroup ?: return
         val colour = swatchColour
         if (colour == null) {

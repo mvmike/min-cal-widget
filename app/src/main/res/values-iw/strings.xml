@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">התמקדות בשבוע הנוכחי</string>
     <string name="show_week_number">הצג מספר שבוע</string>
     <string name="allow_pagination">אפשר דפדוף</string>
+    <string name="previous">הקודם</string>
+    <string name="next">הבא</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">בחר לוחות שנה גלויים</string>
     <string name="visible_calendar_selection_default">"לוחות שנה גלויים כברירת מחדל"</string>

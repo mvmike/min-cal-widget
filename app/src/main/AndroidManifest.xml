@@ -57,6 +57,7 @@
         <activity
             android:name=".infrastructure.activity.PermissionsActivity"
             android:excludeFromRecents="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 

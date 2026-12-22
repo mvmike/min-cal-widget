@@ -99,7 +99,7 @@ sealed class ActionableView(
                 .toInstant()
         }
 
-        private fun getActionPrefix() = "$action."
+        internal fun getActionPrefix() = "$action."
     }
 
     internal open fun addListener(
@@ -128,7 +128,7 @@ fun Intent.toActionableView(): ActionableView? = listOf(
     ActionableView.RowHeader
 ).firstOrNull { it.action == action } ?: when {
     action == null -> null
-    action!!.startsWith(ActionableView.CellDay.action) -> ActionableView.CellDay
+    action!!.startsWith(ActionableView.CellDay.getActionPrefix()) -> ActionableView.CellDay
     else -> null
 }
 

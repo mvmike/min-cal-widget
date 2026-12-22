@@ -12,6 +12,8 @@
     <string name="focus_on_current_week">Zentratu aste honetan</string>
     <string name="show_week_number">Erakutsi astearen zenbakia</string>
     <string name="allow_pagination">Baimendu orrialdekatzea</string>
+    <string name="previous">Aurrekoa</string>
+    <string name="next">Hurrengoa</string>
     <!--configuration - visible calendar selection-->
     <string name="visible_calendar_selection">Hautatu ikusgai dauden egutegiak</string>
     <string name="visible_calendar_selection_default">"Lehenetsitako ikusgai dauden egutegiak"</string>
