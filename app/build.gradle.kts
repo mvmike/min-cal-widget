@@ -63,7 +63,7 @@ android {
     }
 
     compileOptions {
-        compileOptions.encoding = Charsets.UTF_8.name()
+        encoding = Charsets.UTF_8.name()
 
         sourceCompatibility = javaVersion
         targetCompatibility = javaVersion

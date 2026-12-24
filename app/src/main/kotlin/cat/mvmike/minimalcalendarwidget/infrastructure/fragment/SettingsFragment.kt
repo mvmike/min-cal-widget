@@ -54,6 +54,8 @@ private const val SOURCE_KEY = "SOURCE"
 
 private const val TRANSLATE_KEY = "TRANSLATE"
 
+private const val FIRST_DAY_OF_WEEK_SYSTEM_KEY = "FIRST_DAY_OF_WEEK_SYSTEM"
+
 private const val LANGUAGE_KEY = "LANGUAGE"
 
 private const val VERSION_KEY = "VERSION"
@@ -84,10 +86,17 @@ class SettingsFragment :
 
         val context = requireContext()
         fillEntriesAndValues(context)
-        if (isFirstDayOfWeekLocalePreferenceEnabled()) {
+        val firstDayOfWeekLocalePreferenceEnabled = isFirstDayOfWeekLocalePreferenceEnabled()
+        EnumConfigurationItem.FirstDayOfWeek.key
+            .asPreference()
+            ?.isVisible = !firstDayOfWeekLocalePreferenceEnabled
+        FIRST_DAY_OF_WEEK_SYSTEM_KEY.asPreference()?.isVisible = firstDayOfWeekLocalePreferenceEnabled
+        if (firstDayOfWeekLocalePreferenceEnabled) {
             fillRegionalPreferencesValues()
         }
-        if (isPerAppLanguagePreferenceEnabled()) {
+        val perAppLanguagePreferenceEnabled = isPerAppLanguagePreferenceEnabled()
+        LANGUAGE_KEY.asPreference()?.isVisible = perAppLanguagePreferenceEnabled
+        if (perAppLanguagePreferenceEnabled) {
             fillAppLocaleSettings(context)
         }
         fillVisibleCalendarSelection()
@@ -151,7 +160,7 @@ class SettingsFragment :
 
     @SuppressLint("InlinedApi")
     private fun fillRegionalPreferencesValues() =
-        EnumConfigurationItem.FirstDayOfWeek.key.asPreference()?.setOnPreferenceClickListener {
+        FIRST_DAY_OF_WEEK_SYSTEM_KEY.asPreference()?.setOnPreferenceClickListener {
             runCatching {
                 startActivity(
                     Intent(Settings.ACTION_REGIONAL_PREFERENCES_SETTINGS)
@@ -272,7 +281,7 @@ class SettingsFragment :
         }
 
         if (isFirstDayOfWeekLocalePreferenceEnabled()) {
-            EnumConfigurationItem.FirstDayOfWeek.key
+            FIRST_DAY_OF_WEEK_SYSTEM_KEY
                 .asPreference()
                 ?.summary = getSystemFirstDayOfWeek().getDisplayValue(context)
         }

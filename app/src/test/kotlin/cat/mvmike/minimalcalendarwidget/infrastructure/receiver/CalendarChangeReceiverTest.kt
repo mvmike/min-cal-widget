@@ -23,8 +23,7 @@ internal class CalendarChangeReceiverTest : BaseTest() {
             "android.intent.action.DATE_CHANGED",
             "android.intent.action.LOCALE_CHANGED",
             "android.intent.action.TIME_SET",
-            "android.intent.action.TIMEZONE_CHANGED",
-            "android.intent.action.PROVIDER_CHANGED"
+            "android.intent.action.TIMEZONE_CHANGED"
         ]
     )
     fun onReceive_shouldRedrawWidgetWhenReceivingRegisteredIntentInAndroidManifest(intentAction: String) {

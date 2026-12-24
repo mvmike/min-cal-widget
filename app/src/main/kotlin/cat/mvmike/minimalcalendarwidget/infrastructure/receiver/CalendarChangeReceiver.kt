@@ -16,8 +16,7 @@ class CalendarChangeReceiver : BroadcastReceiver() {
         Intent.ACTION_DATE_CHANGED,
         Intent.ACTION_LOCALE_CHANGED,
         Intent.ACTION_TIME_CHANGED,
-        Intent.ACTION_TIMEZONE_CHANGED,
-        Intent.ACTION_PROVIDER_CHANGED -> RedrawWidgetUseCase.execute(context)
+        Intent.ACTION_TIMEZONE_CHANGED -> RedrawWidgetUseCase.execute(context)
         else -> {}
     }
 }

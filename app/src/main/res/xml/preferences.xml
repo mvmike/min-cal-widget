@@ -12,6 +12,11 @@
             android:key="FIRST_DAY_OF_WEEK"
             android:title="@string/start_week_day" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilinePreference
+            android:icon="@drawable/ic_today"
+            android:key="FIRST_DAY_OF_WEEK_SYSTEM"
+            android:title="@string/start_week_day" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:defaultValue="GREGORIAN"
             android:icon="@drawable/ic_calendar"
@@ -49,6 +54,11 @@
     <PreferenceCategory
         android:title="@string/appearance"
         app:iconSpaceReserved="false">
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilinePreference
+            android:icon="@drawable/ic_language"
+            android:key="LANGUAGE"
+            android:title="@string/language" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineListPreference
             android:defaultValue="DARK"

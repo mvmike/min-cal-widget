@@ -14,7 +14,6 @@ import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
 import cat.mvmike.minimalcalendarwidget.domain.configuration.clearAllConfiguration
 import cat.mvmike.minimalcalendarwidget.domain.intent.getAppWidgetId
 import cat.mvmike.minimalcalendarwidget.infrastructure.fragment.SettingsFragment
-import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver.isDarkThemeEnabled
 
 class ConfigurationActivity : AppCompatActivity() {
 
@@ -30,13 +29,6 @@ class ConfigurationActivity : AppCompatActivity() {
         get() = intent?.getAppWidgetId() ?: INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(
-            when (applicationContext.isDarkThemeEnabled()) {
-                true -> androidx.appcompat.R.style.Theme_AppCompat
-                else -> androidx.appcompat.R.style.Theme_AppCompat_DayNight
-            }
-        )
-
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.configuration)
