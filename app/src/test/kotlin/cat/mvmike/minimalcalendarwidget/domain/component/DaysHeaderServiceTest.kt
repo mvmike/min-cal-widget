@@ -65,7 +65,7 @@ internal class DaysHeaderServiceTest : BaseTest() {
         justRun { GraphicResolver.addWeekNumberToDaysHeaderRow(context, daysHeaderRowRv, any()) }
         justRun { GraphicResolver.addDayToDaysHeaderRow(context, daysHeaderRowRv, any(), any()) }
         justRun { GraphicResolver.addToWidget(widgetRv, daysHeaderRowRv) }
-        justRun { ActionableView.RowHeader.addListener(context, widgetRv, appWidgetId, variant) }
+        justRun { ActionableView.RowHeader.addListener(context, daysHeaderRowRv, appWidgetId, variant) }
 
         DaysHeaderService.draw(context, widgetRv, appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize)
 
@@ -100,8 +100,8 @@ internal class DaysHeaderServiceTest : BaseTest() {
                 )
             }
         }
+        verify(exactly = 1) { ActionableView.RowHeader.addListener(context, daysHeaderRowRv, appWidgetId, variant) }
         verify(exactly = 1) { GraphicResolver.addToWidget(widgetRv, daysHeaderRowRv) }
-        verify(exactly = 1) { ActionableView.RowHeader.addListener(context, widgetRv, appWidgetId, variant) }
         confirmVerified(widgetRv, daysHeaderRowRv)
     }
 

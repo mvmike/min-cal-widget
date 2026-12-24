@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentManager
 import cat.mvmike.minimalcalendarwidget.R
@@ -56,15 +55,13 @@ class ConfigurationActivity : AppCompatActivity() {
         showSettings()
     }
 
-    @Suppress("unused_parameter")
-    fun onClickResetSettingsButton(view: View) {
+    internal fun resetSettings() {
         clearAllConfiguration(applicationContext, appWidgetId)
         (supportFragmentManager.findFragmentById(R.id.configuration_view) as? SettingsFragment)?.updateCurrentSelection(this)
         RedrawWidgetUseCase.execute(applicationContext, appWidgetId)
     }
 
-    @Suppress("unused_parameter")
-    fun onClickCloseSettingsButton(view: View) = finishAfterTransition()
+    internal fun closeSettings() = finishAfterTransition()
 
     private fun showSettings() {
         if (appWidgetId == INVALID_APPWIDGET_ID) {

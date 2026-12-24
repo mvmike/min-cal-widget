@@ -14,7 +14,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.NextIcon
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.PreviousIcon
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
-import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
+import java.time.LocalDate
 import java.time.Month
 
 object MonthAndYearHeaderService {
@@ -26,10 +26,10 @@ object MonthAndYearHeaderService {
         widgetRemoteView: RemoteViews,
         appWidgetId: Int,
         variant: Variant,
+        systemLocalDate: LocalDate,
         textSize: TextSize,
         widgetTheme: Theme
     ) {
-        val systemLocalDate = SystemResolver.getSystemLocalDate()
         val allowPagination = BooleanConfigurationItem.AllowPagination.get(context, appWidgetId)
         val widgetLocalDate = when {
             allowPagination -> systemLocalDate.plus(Page.get(context, appWidgetId).toLong(), variant.paginationTemporalUnit)

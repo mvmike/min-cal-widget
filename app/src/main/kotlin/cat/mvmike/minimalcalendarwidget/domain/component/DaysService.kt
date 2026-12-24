@@ -45,12 +45,12 @@ object DaysService {
         widgetRemoteView: RemoteViews,
         appWidgetId: Int,
         variant: Variant,
+        systemLocalDate: LocalDate,
         firstDayOfWeek: DayOfWeek,
         widgetTheme: Theme,
         transparency: Transparency,
         textSize: TextSize
     ) {
-        val systemLocalDate = SystemResolver.getSystemLocalDate()
         val systemZoneId = SystemResolver.getSystemZoneId()
         val widgetLocalDate = when (BooleanConfigurationItem.AllowPagination.get(context, appWidgetId)) {
             true -> systemLocalDate.plus(Page.get(context, appWidgetId).toLong(), variant.paginationTemporalUnit)

@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
 import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
@@ -24,7 +25,6 @@ import cat.mvmike.minimalcalendarwidget.BuildConfig
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.Widget
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
-import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.DefaultVisibleCalendars
@@ -40,6 +40,8 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.isSystemAccentAvailable
 import cat.mvmike.minimalcalendarwidget.domain.getDisplayValue
+import cat.mvmike.minimalcalendarwidget.infrastructure.activity.ConfigurationActivity
+import cat.mvmike.minimalcalendarwidget.infrastructure.preference.ConfigurationButtonsPreference
 import cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver.isReadCalendarPermitted
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
@@ -62,12 +64,16 @@ private const val TRANSLATE_URL = "https://hosted.weblate.org/engage/min-cal-wid
 
 private const val VISIBLE_CALENDAR_SELECTION_KEY = "SELECT_VISIBLE_CALENDARS"
 
+private const val CONFIGURATION_BUTTONS_KEY = "CONFIGURATION_BUTTONS"
+
 class SettingsFragment :
     PreferenceFragmentCompat(),
     OnSharedPreferenceChangeListener {
 
     private val appWidgetId
         get() = requireArguments().getInt(EXTRA_APPWIDGET_ID)
+
+    private var colourPickerDialog: AlertDialog? = null
 
     override fun onCreatePreferences(
         savedInstanceState: Bundle?,
@@ -88,6 +94,7 @@ class SettingsFragment :
         fillColourPreferences(context)
         fillVariantPreferences(context)
         fillAboutSection(context)
+        fillActionButtons()
     }
 
     override fun onResume() {
@@ -99,6 +106,12 @@ class SettingsFragment :
     override fun onPause() {
         super.onPause()
         preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onDestroyView() {
+        colourPickerDialog?.dismiss()
+        colourPickerDialog = null
+        super.onDestroyView()
     }
 
     override fun onSharedPreferenceChanged(
@@ -208,12 +221,15 @@ class SettingsFragment :
             }
         }
 
-        builder.show()
+        colourPickerDialog?.dismiss()
+        colourPickerDialog = builder.show()
         true
     }
 
     private fun fillVariantPreferences(context: Context) {
-        val provider = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider
+        val provider = runCatching {
+            AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider
+        }.getOrNull()
         BooleanConfigurationItem.FocusOnCurrentWeek.key.asPreference()?.let {
             it.isVisible = provider?.className != Widget.getReceiverClass(Variant.WEEK).name
         }
@@ -235,6 +251,13 @@ class SettingsFragment :
             }
         }
         VERSION_KEY.asPreference()?.summary = BuildConfig.VERSION_NAME
+    }
+
+    private fun fillActionButtons() = (CONFIGURATION_BUTTONS_KEY.asPreference() as? ConfigurationButtonsPreference)?.apply {
+        resetButtonId = R.id.reset_settings_button
+        closeButtonId = R.id.close_settings_button
+        onResetClick = { (activity as? ConfigurationActivity)?.resetSettings() }
+        onCloseClick = { (activity as? ConfigurationActivity)?.closeSettings() }
     }
 
     internal fun updateCurrentSelection(context: Context) {
@@ -293,17 +316,9 @@ class SettingsFragment :
         configurationItem: ColourConfigurationItem
     ) = (configurationItem.key.asPreference() as? MultilineColourPreference)?.let { pref ->
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
-        when (val colour = configurationItem.get(context, appWidgetId)) {
-            is TextColour.SystemAccent,
-            is TextColour.InstancesTodayDefault -> {
-                pref.summary = colour.getDisplayValue(context)
-                pref.swatchColour = GraphicResolver.getColour(context, colour.getInstancesColour(widgetTheme))
-            }
-            is TextColour.CustomHex -> {
-                pref.summary = null
-                pref.swatchColour = GraphicResolver.getColour(Colour.Hex(colour.hexColour))
-            }
-        }
+        val colour = configurationItem.get(context, appWidgetId)
+        pref.summary = colour.getDisplayValue(context)
+        pref.swatchColour = GraphicResolver.getColour(context, colour.getInstancesColour(widgetTheme))
     }
 
     private fun enumConfigurationItems() = setOf(

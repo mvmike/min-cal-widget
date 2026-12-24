@@ -49,7 +49,13 @@ sealed class BooleanConfigurationItem(
         val calendarId: Int
     ) : BooleanConfigurationItem(
             key = "CALENDAR_VISIBILITY_SELECTION_$calendarId"
-        )
+        ) {
+        fun isConfigured(context: Context, appWidgetId: Int) =
+            getConfiguration(context, appWidgetId).contains(key)
+
+        fun set(context: Context, appWidgetId: Int, value: Boolean) =
+            getConfiguration(context, appWidgetId).edit { putBoolean(key, value) }
+    }
 
     data object DefaultVisibleCalendars : BooleanConfigurationItem(
         key = "DEFAULT_VISIBLE_CALENDARS",

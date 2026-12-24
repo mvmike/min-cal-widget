@@ -71,7 +71,6 @@ internal class DaysServiceTest : BaseTest() {
         }
 
         mockkObject(ActionableView.CellDay)
-        mockGetSystemLocalDate(testProperties.systemLocalDate)
         mockGetSystemZoneId()
         mockAllowPagination(testProperties.allowPagination)
         if (testProperties.allowPagination) {
@@ -148,6 +147,7 @@ internal class DaysServiceTest : BaseTest() {
             widgetRemoteView = widgetRv,
             appWidgetId = appWidgetId,
             variant = variant,
+            systemLocalDate = testProperties.systemLocalDate,
             firstDayOfWeek = testProperties.firstDayOfWeek,
             widgetTheme = testProperties.widgetTheme,
             transparency = testProperties.transparency,
@@ -155,7 +155,6 @@ internal class DaysServiceTest : BaseTest() {
         )
 
         val queriesInstances = testProperties.instancesSymbolSet != SymbolSet.NONE && testProperties.isReadCalendarPermitted
-        verifyGetSystemLocalDate()
         verifyGetSystemZoneId(times = if (queriesInstances) 2 else 1)
         verifyAllowPagination()
         if (testProperties.allowPagination) {

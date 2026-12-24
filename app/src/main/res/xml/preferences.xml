@@ -128,6 +128,8 @@
 
     </PreferenceCategory>
 
-    <Preference android:widgetLayout="@layout/configuration_buttons" />
+    <cat.mvmike.minimalcalendarwidget.infrastructure.preference.ConfigurationButtonsPreference
+        android:key="CONFIGURATION_BUTTONS"
+        android:widgetLayout="@layout/configuration_buttons" />
 
 </PreferenceScreen>

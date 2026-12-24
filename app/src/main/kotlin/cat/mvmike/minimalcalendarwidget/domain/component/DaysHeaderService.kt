@@ -67,11 +67,11 @@ object DaysHeaderService {
             )
         }
 
+        RowHeader.addListener(context, daysHeaderRow, appWidgetId, variant)
         GraphicResolver.addToWidget(
             widgetRemoteView = widgetRemoteView,
             remoteView = daysHeaderRow
         )
-        RowHeader.addListener(context, widgetRemoteView, appWidgetId, variant)
     }
 
     fun getRotatedDaysOfWeek(firstDayOfWeek: DayOfWeek): List<DayOfWeek> {

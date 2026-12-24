@@ -9,7 +9,6 @@ data class Cell(
     val text: String,
     val colour: Colour,
     val relativeSize: Float,
-    val background: Int? = null,
     val alignment: Layout.Alignment? = null,
     val bold: Boolean = false,
     val highlightDrawable: Int? = null

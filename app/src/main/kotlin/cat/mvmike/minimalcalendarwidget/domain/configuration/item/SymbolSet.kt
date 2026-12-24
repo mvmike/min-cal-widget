@@ -38,9 +38,9 @@ enum class SymbolSet(
 
     private fun getMaxValue() = values.size - 1
 
-    fun get(numOfInstances: Int): Char = when (numOfInstances) {
-        0 -> INSTANCES_SYMBOLS_EMPTY
-        in 1..getMaxValue() -> values[numOfInstances - 1]
+    fun get(numOfInstances: Int): Char = when {
+        numOfInstances <= 0 -> INSTANCES_SYMBOLS_EMPTY
+        numOfInstances <= getMaxValue() -> values[numOfInstances - 1]
         else -> values[getMaxValue()]
     }
 

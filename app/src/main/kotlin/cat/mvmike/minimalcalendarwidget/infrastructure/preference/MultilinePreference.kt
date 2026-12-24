@@ -139,6 +139,34 @@ class MultilineColourPreference : MultilinePreference {
     }
 }
 
+@Suppress("unused")
+class ConfigurationButtonsPreference : Preference {
+
+    var resetButtonId: Int = View.NO_ID
+    var closeButtonId: Int = View.NO_ID
+    var onResetClick: (() -> Unit)? = null
+    var onCloseClick: (() -> Unit)? = null
+
+    constructor(context: Context) :
+        super(context)
+    constructor(context: Context, attrs: AttributeSet?) :
+        super(context, attrs)
+    constructor(context: Context, attrs: AttributeSet?, defStyle: Int) :
+        super(context, attrs, defStyle)
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) :
+        super(context, attrs, defStyleAttr, defStyleRes)
+
+    override fun onBindViewHolder(holder: PreferenceViewHolder) {
+        super.onBindViewHolder(holder)
+        if (resetButtonId != View.NO_ID) {
+            holder.findViewById(resetButtonId)?.setOnClickListener { onResetClick?.invoke() }
+        }
+        if (closeButtonId != View.NO_ID) {
+            holder.findViewById(closeButtonId)?.setOnClickListener { onCloseClick?.invoke() }
+        }
+    }
+}
+
 internal fun createColourSwatchDrawable(
     context: Context,
     colour: Int

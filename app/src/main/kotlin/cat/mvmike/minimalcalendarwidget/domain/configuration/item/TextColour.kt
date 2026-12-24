@@ -28,7 +28,7 @@ private val LEGACY_COLOUR_HEX = mapOf(
 
 sealed class TextColour {
 
-    abstract fun getDisplayValue(context: Context): String
+    open fun getDisplayValue(context: Context): String? = null
 
     abstract fun getStoredValue(): String
 
@@ -60,8 +60,6 @@ sealed class TextColour {
     data class CustomHex(
         val hexColour: String
     ) : TextColour() {
-
-        override fun getDisplayValue(context: Context) = hexColour.uppercase()
 
         override fun getStoredValue() = hexColour.uppercase()
 

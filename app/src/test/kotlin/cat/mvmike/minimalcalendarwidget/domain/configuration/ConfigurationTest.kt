@@ -60,6 +60,35 @@ internal class ConfigurationTest : BaseTest() {
 
         @ParameterizedTest
         @ValueSource(booleans = [true, false])
+        fun isConfiguredCalendarVisibilitySelection_shouldCheckSharedPreferencesKey(isConfigured: Boolean) {
+            val item = BooleanConfigurationItem.CalendarVisibilitySelection(7)
+            mockSharedPreferences()
+            every { sharedPreferences.contains(item.key) } returns isConfigured
+
+            val result = item.isConfigured(context, appWidgetId)
+
+            assertThat(result).isEqualTo(isConfigured)
+            verifySharedPreferencesAccess()
+            verify { sharedPreferences.contains(item.key) }
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
+        fun setCalendarVisibilitySelection_shouldPersistSharedPreferencesValue(value: Boolean) {
+            val item = BooleanConfigurationItem.CalendarVisibilitySelection(7)
+            mockSharedPreferences()
+
+            item.set(context, appWidgetId, value)
+
+            verifySharedPreferencesAccess()
+            verifySharedPreferencesEdit()
+            verify { editor.putBoolean(item.key, value) }
+            verify { editor.apply() }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = [true, false])
         fun getDefaultVisibleCalendars_shouldReturnSharedPreferencesValue(defaultVisibleCalendars: Boolean) {
             mockDefaultVisibleCalendars(defaultVisibleCalendars)
 

@@ -257,6 +257,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
 
         val textSize = TextSize(textSizePercentage)
         val transparency = Transparency(transparencyPercentage)
+        mockGetSystemLocalDate()
         mockWidgetTextSize(textSize, appWidgetId)
         mockWidgetTheme(widgetTheme, appWidgetId)
         mockWidgetTransparency(transparency, appWidgetId)
@@ -269,9 +270,9 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         }
 
         justRun { LayoutService.draw(context, any(), widgetTheme, transparency) }
-        justRun { MonthAndYearHeaderService.draw(context, any(), appWidgetId, variant, textSize, widgetTheme) }
+        justRun { MonthAndYearHeaderService.draw(context, any(), appWidgetId, variant, systemLocalDate, textSize, widgetTheme) }
         justRun { DaysHeaderService.draw(context, any(), appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize) }
-        justRun { DaysService.draw(context, any(), appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize) }
+        justRun { DaysService.draw(context, any(), appWidgetId, variant, systemLocalDate, firstDayOfWeek, widgetTheme, transparency, textSize) }
 
         val latchTimeoutInSeconds = 5L
         val updateAppWidgetStarted = CountDownLatch(1)
@@ -293,6 +294,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
             binderProxyTransactionReleased.countDown()
         }
         verify { MigrateConfigurationUseCase.execute(context, appWidgetManager) }
+        verifyGetSystemLocalDate()
         verifyWidgetTextSize(appWidgetId)
         verifyWidgetTheme(appWidgetId)
         verifyWidgetTransparency(appWidgetId)
@@ -306,9 +308,9 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         verify { ActionableView.MonthAndYearHeader.addListener(context, any(), appWidgetId, variant) }
 
         verify { LayoutService.draw(context, any(), widgetTheme, transparency) }
-        verify { MonthAndYearHeaderService.draw(context, any(), appWidgetId, variant, textSize, widgetTheme) }
+        verify { MonthAndYearHeaderService.draw(context, any(), appWidgetId, variant, systemLocalDate, textSize, widgetTheme) }
         verify { DaysHeaderService.draw(context, any(), appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize) }
-        verify { DaysService.draw(context, any(), appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize) }
+        verify { DaysService.draw(context, any(), appWidgetId, variant, systemLocalDate, firstDayOfWeek, widgetTheme, transparency, textSize) }
 
         verify { appWidgetManager.updateAppWidget(appWidgetId, any()) }
 
@@ -350,6 +352,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         val textSize = TextSize(40)
         val widgetTheme = Theme.DARK
         val transparency = Transparency(20)
+        mockGetSystemLocalDate()
         mockWidgetTextSize(textSize)
         mockWidgetTheme(widgetTheme)
         mockWidgetTransparency(transparency)
@@ -365,6 +368,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         verify { context.packageName }
         verify { ActionableView.ConfigurationIcon.addListener(context, any(), appWidgetId, variant) }
         verify { ActionableView.MonthAndYearHeader.addListener(context, any(), appWidgetId, variant) }
+        verifyGetSystemLocalDate()
         verifyWidgetTextSize()
         verifyWidgetTheme()
         verifyWidgetTransparency()

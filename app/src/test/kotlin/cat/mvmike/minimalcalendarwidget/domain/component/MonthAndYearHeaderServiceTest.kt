@@ -71,7 +71,6 @@ internal class MonthAndYearHeaderServiceTest : BaseTest() {
             ActionableView.PreviousIcon,
             ActionableView.NextIcon
         )
-        mockGetSystemLocalDate(localDate)
         mockAllowPagination(allowPagination)
         if (allowPagination) {
             mockPage(page)
@@ -95,9 +94,8 @@ internal class MonthAndYearHeaderServiceTest : BaseTest() {
             )
         }
 
-        MonthAndYearHeaderService.draw(context, widgetRv, appWidgetId, variant, textSize, widgetTheme)
+        MonthAndYearHeaderService.draw(context, widgetRv, appWidgetId, variant, localDate, textSize, widgetTheme)
 
-        verifyGetSystemLocalDate()
         verifyAllowPagination()
         if (allowPagination) {
             verifyPage()

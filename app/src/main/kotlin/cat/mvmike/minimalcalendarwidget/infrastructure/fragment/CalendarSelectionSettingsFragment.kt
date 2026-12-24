@@ -67,9 +67,21 @@ class CalendarSelectionSettingsFragment :
     ) {
         val context = requireContext()
         if (p1 == DefaultVisibleCalendars.key) {
+            if (!getDefaultCalendarVisibility()) {
+                seedCustomCalendarVisibilityIfUnconfigured(context)
+            }
             updateInstanceCalendarSelection(context)
         }
         RedrawWidgetUseCase.execute(context, appWidgetId)
+    }
+
+    private fun seedCustomCalendarVisibilityIfUnconfigured(context: Context) {
+        val calendars = calendarsByKey.values
+        if (calendars.none { CalendarVisibilitySelection(it.id).isConfigured(context, appWidgetId) }) {
+            calendars.forEach { calendar ->
+                CalendarVisibilitySelection(calendar.id).set(context, appWidgetId, calendar.isVisible)
+            }
+        }
     }
 
     private fun fillInstanceCalendarSelection(context: Context) {

@@ -20,6 +20,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigura
 import cat.mvmike.minimalcalendarwidget.domain.configuration.isFirstDayOfWeekLocalePreferenceEnabled
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.ConfigurationIcon
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.MonthAndYearHeader
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver.getSystemFirstDayOfWeek
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -121,6 +122,7 @@ object RedrawWidgetUseCase {
         ConfigurationIcon.addListener(context, widgetRemoteView, appWidgetId, variant)
         MonthAndYearHeader.addListener(context, widgetRemoteView, appWidgetId, variant)
 
+        val systemLocalDate = SystemResolver.getSystemLocalDate()
         val textSize = PercentageConfigurationItem.WidgetTextSize.get(context, appWidgetId)
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
         val transparency = PercentageConfigurationItem.WidgetTransparency.get(context, appWidgetId)
@@ -140,6 +142,7 @@ object RedrawWidgetUseCase {
             widgetRemoteView = widgetRemoteView,
             appWidgetId = appWidgetId,
             variant = variant,
+            systemLocalDate = systemLocalDate,
             textSize = textSize,
             widgetTheme = widgetTheme
         )
@@ -158,6 +161,7 @@ object RedrawWidgetUseCase {
             widgetRemoteView = widgetRemoteView,
             appWidgetId = appWidgetId,
             variant = variant,
+            systemLocalDate = systemLocalDate,
             firstDayOfWeek = firstDayOfWeek,
             widgetTheme = widgetTheme,
             transparency = transparency,

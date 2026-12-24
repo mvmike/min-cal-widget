@@ -13,8 +13,10 @@ internal class SymbolSetTest : BaseTest() {
 
     @ParameterizedTest
     @EnumSource(value = SymbolSet::class)
-    fun get_shouldReturnEmptyCharacter_whenNoInstances(symbolSet: SymbolSet) {
+    fun get_shouldReturnEmptyCharacter_whenNoOrNegativeInstances(symbolSet: SymbolSet) {
         assertThat(symbolSet.get(0)).isEqualTo(' ')
+        assertThat(symbolSet.get(-1)).isEqualTo(' ')
+        assertThat(symbolSet.get(Int.MIN_VALUE)).isEqualTo(' ')
     }
 
     @ParameterizedTest

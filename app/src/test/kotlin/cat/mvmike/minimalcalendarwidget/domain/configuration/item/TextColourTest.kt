@@ -176,16 +176,15 @@ internal class TextColourTest : BaseTest() {
 
     @ParameterizedTest
     @CsvSource(
-        "#ff00cccc,#FF00CCCC",
-        "#FF12AB34,#FF12AB34"
+        "#ff00cccc",
+        "#FF12AB34"
     )
-    fun getDisplayValue_shouldReturnUppercasedHexForCustomHex(
-        hexColour: String,
-        expectedDisplayValue: String
+    fun getDisplayValue_shouldReturnNullForCustomHex(
+        hexColour: String
     ) {
         val result = TextColour.CustomHex(hexColour).getDisplayValue(context)
 
-        assertThat(result).isEqualTo(expectedDisplayValue)
+        assertThat(result).isNull()
     }
 
     private fun getSystemAccentThemedInstancesColours() = listOf(
