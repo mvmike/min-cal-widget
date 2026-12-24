@@ -339,6 +339,68 @@ internal class ProcessIntentUseCaseTest : BaseTest() {
 
     @ParameterizedTest
     @EnumSource(value = Variant::class)
+    fun execute_shouldResetPageAndRedrawWidget_whenMonthAndYearHeaderClickAndAllowPaginationAndNoPermissionsAndNoneSymbolSet(
+        variant: Variant
+    ) {
+        mockIntent(MONTH_AND_YEAR_HEADER_CLICK_ACTION)
+        mockIntentAppWidgetId()
+        mockIsReadCalendarPermitted(false)
+        mockInstancesSymbolSet(SymbolSet.NONE)
+        mockAllowPagination(true)
+        mockSharedPreferences()
+        mockkObject(RedrawWidgetUseCase)
+        mockkObject(AutoUpdate)
+
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        justRun { AutoUpdate.set(context, variant) }
+
+        ProcessIntentUseCase.execute(context, variant, intent)
+
+        verifyIntentAction()
+        verifyIntentAppWidgetId()
+        verifyIsReadCalendarPermitted()
+        verifyInstancesSymbolSet()
+        verifyAllowPagination()
+        verifySetPage(0)
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        verify { AutoUpdate.set(context, variant) }
+        confirmVerified(RedrawWidgetUseCase, AutoUpdate)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
+    fun execute_shouldLaunchCalendarActivityAndRedrawWidget_whenMonthAndYearHeaderClickAndNoPaginationAndNoPermissionsAndNoneSymbolSet(
+        variant: Variant
+    ) {
+        mockIntent(MONTH_AND_YEAR_HEADER_CLICK_ACTION)
+        mockIntentAppWidgetId()
+        mockIsReadCalendarPermitted(false)
+        mockInstancesSymbolSet(SymbolSet.NONE)
+        mockAllowPagination(false)
+        mockGetSystemInstant()
+        mockkObject(RedrawWidgetUseCase)
+        mockkObject(AutoUpdate)
+
+        justRun { CalendarActivity.start(context, systemInstant) }
+        justRun { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        justRun { AutoUpdate.set(context, variant) }
+
+        ProcessIntentUseCase.execute(context, variant, intent)
+
+        verifyIntentAction()
+        verifyIntentAppWidgetId()
+        verifyIsReadCalendarPermitted()
+        verifyInstancesSymbolSet()
+        verifyAllowPagination()
+        verifyGetSystemInstant()
+        verify { CalendarActivity.start(context, systemInstant) }
+        verify { RedrawWidgetUseCase.execute(context, appWidgetId, variant) }
+        verify { AutoUpdate.set(context, variant) }
+        confirmVerified(RedrawWidgetUseCase, AutoUpdate)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Variant::class)
     fun execute_shouldIncrementPageAndRedrawWidget_whenNextIconClickAndNoPermissionsGivenAndNoneSymbolSet(
         variant: Variant
     ) {

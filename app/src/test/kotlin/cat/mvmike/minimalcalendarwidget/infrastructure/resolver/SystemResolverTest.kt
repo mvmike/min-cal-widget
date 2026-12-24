@@ -2,18 +2,45 @@
 // See LICENSE for licensing information
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.os.LocaleList
 import androidx.core.text.util.LocalePreferences
 import cat.mvmike.minimalcalendarwidget.BaseTest
+import io.mockk.confirmVerified
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.time.DayOfWeek
 import java.util.Locale
 
 internal class SystemResolverTest : BaseTest() {
+
+    @Test
+    fun getAppLocale_shouldReturnFirstConfiguredLocale() {
+        val resources = mockk<Resources>()
+        val configuration = mockk<Configuration>()
+        val localeList = mockk<LocaleList>()
+        every { context.resources } returns resources
+        every { resources.configuration } returns configuration
+        every { configuration.locales } returns localeList
+        every { localeList[0] } returns Locale.FRANCE
+
+        val result = SystemResolver.getAppLocale(context)
+
+        assertThat(result).isEqualTo(Locale.FRANCE)
+        verify { SystemResolver.getAppLocale(context) }
+        verify { context.resources }
+        verify { resources.configuration }
+        verify { configuration.locales }
+        verify { localeList[0] }
+        confirmVerified(resources, configuration, localeList)
+    }
 
     @ParameterizedTest
     @CsvSource(

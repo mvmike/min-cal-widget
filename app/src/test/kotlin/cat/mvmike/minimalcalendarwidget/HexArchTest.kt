@@ -124,4 +124,19 @@ internal class HexArchTest {
             "kotlin..",
             "org.jetbrains.annotations.."
         )
+
+    @ArchTest
+    val receiverInfrastructureShouldNotDependOnDomainOrResolversOrUi: ArchRule = ArchRuleDefinition
+        .noClasses()
+        .that()
+        .resideInAPackage(INFRASTRUCTURE_RECEIVER)
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage(
+            DOMAIN,
+            INFRASTRUCTURE_ACTIVITY,
+            INFRASTRUCTURE_FRAGMENT,
+            INFRASTRUCTURE_PREFERENCE,
+            INFRASTRUCTURE_RESOLVER
+        )
 }

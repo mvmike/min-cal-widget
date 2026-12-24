@@ -697,6 +697,35 @@ internal class ConfigurationTest : BaseTest() {
     }
 
     @Test
+    fun moveConfiguration_shouldHandleMismatchedArrayLengthsAndEmptyPreferences() {
+        val oldPrefs1 = mockk<SharedPreferences>()
+        val oldPrefs2 = mockk<SharedPreferences>()
+        val newPrefs = mockk<SharedPreferences>()
+        val newEditor = mockk<SharedPreferences.Editor>()
+        every { context.getSharedPreferences(getConfigurationName(1), Context.MODE_PRIVATE) } returns oldPrefs1
+        every { context.getSharedPreferences(getConfigurationName(2), Context.MODE_PRIVATE) } returns oldPrefs2
+        every { context.getSharedPreferences(getConfigurationName(10), Context.MODE_PRIVATE) } returns newPrefs
+        every { oldPrefs1.all } returns emptyMap<String, Any>()
+        every { oldPrefs2.all } returns mapOf(EnumConfigurationItem.WidgetTheme.key to Theme.LIGHT.name)
+        every { context.deleteSharedPreferences(any()) } returns true
+        every { newPrefs.edit() } returns newEditor
+        every { newEditor.commit() } returns true
+
+        moveConfiguration(context, intArrayOf(1, 2), intArrayOf(10))
+
+        verify { context.getSharedPreferences(getConfigurationName(1), Context.MODE_PRIVATE) }
+        verify { context.getSharedPreferences(getConfigurationName(2), Context.MODE_PRIVATE) }
+        verify { context.getSharedPreferences(getConfigurationName(10), Context.MODE_PRIVATE) }
+        verify { oldPrefs1.all }
+        verify { oldPrefs2.all }
+        verify { context.deleteSharedPreferences(getConfigurationName(1)) }
+        verify { context.deleteSharedPreferences(getConfigurationName(2)) }
+        verify { newPrefs.edit() }
+        verify { newEditor.commit() }
+        confirmVerified(oldPrefs1, oldPrefs2, newPrefs, newEditor)
+    }
+
+    @Test
     fun moveConfiguration_shouldCopyEachOldWidgetPreferencesToItsNewWidgetAndDeleteOldOnes() {
         val oldSharedPreferences = mockk<SharedPreferences>()
         val overlappingSharedPreferences = mockk<SharedPreferences>()
