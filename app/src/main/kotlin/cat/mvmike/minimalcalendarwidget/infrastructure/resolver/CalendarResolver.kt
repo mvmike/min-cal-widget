@@ -44,8 +44,6 @@ internal val calendarQueryFields = arrayOf(
 
 private const val CALENDAR_CONTRACT_TRUE = 1
 
-private const val SORT_ORDER_DESC = "DESC"
-
 object CalendarResolver {
 
     fun isReadCalendarPermitted(context: Context) =
@@ -70,7 +68,7 @@ object CalendarResolver {
     ): List<Calendar> = runCatching {
         buildList {
             context.contentResolver
-                .query(Calendars.CONTENT_URI, calendarQueryFields, null, null, "$DEFAULT_SORT_ORDER $SORT_ORDER_DESC")
+                .query(Calendars.CONTENT_URI, calendarQueryFields, null, null, DEFAULT_SORT_ORDER)
                 ?.use { cursor ->
                     while (cursor.moveToNext()) {
                         cursor.toCalendar()?.let { add(it) }

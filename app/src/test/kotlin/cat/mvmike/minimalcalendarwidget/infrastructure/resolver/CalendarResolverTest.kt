@@ -115,7 +115,7 @@ internal class CalendarResolverTest : BaseTest() {
     fun getCalendars_shouldReturnEmptyListWhenQueryReturnsNullCursor() {
         every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
         every {
-            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName")
         } returns null
 
         val result = CalendarResolver.getCalendars(context)
@@ -128,7 +128,7 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarQueryFields,
                 null,
                 null,
-                "calendar_displayName DESC"
+                "calendar_displayName"
             )
         }
         verify { CalendarResolver.getCalendars(context) }
@@ -152,7 +152,7 @@ internal class CalendarResolverTest : BaseTest() {
     fun getCalendars_shouldReturnEmptySetWhenQueryCannotBeExecuted() {
         every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
         every {
-            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName")
         } throws RuntimeException("some exception when querying calendars")
 
         val result = CalendarResolver.getCalendars(context)
@@ -165,7 +165,7 @@ internal class CalendarResolverTest : BaseTest() {
                 calendarQueryFields,
                 null,
                 null,
-                "calendar_displayName DESC"
+                "calendar_displayName"
             )
         }
         verify { CalendarResolver.getCalendars(context) }
@@ -193,7 +193,7 @@ internal class CalendarResolverTest : BaseTest() {
     fun getCalendars_shouldReturnEmptySetWhenMovingCursorThrowsException() {
         every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
         every {
-            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName")
         } returns cursor
         every { cursor.moveToNext() } throws RuntimeException("some exception whilst moving cursor")
         justRun { cursor.close() }
@@ -247,7 +247,7 @@ internal class CalendarResolverTest : BaseTest() {
     fun getCalendars_shouldSkipInvalidCalendar() {
         every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
         every {
-            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName")
         } returns cursor
         every { cursor.moveToNext() } returnsMany listOf(true, true, false)
         every { cursor.getInt(0) } returnsMany listOf(calendarCursors[0].id, calendarCursors[1].id)
@@ -360,7 +360,7 @@ internal class CalendarResolverTest : BaseTest() {
     fun getCalendars_shouldFetchAllCalendars() {
         every { CalendarResolver.getCalendars(context) } answers { callOriginal() }
         every {
-            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName DESC")
+            context.contentResolver.query(CONTENT_URI, calendarQueryFields, null, null, "calendar_displayName")
         } returns cursor
         every { cursor.moveToNext() } returnsMany calendarCursors.map { true }.plus(false)
         every { cursor.getInt(0) } returnsMany calendarCursors.map { it.id }
