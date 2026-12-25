@@ -5,6 +5,7 @@ package cat.mvmike.minimalcalendarwidget.domain.configuration.item
 import android.content.Context
 import cat.mvmike.minimalcalendarwidget.R
 import java.time.LocalDate
+import java.util.Locale
 
 enum class Calendar(
     val displayString: Int
@@ -29,4 +30,4 @@ fun getCalendarDisplayValues(context: Context) =
     Calendar.entries.map { it.getDisplayValue(context) }
 
 fun Calendar.getDisplayValue(context: Context) =
-    context.getString(displayString).replaceFirstChar { it.uppercase() }
+    context.getString(displayString).replaceFirstChar { it.titlecase(Locale.getDefault()) }

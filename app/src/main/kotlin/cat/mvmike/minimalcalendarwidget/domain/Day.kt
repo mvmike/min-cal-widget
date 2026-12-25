@@ -6,6 +6,7 @@ import android.content.Context
 import cat.mvmike.minimalcalendarwidget.R
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.util.Locale
 
 data class Day(
     val dayLocalDate: LocalDate
@@ -41,7 +42,7 @@ fun DayOfWeek.getDisplayValue(context: Context) = context
             DayOfWeek.SATURDAY -> R.string.saturday
             DayOfWeek.SUNDAY -> R.string.sunday
         }
-    ).replaceFirstChar { it.uppercase() }
+    ).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
 fun DayOfWeek.getAbbreviatedDisplayValue(context: Context) = context
     .getString(
@@ -54,4 +55,4 @@ fun DayOfWeek.getAbbreviatedDisplayValue(context: Context) = context
             DayOfWeek.SATURDAY -> R.string.saturday_abb
             DayOfWeek.SUNDAY -> R.string.sunday_abb
         }
-    ).uppercase()
+    ).uppercase(Locale.getDefault())

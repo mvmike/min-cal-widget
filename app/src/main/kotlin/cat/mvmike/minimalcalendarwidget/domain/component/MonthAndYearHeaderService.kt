@@ -16,6 +16,7 @@ import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.PreviousIco
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
 import java.time.LocalDate
 import java.time.Month
+import java.util.Locale
 
 object MonthAndYearHeaderService {
 
@@ -74,6 +75,6 @@ object MonthAndYearHeaderService {
         Month.NOVEMBER -> R.string.november
         Month.DECEMBER -> R.string.december
     }.let { month ->
-        context.getString(month).replaceFirstChar { it.uppercase() }
+        context.getString(month).replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 }

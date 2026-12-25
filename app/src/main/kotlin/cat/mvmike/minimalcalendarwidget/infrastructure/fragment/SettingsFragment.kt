@@ -287,7 +287,7 @@ class SettingsFragment :
         }
         if (isPerAppLanguagePreferenceEnabled()) {
             val appLocale = SystemResolver.getAppLocale(context)
-            LANGUAGE_KEY.asPreference()?.summary = appLocale.getDisplayName(appLocale).replaceFirstChar { it.uppercase() }
+            LANGUAGE_KEY.asPreference()?.summary = appLocale.getDisplayName(appLocale).replaceFirstChar { it.titlecase(appLocale) }
         }
 
         val showEventSymbols = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId) != SymbolSet.NONE

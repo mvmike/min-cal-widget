@@ -8,6 +8,7 @@ import cat.mvmike.minimalcalendarwidget.domain.CellHighlightDrawableStylePack
 import cat.mvmike.minimalcalendarwidget.domain.CellStylePack
 import cat.mvmike.minimalcalendarwidget.domain.Colour
 import java.time.DayOfWeek
+import java.util.Locale
 
 enum class Theme(
     val displayString: Int,
@@ -93,4 +94,4 @@ fun getThemeDisplayValues(context: Context) =
     Theme.entries.map { it.getDisplayValue(context) }
 
 fun Theme.getDisplayValue(context: Context) =
-    context.getString(displayString).replaceFirstChar { it.uppercase() }
+    context.getString(displayString).replaceFirstChar { it.titlecase(Locale.getDefault()) }

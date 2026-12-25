@@ -10,6 +10,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour.Cus
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour.InstancesTodayDefault
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour.SystemAccent
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
+import java.util.Locale
 
 internal const val INSTANCES_TODAY_DEFAULT_KEY = "DEFAULT"
 internal const val SYSTEM_ACCENT_KEY = "SYSTEM_ACCENT"
@@ -37,7 +38,7 @@ sealed class TextColour {
     data object InstancesTodayDefault : TextColour() {
 
         override fun getDisplayValue(context: Context) =
-            context.getString(R.string.default_colour).replaceFirstChar { it.uppercase() }
+            context.getString(R.string.default_colour).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
         override fun getStoredValue() = INSTANCES_TODAY_DEFAULT_KEY
 
@@ -47,7 +48,7 @@ sealed class TextColour {
     data object SystemAccent : TextColour() {
 
         override fun getDisplayValue(context: Context) =
-            context.getString(R.string.system_accent).replaceFirstChar { it.uppercase() }
+            context.getString(R.string.system_accent).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
         override fun getStoredValue() = SYSTEM_ACCENT_KEY
 
