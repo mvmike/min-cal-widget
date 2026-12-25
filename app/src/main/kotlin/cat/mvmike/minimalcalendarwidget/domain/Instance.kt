@@ -71,8 +71,8 @@ fun getInstances(
         val systemZoneId = SystemResolver.getSystemZoneId()
         CalendarResolver.getInstances(
             context = context,
-            begin = from.atStartOfDayInMillis(systemZoneId),
-            end = to.atStartOfDayInMillis(systemZoneId)
+            begin = from.minusDays(1).atStartOfDayInMillis(systemZoneId),
+            end = to.plusDays(1).atStartOfDayInMillis(systemZoneId)
         )
     }
     else -> emptySet()

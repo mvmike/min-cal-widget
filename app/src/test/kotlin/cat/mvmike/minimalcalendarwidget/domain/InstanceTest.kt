@@ -70,8 +70,16 @@ internal class InstanceTest : BaseTest() {
         val initLocalDate = systemLocalDate.minusDays(7)
         val endLocalDate = systemLocalDate.plusDays(7)
 
-        val initEpochMillis = initLocalDate.atStartOfDay(systemZoneId).toInstant().toEpochMilli()
-        val endEpochMillis = endLocalDate.atStartOfDay(systemZoneId).toInstant().toEpochMilli()
+        val initEpochMillis = initLocalDate
+            .minusDays(1)
+            .atStartOfDay(systemZoneId)
+            .toInstant()
+            .toEpochMilli()
+        val endEpochMillis = endLocalDate
+            .plusDays(1)
+            .atStartOfDay(systemZoneId)
+            .toInstant()
+            .toEpochMilli()
         every { CalendarResolver.getInstances(context, initEpochMillis, endEpochMillis) } returns expectedInstances
 
         val instances = getInstances(context, initLocalDate, endLocalDate)

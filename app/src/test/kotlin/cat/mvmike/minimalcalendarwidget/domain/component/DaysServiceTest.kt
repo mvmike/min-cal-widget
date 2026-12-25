@@ -49,6 +49,7 @@ import java.time.ZonedDateTime
 import java.time.temporal.WeekFields
 import java.util.Locale
 
+private const val MILLISECONDS_IN_A_DAY = 86400000L // 1000*3600*24 === 1D
 private const val MILLISECONDS_IN_A_WEEK = 604800000L // 1000*3600*24*7 === 1W
 
 internal class DaysServiceTest : BaseTest() {
@@ -81,8 +82,8 @@ internal class DaysServiceTest : BaseTest() {
         every {
             CalendarResolver.getInstances(
                 context = context,
-                begin = testProperties.expectedInstancesQueryInitEpochMillis,
-                end = testProperties.expectedInstancesQueryEndEpochMillis
+                begin = testProperties.expectedInstancesQueryInitEpochMillis - MILLISECONDS_IN_A_DAY,
+                end = testProperties.expectedInstancesQueryEndEpochMillis + MILLISECONDS_IN_A_DAY
             )
         } returns testProperties.systemInstances
         if (variant == Variant.MONTH) {
@@ -166,8 +167,8 @@ internal class DaysServiceTest : BaseTest() {
                 verify {
                     CalendarResolver.getInstances(
                         context = context,
-                        begin = testProperties.expectedInstancesQueryInitEpochMillis,
-                        end = testProperties.expectedInstancesQueryEndEpochMillis
+                        begin = testProperties.expectedInstancesQueryInitEpochMillis - MILLISECONDS_IN_A_DAY,
+                        end = testProperties.expectedInstancesQueryEndEpochMillis + MILLISECONDS_IN_A_DAY
                     )
                 }
             }
