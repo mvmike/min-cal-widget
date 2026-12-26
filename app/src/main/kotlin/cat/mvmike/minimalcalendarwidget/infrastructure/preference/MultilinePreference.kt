@@ -91,6 +91,7 @@ private const val SWATCH_SIZE_DP = 18
 private const val SWATCH_MARGIN_END_DP = 16
 private const val SWATCH_STROKE_DP = 1
 private const val SWATCH_STROKE_COLOUR = 0x40808080
+private const val SWATCH_DISABLED_ALPHA = 0.38f
 
 @Suppress("unused")
 class MultilineColourPreference : MultilinePreference {
@@ -136,6 +137,7 @@ class MultilineColourPreference : MultilinePreference {
             swatch.background = this
         }
         drawable.setColor(colour)
+        swatch.alpha = if (isEnabled) 1f else SWATCH_DISABLED_ALPHA
     }
 }
 
