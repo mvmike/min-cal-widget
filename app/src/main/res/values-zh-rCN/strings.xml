@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">深色</string>
     <string name="light">浅色</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">无</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">跟随系统</string>
     <string name="default_colour">默认</string>

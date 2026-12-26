@@ -3,6 +3,9 @@
 package cat.mvmike.minimalcalendarwidget.domain.configuration.item
 
 import cat.mvmike.minimalcalendarwidget.BaseTest
+import cat.mvmike.minimalcalendarwidget.R
+import io.mockk.every
+import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -81,19 +84,28 @@ internal class SymbolSetTest : BaseTest() {
         "BLOCKS,▁ ▂ ▃ ▄ ▅",
         "NUMBERS,1 2 3 4 5 6 7 8 9 +",
         "ROMAN,Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ ∾",
-        "BINARY,☱ ☲ ☳ ☴ ☵ ☶ ☷ ※",
-        "NONE,' '"
+        "BINARY,☱ ☲ ☳ ☴ ☵ ☶ ☷ ※"
     )
     fun getDisplayValue_shouldJoinSymbolsWithSpaces(
         symbolSet: SymbolSet,
         expectedDisplayValue: String
     ) {
-        assertThat(symbolSet.getDisplayValue()).isEqualTo(expectedDisplayValue)
+        assertThat(symbolSet.getDisplayValue(context)).isEqualTo(expectedDisplayValue)
+    }
+
+    @Test
+    fun getDisplayValue_shouldReturnLocalizedNoneLabel_whenNone() {
+        every { context.getString(R.string.none) } returns "none"
+
+        assertThat(SymbolSet.NONE.getDisplayValue(context)).isEqualTo("None")
+        verify { context.getString(R.string.none) }
     }
 
     @Test
     fun getSymbolSetDisplayValues_shouldReturnDisplayValueOfEverySymbolSet() {
-        assertThat(getSymbolSetDisplayValues()).containsExactly(
+        every { context.getString(R.string.none) } returns "none"
+
+        assertThat(getSymbolSetDisplayValues(context)).containsExactly(
             "· ∶ ∴ ∷ ◇ ◈",
             "· ∶ ⁝ ⁞ |",
             "◔ ◑ ◕ ● ๑",
@@ -101,7 +113,8 @@ internal class SymbolSetTest : BaseTest() {
             "1 2 3 4 5 6 7 8 9 +",
             "Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ ∾",
             "☱ ☲ ☳ ☴ ☵ ☶ ☷ ※",
-            " "
+            "None"
         )
+        verify { context.getString(R.string.none) }
     }
 }

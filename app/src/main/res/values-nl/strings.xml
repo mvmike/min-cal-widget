@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Donker</string>
     <string name="light">Licht</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Geen</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">System accent</string>
     <string name="default_colour">Standaard</string>

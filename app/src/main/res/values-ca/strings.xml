@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Fosc</string>
     <string name="light">Clar</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Cap</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Accent del Sistema</string>
     <string name="default_colour">Per defecte</string>

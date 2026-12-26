@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Karanlık</string>
     <string name="light">Aydınlık</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Yok</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Sistem varsayılanı</string>
     <string name="default_colour">Varsayılan</string>

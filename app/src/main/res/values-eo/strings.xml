@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Malhela</string>
     <string name="light">Malpeza</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Neniu</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Sistema akcento</string>
     <string name="default_colour">Defaŭlta</string>

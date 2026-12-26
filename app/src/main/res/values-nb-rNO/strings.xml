@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Mørk</string>
     <string name="light">Lys</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Ingen</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Systemaksent</string>
     <string name="default_colour">Standard</string>

@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Tmavý</string>
     <string name="light">Světlý</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Žádný</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Barevný akcent</string>
     <string name="default_colour">Výchozí</string>

@@ -179,9 +179,9 @@ sealed class EnumConfigurationItem<E : Enum<E>>(
         enumClass = SymbolSet::class.java,
         defaultValue = SymbolSet.MINIMAL
     ) {
-        override fun getDisplayValues(context: Context) = getSymbolSetDisplayValues()
+        override fun getDisplayValues(context: Context) = getSymbolSetDisplayValues(context)
 
-        override fun getCurrentDisplayValue(context: Context, appWidgetId: Int) = get(context, appWidgetId).getDisplayValue()
+        override fun getCurrentDisplayValue(context: Context, appWidgetId: Int) = get(context, appWidgetId).getDisplayValue(context)
     }
 }
 

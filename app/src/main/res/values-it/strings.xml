@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Scuro</string>
     <string name="light">Chiaro</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Nessuno</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Accento del sistema</string>
     <string name="default_colour">Predefinito</string>

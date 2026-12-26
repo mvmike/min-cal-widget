@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Tamna</string>
     <string name="light">Svijetla</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Ništa</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Boje sustava</string>
     <string name="default_colour">Zadano</string>

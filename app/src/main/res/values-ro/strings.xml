@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Întunecată</string>
     <string name="light">Luminoasă</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Niciunul</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Nuanță de sistem</string>
     <string name="default_colour">Implicit</string>

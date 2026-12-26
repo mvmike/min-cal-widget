@@ -368,7 +368,7 @@ internal class ConfigurationTest : BaseTest() {
 
             val result = EnumConfigurationItem.InstancesSymbolSet.getCurrentDisplayValue(context, appWidgetId)
 
-            assertThat(result).isEqualTo(SymbolSet.ROMAN.getDisplayValue())
+            assertThat(result).isEqualTo(SymbolSet.ROMAN.getDisplayValue(context))
             verifyInstancesSymbolSet()
             verify { editor wasNot Called }
         }
@@ -394,9 +394,12 @@ internal class ConfigurationTest : BaseTest() {
 
         @Test
         fun getDisplayValues_shouldReturnSymbolsOfEverySymbolSet_whenInstancesSymbolSet() {
+            every { context.getString(R.string.none) } returns "none"
+
             val result = EnumConfigurationItem.InstancesSymbolSet.getDisplayValues(context)
 
-            assertThat(result).isEqualTo(getSymbolSetDisplayValues())
+            assertThat(result).isEqualTo(getSymbolSetDisplayValues(context))
+            verify(exactly = 2) { context.getString(R.string.none) }
         }
 
         private fun getEnumConfigurationItemsWithExpectedKeys() = listOf(

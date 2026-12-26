@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">ਹਨੇਰ</string>
     <string name="light">ਰੋਸ਼ਨੀ</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">ਕੋਈ ਨਹੀਂ</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">ਸਿਸਟਮ ਦਾ ਰੰਗ</string>
     <string name="default_colour">ਡਿਫੌਲਟ</string>

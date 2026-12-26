@@ -75,6 +75,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Dark</string>
     <string name="light">Light</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">None</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">System accent</string>
     <string name="default_colour">Default</string>

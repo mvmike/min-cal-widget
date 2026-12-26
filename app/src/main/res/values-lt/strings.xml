@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Tamsi</string>
     <string name="light">Šviesi</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Joks</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Sisteminis akcentas</string>
     <string name="default_colour">Numatytoji</string>

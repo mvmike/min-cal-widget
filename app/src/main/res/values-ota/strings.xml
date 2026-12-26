@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">قارانلق</string>
     <string name="light">آیدینلق</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">هیچ</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">سیستەم ورثەییلانی</string>
     <string name="default_colour">وارصاییلان</string>

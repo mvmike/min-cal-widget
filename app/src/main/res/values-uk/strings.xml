@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">Темна</string>
     <string name="light">Світла</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">Немає</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">Системний</string>
     <string name="default_colour">За замовчуванням</string>

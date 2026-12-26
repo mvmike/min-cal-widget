@@ -2,6 +2,10 @@
 // See LICENSE for licensing information
 package cat.mvmike.minimalcalendarwidget.domain.configuration.item
 
+import android.content.Context
+import cat.mvmike.minimalcalendarwidget.R
+import java.util.Locale
+
 private const val INSTANCES_SYMBOLS_EMPTY = ' '
 
 enum class SymbolSet(
@@ -44,8 +48,11 @@ enum class SymbolSet(
         else -> values[getMaxValue()]
     }
 
-    fun getDisplayValue() = values.joinToString(" ")
+    fun getDisplayValue(context: Context) = when (this) {
+        NONE -> context.getString(R.string.none).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        else -> values.joinToString(" ")
+    }
 }
 
-fun getSymbolSetDisplayValues() =
-    SymbolSet.entries.map { it.getDisplayValue() }
+fun getSymbolSetDisplayValues(context: Context) =
+    SymbolSet.entries.map { it.getDisplayValue(context) }

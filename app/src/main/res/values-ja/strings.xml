@@ -74,6 +74,8 @@
     <!--configuration - values - themes-->
     <string name="dark">ダーク</string>
     <string name="light">ライト</string>
+    <!--configuration - values - symbol sets-->
+    <string name="none">なし</string>
     <!--configuration - values - symbol colours-->
     <string name="system_accent">システムのアクセントカラー</string>
     <string name="default_colour">デフォルト</string>
