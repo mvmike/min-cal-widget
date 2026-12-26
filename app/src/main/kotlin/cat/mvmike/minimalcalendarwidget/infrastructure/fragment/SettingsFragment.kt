@@ -213,7 +213,7 @@ class SettingsFragment :
                 }
             ).setNegativeButton(android.R.string.cancel) { dialog, _ ->
                 dialog.dismiss()
-            }.attachAlphaSlideBar(true)
+            }.attachAlphaSlideBar(false)
             .attachBrightnessSlideBar(true)
 
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
