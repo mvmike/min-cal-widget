@@ -1,0 +1,7 @@
+v2.27.0
+- Disable alpha slide bar in colour picker
+- Dim colour swatch when MultilineColourPreference is disabled
+- Show summary when NONE SymbolSet is selected
+- Sort calendars ascending by display name
+- Fix some all day events not showing due to different timezone
+- Technical maintenance
