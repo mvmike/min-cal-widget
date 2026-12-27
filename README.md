@@ -5,7 +5,7 @@ Minimal calendar widget that's always on current date
 * Two formats: Month and Week (resizable with initial respective values of 3x2 and 3x1)
 * Displays all visible events from your calendars with a symbol set (high number becomes generic)
 * Native widget configuration access or press widget's top right corner
-* Tapping on a day opens calendar application on that day, tapping header resets to current month (if pagination enabled)
+* Tapping on a day opens calendar application on that day, tapping header resets to current month/week (if pagination enabled)
 * Configurable per widget:
   - start day of the week
   - calendar (Gregorian or Holocene)
