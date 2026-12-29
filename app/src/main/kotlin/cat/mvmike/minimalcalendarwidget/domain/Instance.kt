@@ -8,7 +8,6 @@ import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 
 sealed class Instance(
     open val id: Int,
@@ -36,11 +35,9 @@ sealed class Instance(
         ) {
         override fun isInDay(day: LocalDate, dayZoneId: ZoneId): Boolean {
             val startOfDay = day.atStartOfDay(dayZoneId)
-            val endOfDay = startOfDay
-                .plus(1, ChronoUnit.DAYS)
-                .minus(1, ChronoUnit.MILLIS)
+            val startOfNextDay = day.plusDays(1).atStartOfDay(dayZoneId)
 
-            return !start.isAfter(endOfDay) && !end.isBefore(startOfDay)
+            return start.isBefore(startOfNextDay) && !end.isBefore(startOfDay)
         }
     }
 
