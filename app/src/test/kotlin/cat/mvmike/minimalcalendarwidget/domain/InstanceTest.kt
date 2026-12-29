@@ -247,6 +247,18 @@ internal class InstanceTest : BaseTest() {
         val fallBackDay = LocalDate.parse("2026-10-25")
         return listOf(
             of(
+                LocalDate.parse("2024-09-08"),
+                ZoneId.of("America/Santiago"),
+                TimedInstance(
+                    id = random.nextInt(),
+                    calendarId = random.nextInt(),
+                    isDeclined = false,
+                    start = ZonedDateTime.parse("2024-09-09T00:15:00-03:00[America/Santiago]"),
+                    end = ZonedDateTime.parse("2024-09-09T00:45:00-03:00[America/Santiago]")
+                ),
+                false
+            ),
+            of(
                 springForwardDay,
                 madridZone,
                 TimedInstance(
