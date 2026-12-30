@@ -15,6 +15,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisibleInstances
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.largeDotColours
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -33,6 +34,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.CsvSource
@@ -502,6 +504,21 @@ internal class DaysServiceTest : BaseTest() {
         of(listOf(null, -23296), null),
         of(listOf(null, null), null)
     )
+
+    @Test
+    fun largeDotColours_shouldKeepIndividualColoursAndUseFallbackForMissingColours() {
+        val blue = Colour.Argb(0xFF327AF0.toInt())
+        val green = Colour.Argb(0xFF008755.toInt())
+        val widgetColour = Colour.Hex("#FF123456")
+        val events = listOf(
+            AllDayInstance(3, 1, false, systemLocalDate, systemLocalDate, green),
+            AllDayInstance(2, 1, false, systemLocalDate, systemLocalDate),
+            AllDayInstance(1, 1, false, systemLocalDate, systemLocalDate, blue)
+        )
+
+        assertThat(events.largeDotColours(widgetColour, individualColours = true)).containsExactly(blue, widgetColour, green)
+        assertThat(events.largeDotColours(widgetColour, individualColours = false)).containsExactly(widgetColour, widgetColour, widgetColour)
+    }
 
     private fun getSystemInstances(): Set<Instance> = (
         readTestResourceCsvFile("/system_all_day_instances.csv").map {

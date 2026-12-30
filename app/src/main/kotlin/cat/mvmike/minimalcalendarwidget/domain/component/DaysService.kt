@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.Layout
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.domain.Cell
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Day
 import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
@@ -16,6 +17,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.LARGE_DOT_COUNTS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
@@ -67,6 +69,7 @@ object DaysService {
         val numberOfDays = (variant.numWeeks * DAYS_IN_WEEK).toLong()
 
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val symbolRelativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
@@ -145,7 +148,20 @@ object DaysService {
                     )
 
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
-                val instancesSymbolRemoteView = when {
+                val largeDots = if (instancesSymbolSet == SymbolSet.LARGE_DOTS && dayInstances.size in LARGE_DOT_COUNTS) {
+                    GraphicResolver.createLargeDots(
+                        context = context,
+                        relativeSize = symbolRelativeSize,
+                        symbol = instancesSymbol,
+                        colours = dayInstances.largeDotColours(
+                            fallback = if (isToday) instancesTodayColour else instancesColour,
+                            individualColours = useEventColours && !isToday
+                        )
+                    )
+                } else {
+                    null
+                }
+                val instancesSymbolRemoteView = largeDots ?: when {
                     instancesSymbolSet == SymbolSet.NONE -> null
                     visibleInstanceSet.isEmpty() -> null
                     else -> GraphicResolver.createDayLayout(context)
@@ -177,9 +193,9 @@ object DaysService {
                         instancesSymbolRemoteView to Cell(
                             text = instancesSymbol.toString(),
                             colour = dayInstancesColour,
-                            relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
+                            relativeSize = symbolRelativeSize,
                             bold = true
-                        )
+                        ).takeIf { largeDots == null }
                     )
                 )
                 CellDay.addListener(
@@ -250,6 +266,9 @@ object DaysService {
 
     internal fun List<Instance>.sharedDisplayColour() =
         firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }
+
+    internal fun List<Instance>.largeDotColours(fallback: Colour, individualColours: Boolean): List<Colour> =
+        if (individualColours) sortedBy { it.id }.map { it.displayColour ?: fallback } else List(size) { fallback }
 
     private fun LocalDate.toCurrentWeekAndWeekDay(
         week: Int,

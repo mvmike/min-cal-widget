@@ -395,18 +395,23 @@ internal class ConfigurationTest : BaseTest() {
         @Test
         fun getDisplayValues_shouldReturnSymbolsOfEverySymbolSet_whenInstancesSymbolSet() {
             every { context.getString(R.string.none) } returns "none"
+            every { context.getString(R.string.large_dots) } returns "Large dots"
 
             val result = EnumConfigurationItem.InstancesSymbolSet.getDisplayValues(context)
 
             assertThat(result).isEqualTo(getSymbolSetDisplayValues(context))
             verify(exactly = 2) { context.getString(R.string.none) }
+            verify(exactly = 2) { context.getString(R.string.large_dots) }
         }
 
         private fun getEnumConfigurationItemsWithExpectedKeys() = listOf(
             of(EnumConfigurationItem.WidgetTheme, listOf("DARK", "LIGHT")),
             of(EnumConfigurationItem.WidgetCalendar, listOf("GREGORIAN", "HOLOCENE")),
             of(EnumConfigurationItem.FirstDayOfWeek, listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")),
-            of(EnumConfigurationItem.InstancesSymbolSet, listOf("MINIMAL", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "NONE"))
+            of(
+                EnumConfigurationItem.InstancesSymbolSet,
+                listOf("MINIMAL", "LARGE_DOTS", "VERTICAL", "CIRCLES", "BLOCKS", "NUMBERS", "ROMAN", "BINARY", "NONE")
+            )
         )
 
         private fun getEnumConfigurationItemsWithValue() = listOf(

@@ -136,10 +136,14 @@ class SettingsFragment :
         RedrawWidgetUseCase.execute(context, appWidgetId)
     }
 
-    private fun fillEntriesAndValues(context: Context) = enumConfigurationItems().forEach {
-        it.asListPreference()?.apply {
-            entries = it.getDisplayValues(context).toTypedArray()
-            entryValues = it.getKeys()
+    private fun fillEntriesAndValues(context: Context) = enumConfigurationItems().forEach { item ->
+        item.asListPreference()?.apply {
+            entries = item.getDisplayValues(context).toTypedArray<CharSequence>().also { labels ->
+                if (item == EnumConfigurationItem.InstancesSymbolSet) {
+                    labels[SymbolSet.LARGE_DOTS.ordinal] = GraphicResolver.getLargeDotsPreview(context)
+                }
+            }
+            entryValues = item.getKeys()
         }
     }
 
@@ -290,7 +294,8 @@ class SettingsFragment :
             LANGUAGE_KEY.asPreference()?.summary = appLocale.getDisplayName(appLocale).replaceFirstChar { it.titlecase(appLocale) }
         }
 
-        val showEventSymbols = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId) != SymbolSet.NONE
+        val symbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val showEventSymbols = symbolSet != SymbolSet.NONE
         setOf(
             BooleanConfigurationItem.ShowDeclinedEvents.key,
             VISIBLE_CALENDAR_SELECTION_KEY,
@@ -304,7 +309,11 @@ class SettingsFragment :
         enumConfigurationItems().forEach {
             it.asListPreference()?.apply {
                 updateWithoutPersisting { value = it.getCurrentKey(context, appWidgetId) }
-                summary = it.getCurrentDisplayValue(context, appWidgetId)
+                summary = if (it == EnumConfigurationItem.InstancesSymbolSet && symbolSet == SymbolSet.LARGE_DOTS) {
+                    entry
+                } else {
+                    it.getCurrentDisplayValue(context, appWidgetId)
+                }
             }
         }
 

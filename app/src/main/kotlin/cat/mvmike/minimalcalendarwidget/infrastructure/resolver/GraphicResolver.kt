@@ -3,10 +3,14 @@
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
 import android.text.style.AlignmentSpan
+import android.text.style.ImageSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
@@ -16,6 +20,9 @@ import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.Cell
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.LARGE_DOT_COUNTS
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
+import kotlin.math.roundToInt
 
 object GraphicResolver {
 
@@ -121,18 +128,72 @@ object GraphicResolver {
         backgroundColour: Int?,
         outlineLayout: Int?,
         outlineAlpha: Int?,
-        cells: List<Pair<RemoteViews?, Cell>>
+        cells: List<Pair<RemoteViews?, Cell?>>
     ) {
         val dayRowRemoteView = getById(context, outlineLayout ?: R.layout.row)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         outlineAlpha?.setAsImageAlpha(dayRowRemoteView, R.id.row_outline)
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {
-                cell.addToRemoteView(context, it, R.id.cell)
+                cell?.addToRemoteView(context, it, R.id.cell)
                 dayRowRemoteView.addView(R.id.row, it)
             }
         }
         weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
+    }
+
+    fun createLargeDots(
+        context: Context,
+        relativeSize: Float,
+        symbol: Char,
+        colours: List<Colour>
+    ) = getById(context, R.layout.large_dots_cell).apply {
+        val size = context.resources.getDimension(R.dimen.widget_cell_text_size) * relativeSize
+        val bitmap = createLargeDotsBitmap(context, size, colours.map { getColour(context, it) })
+        setImageViewBitmap(R.id.cell, bitmap)
+        setContentDescription(R.id.cell, symbol.toString())
+    }
+
+    fun getLargeDotsPreview(context: Context): CharSequence {
+        val label = SymbolSet.LARGE_DOTS.getDisplayValue(context)
+        val symbols = SymbolSet.MINIMAL.getDisplayValue(context)
+        val size = context.resources.getDimension(R.dimen.large_dots_preview_size)
+        val exampleColours = listOf(0xFFE53935.toInt(), 0xFF008755.toInt(), 0xFF327AF0.toInt(), 0xFFD57900.toInt())
+
+        return SpannableString("$label  $symbols").apply {
+            LARGE_DOT_COUNTS.forEach { count ->
+                val start = label.length + 2 * count
+                val bitmap = createLargeDotsBitmap(context, size, exampleColours.take(count))
+                setExclusiveSpan(ImageSpan(context, bitmap), start, start + 1)
+            }
+        }
+    }
+
+    private fun createLargeDotsBitmap(context: Context, size: Float, colours: List<Int>): Bitmap {
+        val pixels = size.roundToInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(pixels, pixels, Bitmap.Config.ARGB_8888)
+        bitmap.density = context.resources.displayMetrics.densityDpi
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val gap = context.resources.getDimension(R.dimen.large_dots_gap).coerceAtMost(pixels / 4f)
+        val diameter = (pixels - gap) / 2f
+        val step = diameter + gap
+        val rows = when (colours.size) {
+            1 -> listOf(1)
+            2 -> listOf(1, 1)
+            3 -> listOf(1, 2)
+            else -> listOf(2, 2)
+        }
+        var index = 0
+        rows.forEachIndexed { row, columns ->
+            val y = (pixels - (rows.size - 1) * step) / 2f + row * step
+            repeat(columns) { column ->
+                val x = (pixels - (columns - 1) * step) / 2f + column * step
+                paint.color = colours[index++]
+                canvas.drawCircle(x, y, diameter / 2f, paint)
+            }
+        }
+        return bitmap
     }
 
     // COLOUR

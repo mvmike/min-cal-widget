@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <dimen name="widget_cell_text_size">12sp</dimen>
+    <dimen name="large_dots_gap">0.75dp</dimen>
+    <dimen name="large_dots_preview_size">16sp</dimen>
+    <string name="large_dots" tools:ignore="MissingTranslation">Large dots</string>
+</resources>

@@ -7,13 +7,18 @@ import cat.mvmike.minimalcalendarwidget.R
 import java.util.Locale
 
 private const val INSTANCES_SYMBOLS_EMPTY = ' '
+internal val LARGE_DOT_COUNTS = 1..4
+private val minimalSymbols = charArrayOf('·', '∶', '∴', '∷', '◇', '◈')
 
 enum class SymbolSet(
     val relativeSize: Float = 1f,
     private val values: CharArray
 ) {
     MINIMAL(
-        values = charArrayOf('·', '∶', '∴', '∷', '◇', '◈')
+        values = minimalSymbols
+    ),
+    LARGE_DOTS(
+        values = minimalSymbols
     ),
     VERTICAL(
         values = charArrayOf('·', '∶', '⁝', '⁞', '|')
@@ -49,6 +54,7 @@ enum class SymbolSet(
     }
 
     fun getDisplayValue(context: Context) = when (this) {
+        LARGE_DOTS -> context.getString(R.string.large_dots)
         NONE -> context.getString(R.string.none).replaceFirstChar { it.titlecase(Locale.getDefault()) }
         else -> values.joinToString(" ")
     }

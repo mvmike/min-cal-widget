@@ -27,6 +27,10 @@ internal class SymbolSetTest : BaseTest() {
         "MINIMAL,1,·",
         "MINIMAL,6,◈",
         "MINIMAL,7,◈",
+        "LARGE_DOTS,1,·",
+        "LARGE_DOTS,4,∷",
+        "LARGE_DOTS,5,◇",
+        "LARGE_DOTS,8,◈",
         "VERTICAL,4,⁞",
         "VERTICAL,5,|",
         "CIRCLES,1,◔",
@@ -104,9 +108,11 @@ internal class SymbolSetTest : BaseTest() {
     @Test
     fun getSymbolSetDisplayValues_shouldReturnDisplayValueOfEverySymbolSet() {
         every { context.getString(R.string.none) } returns "none"
+        every { context.getString(R.string.large_dots) } returns "Large dots"
 
         assertThat(getSymbolSetDisplayValues(context)).containsExactly(
             "· ∶ ∴ ∷ ◇ ◈",
+            "Large dots",
             "· ∶ ⁝ ⁞ |",
             "◔ ◑ ◕ ● ๑",
             "▁ ▂ ▃ ▄ ▅",
@@ -116,5 +122,6 @@ internal class SymbolSetTest : BaseTest() {
             "None"
         )
         verify { context.getString(R.string.none) }
+        verify { context.getString(R.string.large_dots) }
     }
 }
