@@ -305,6 +305,9 @@ class SettingsFragment :
         ).forEach { key ->
             key.asPreference()?.isEnabled = showEventSymbols
         }
+        BooleanConfigurationItem.UseEventColours.key.asPreference()?.setSummary(
+            if (symbolSet == SymbolSet.LARGE_DOTS) R.string.large_dots_event_colours_summary else R.string.use_event_colours_summary
+        )
 
         enumConfigurationItems().forEach {
             it.asListPreference()?.apply {
