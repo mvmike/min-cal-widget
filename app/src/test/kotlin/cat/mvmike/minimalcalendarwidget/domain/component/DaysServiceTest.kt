@@ -61,6 +61,7 @@ internal class DaysServiceTest : BaseTest() {
     private val weekRv = mockk<RemoteViews>()
 
     private val dayRv = mockk<RemoteViews>()
+    private val largeDotsRv = mockk<RemoteViews>()
 
     @ParameterizedTest
     @MethodSource("getDaysDrawInputVariablesAndExpectedOutput")
@@ -118,6 +119,9 @@ internal class DaysServiceTest : BaseTest() {
         every { GraphicResolver.getColour(any<Colour.Hex>()) } returns expectedBackground
 
         every { GraphicResolver.createDayLayout(context) } returns dayRv
+        if (testProperties.instancesSymbolSet == SymbolSet.LARGE_DOTS) {
+            every { GraphicResolver.createLargeDots(context, any(), any(), any()) } returns largeDotsRv
+        }
         justRun {
             GraphicResolver.addWeekNumberToDaysRow(
                 context = context,
@@ -137,7 +141,7 @@ internal class DaysServiceTest : BaseTest() {
         justRun {
             ActionableView.CellDay.addListener(
                 context = context,
-                remoteViews = arrayOf(dayRv, instancesSymbolRemoteView),
+                remoteViews = any(),
                 appWidgetId = appWidgetId,
                 variant = variant,
                 startOfDay = any()
@@ -252,6 +256,32 @@ internal class DaysServiceTest : BaseTest() {
 
             val isToday = expectedDayProperties.isToday && (!testProperties.allowPagination || testProperties.page == 0)
             val isOutlined = isToday && testProperties.outlineToday
+            val dotCount = "·∶∴∷".indexOf(expectedDayProperties.instancesSymbol) + 1
+            val usesLargeDots = testProperties.instancesSymbolSet == SymbolSet.LARGE_DOTS && dotCount > 0
+            val symbolRemoteView = if (usesLargeDots) largeDotsRv else instancesSymbolRemoteView
+            val symbolSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize
+            if (usesLargeDots) {
+                val singleColour = when {
+                    isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
+                    !testProperties.useEventColours -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+                    else -> expectedDayProperties.eventSymbolColour
+                }
+                verify {
+                    GraphicResolver.createLargeDots(
+                        context = context,
+                        relativeSize = symbolSize,
+                        symbol = expectedDayProperties.instancesSymbol,
+                        colours = match { colours ->
+                            colours.size == dotCount &&
+                                (singleColour == null || colours.all { it == singleColour }) &&
+                                (
+                                    !testProperties.useEventColours || expectedDayProperties.dotColours.isEmpty() ||
+                                        colours.toSet() == expectedDayProperties.dotColours
+                                )
+                        }
+                    )
+                }
+            }
             verify {
                 GraphicResolver.createDayLayout(context)
                 GraphicResolver.addDayToDaysRow(
@@ -269,7 +299,7 @@ internal class DaysServiceTest : BaseTest() {
                             highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { isToday && testProperties.underlineToday },
                             alignment = expectedDayProperties.alignment
                         ),
-                        instancesSymbolRemoteView to Cell(
+                        symbolRemoteView to Cell(
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
                                 isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
@@ -277,14 +307,14 @@ internal class DaysServiceTest : BaseTest() {
                                     expectedDayProperties.eventSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
-                            relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
+                            relativeSize = symbolSize,
                             bold = true
-                        )
+                        ).takeUnless { usesLargeDots }
                     )
                 )
                 ActionableView.CellDay.addListener(
                     context = context,
-                    remoteViews = arrayOf(dayRv, instancesSymbolRemoteView),
+                    remoteViews = arrayOf(dayRv, symbolRemoteView),
                     appWidgetId = appWidgetId,
                     variant = variant,
                     startOfDay = expectedDayProperties.startOfDay
@@ -292,7 +322,7 @@ internal class DaysServiceTest : BaseTest() {
             }
         }
         verify(exactly = variant.numWeeks) { GraphicResolver.addToWidget(widgetRv, weekRv) }
-        confirmVerified(widgetRv, weekRv, dayRv)
+        confirmVerified(widgetRv, weekRv, dayRv, largeDotsRv)
     }
 
     @ParameterizedTest
@@ -715,6 +745,8 @@ internal class DaysServiceTest : BaseTest() {
         ).let { cases ->
             cases +
                 cases.first().copy(useEventColours = true) +
+                cases.first().copy(instancesSymbolSet = SymbolSet.LARGE_DOTS) +
+                cases.first().copy(instancesSymbolSet = SymbolSet.LARGE_DOTS, useEventColours = true) +
                 cases.first().copy(
                     showDeclinedEvents = true,
                     expectedDayPropertiesResourcePath =
@@ -807,7 +839,8 @@ internal class DaysServiceTest : BaseTest() {
         val isToday: Boolean,
         val highlightDrawable: Int?,
         val alignment: Layout.Alignment?,
-        val eventSymbolColour: Colour.Argb?
+        val eventSymbolColour: Colour.Argb?,
+        val dotColours: Set<Colour.Argb>
     ) {
         constructor(csvEntry: Array<String>) : this(
             dayOfMonth = csvEntry[0],
@@ -818,7 +851,13 @@ internal class DaysServiceTest : BaseTest() {
             isToday = csvEntry[5].toBoolean(),
             highlightDrawable = csvEntry[6].takeIf { it.isNotBlank() }?.toInt(),
             alignment = csvEntry[7].takeIf { it.isNotBlank() }?.let { Layout.Alignment.valueOf(it) },
-            eventSymbolColour = csvEntry.getOrNull(8)?.toIntOrNull()?.let(Colour::Argb)
+            eventSymbolColour = csvEntry.getOrNull(8)?.toIntOrNull()?.let(Colour::Argb),
+            dotColours = csvEntry
+                .getOrNull(9)
+                .orEmpty()
+                .split('|')
+                .mapNotNull { it.toIntOrNull()?.let(Colour::Argb) }
+                .toSet()
         )
     }
 }

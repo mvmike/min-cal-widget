@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">بوكونكى سەمبول رنگی</string>
     <string name="use_event_colours">حادثه رنگلرینى قوللان</string>
     <string name="use_event_colours_summary">بر كونك بتون حادثه‌لرى عینى رنگده اولدیغنده (بوكون مستثنا)</string>
+    <string name="large_dots">بویوك نقطه‌لر</string>
+    <string name="large_dots_event_colours_summary">دورده قدر نقطه هر حادثه‌نك كندى رنگیله كوسترلر. بوكونكى سەمبول كندى رنگینى محافظه ایدر.</string>
     <string name="transparency">شفافلق</string>
     <string name="text_size">یازی بویودی</string>
     <!--configuration - about-->

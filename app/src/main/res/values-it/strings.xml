@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Colore simboli di oggi</string>
     <string name="use_event_colours">Usa i colori degli eventi</string>
     <string name="use_event_colours_summary">Quando tutti gli eventi di un giorno hanno lo stesso colore (tranne oggi)</string>
+    <string name="large_dots">Punti grandi</string>
+    <string name="large_dots_event_colours_summary">Colora fino a quattro punti con il colore dei rispettivi eventi. Il simbolo di oggi mantiene il proprio colore.</string>
     <string name="transparency">Trasparenza</string>
     <string name="text_size">Dimensione testo</string>
     <!--configuration - about-->

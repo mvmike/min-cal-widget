@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Color símbols d\'avui</string>
     <string name="use_event_colours">Utilitza els colors dels esdeveniments</string>
     <string name="use_event_colours_summary">Quan tots els esdeveniments d\'un dia tenen el mateix color (excepte avui)</string>
+    <string name="large_dots">Punts grans</string>
+    <string name="large_dots_event_colours_summary">Pinta fins a quatre punts amb el color de cada esdeveniment. Avui conserva el color de símbol propi.</string>
     <string name="transparency">Transparència</string>
     <string name="text_size">Mida del text</string>
     <!--configuration - about-->

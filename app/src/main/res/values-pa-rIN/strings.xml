@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">ਅੱਜ ਦੇ ਚਿੰਨ੍ਹ ਦਾ ਰੰਗ</string>
     <string name="use_event_colours">ਸਮਾਗਮਾਂ ਦੇ ਰੰਗ ਵਰਤੋ</string>
     <string name="use_event_colours_summary">ਜਦੋਂ ਕਿਸੇ ਦਿਨ ਦੇ ਸਾਰੇ ਸਮਾਗਮਾਂ ਦਾ ਰੰਗ ਇੱਕੋ ਹੋਵੇ (ਅੱਜ ਨੂੰ ਛੱਡ ਕੇ)</string>
+    <string name="large_dots">ਵੱਡੇ ਬਿੰਦੂ</string>
+    <string name="large_dots_event_colours_summary">ਚਾਰ ਤੱਕ ਬਿੰਦੂਆਂ ਨੂੰ ਉਨ੍ਹਾਂ ਦੇ ਸਮਾਗਮਾਂ ਦੇ ਰੰਗਾਂ ਵਿੱਚ ਦਿਖਾਓ। ਅੱਜ ਦੇ ਚਿੰਨ੍ਹ ਦਾ ਆਪਣਾ ਰੰਗ ਰਹਿੰਦਾ ਹੈ।</string>
     <string name="transparency">ਪਾਰਦਰਸ਼ਤਾ</string>
     <string name="text_size">ਟੈਕਸਟ ਦਾ ਆਕਾਰ</string>
     <!--configuration - about-->

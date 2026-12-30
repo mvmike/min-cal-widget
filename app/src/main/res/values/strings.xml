@@ -29,6 +29,8 @@
     <string name="today_symbol_colour">Today\'s symbol colour</string>
     <string name="use_event_colours">Use event colours</string>
     <string name="use_event_colours_summary">When all events on a day share the same colour (except today)</string>
+    <string name="large_dots">Large dots</string>
+    <string name="large_dots_event_colours_summary">Colour up to four event dots individually. Today keeps its own symbol colour.</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

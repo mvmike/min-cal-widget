@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Gaurko sinbolo kolorea</string>
     <string name="use_event_colours">Erabili gertaeren koloreak</string>
     <string name="use_event_colours_summary">Egun bateko gertaera guztiek kolore bera dutenean (gaur izan ezik)</string>
+    <string name="large_dots">Puntu handiak</string>
+    <string name="large_dots_event_colours_summary">Margotu gehienez lau puntu gertaera bakoitzaren kolorearekin. Gaurko sinboloak bere kolorea mantentzen du.</string>
     <string name="transparency">Gardentasuna</string>
     <string name="text_size">Testuaren tamaina</string>
     <!--configuration - about-->

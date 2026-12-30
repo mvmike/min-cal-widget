@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">צבע הסמל של היום</string>
     <string name="use_event_colours">שימוש בצבעי אירועים</string>
     <string name="use_event_colours_summary">כשכל האירועים באותו יום חולקים אותו צבע (למעט היום)</string>
+    <string name="large_dots">נקודות גדולות</string>
+    <string name="large_dots_event_colours_summary">צובע עד ארבע נקודות בצבעי האירועים שלהן. הסמל של היום שומר על הצבע שלו.</string>
     <string name="transparency">שקיפות</string>
     <string name="text_size">גודל טקסט</string>
     <!--configuration - about-->

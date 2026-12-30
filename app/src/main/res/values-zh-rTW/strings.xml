@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">今日符號色彩</string>
     <string name="use_event_colours">使用活動色彩</string>
     <string name="use_event_colours_summary">當一天的所有活動色彩相同時（今天除外）</string>
+    <string name="large_dots">大圓點</string>
+    <string name="large_dots_event_colours_summary">最多為四個圓點分別使用對應活動的色彩。今天的符號保留自己的色彩。</string>
     <string name="transparency">透明度</string>
     <string name="text_size">字體大小</string>
     <!--configuration - about-->

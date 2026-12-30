@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Цвет символов сегодня</string>
     <string name="use_event_colours">Использовать цвета событий</string>
     <string name="use_event_colours_summary">Когда все события за день одного цвета (кроме сегодняшнего дня)</string>
+    <string name="large_dots">Крупные точки</string>
+    <string name="large_dots_event_colours_summary">До четырёх точек отображаются в цветах соответствующих событий. Символ сегодняшнего дня сохраняет свой цвет.</string>
     <string name="transparency">Прозрачность</string>
     <string name="text_size">Размер текста</string>
     <!--configuration - about-->

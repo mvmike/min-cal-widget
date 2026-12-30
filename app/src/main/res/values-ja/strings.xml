@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">今日のシンボルの色</string>
     <string name="use_event_colours">予定の色を使う</string>
     <string name="use_event_colours_summary">その日のすべての予定が同じ色のとき（今日を除く）</string>
+    <string name="large_dots">大きな点</string>
+    <string name="large_dots_event_colours_summary">最大4つの点をそれぞれの予定の色で表示します。今日のシンボルは専用の色のままです。</string>
     <string name="transparency">透明度</string>
     <string name="text_size">テキストサイズ</string>
     <!--configuration - about-->

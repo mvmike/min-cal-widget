@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Koloro de hodiaŭaj simboloj</string>
     <string name="use_event_colours">Uzi eventajn kolorojn</string>
     <string name="use_event_colours_summary">Kiam ĉiuj eventoj de tago havas la saman koloron (krom hodiaŭ)</string>
+    <string name="large_dots">Grandaj punktoj</string>
+    <string name="large_dots_event_colours_summary">Kolorigi ĝis kvar punktojn laŭ la respektivaj eventoj. Hodiaŭ konservas sian propran simbolkoloron.</string>
     <string name="transparency">Travidebleco</string>
     <string name="text_size">Teksta grandeco</string>
     <!--configuration - about-->

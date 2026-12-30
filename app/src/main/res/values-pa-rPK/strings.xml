@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">اج دے اشارے دا رنگ</string>
     <string name="use_event_colours">سماگماں دے رنگ ورتو</string>
     <string name="use_event_colours_summary">جدوں کسے دن دے سارے سماگماں دا رنگ اکو ہووے (اج نوں چھڈ کے)</string>
+    <string name="large_dots">وڈے نقطے</string>
+    <string name="large_dots_event_colours_summary">چار تک نقطیاں نوں اوہناں دے سماگماں دے رنگاں وچ وکھاؤ۔ اج دا اشارہ اپنا رنگ رکھدا اے۔</string>
     <string name="transparency">پاردرشتہ</string>
     <string name="text_size">متن کا سائز</string>
     <!--configuration - about-->

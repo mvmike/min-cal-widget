@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Màu ký hiệu hôm nay</string>
     <string name="use_event_colours">Dùng màu sự kiện</string>
     <string name="use_event_colours_summary">Khi tất cả sự kiện trong ngày có cùng màu (trừ hôm nay)</string>
+    <string name="large_dots">Chấm lớn</string>
+    <string name="large_dots_event_colours_summary">Tô tối đa bốn chấm theo màu của từng sự kiện. Ký hiệu hôm nay vẫn giữ màu riêng.</string>
     <string name="transparency">Độ trong suốt</string>
     <string name="text_size">Cỡ chữ</string>
     <!--configuration - about-->

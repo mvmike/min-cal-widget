@@ -28,6 +28,8 @@
     <string name="today_symbol_colour">Dagens symbolfarge</string>
     <string name="use_event_colours">Bruk hendelsesfarger</string>
     <string name="use_event_colours_summary">Når alle hendelser på en dag har samme farge (unntatt i dag)</string>
+    <string name="large_dots">Store prikker</string>
+    <string name="large_dots_event_colours_summary">Farg opptil fire prikker etter hver sin hendelse. Dagens symbol beholder sin egen farge.</string>
     <string name="transparency">Åpenhet</string>
     <string name="text_size">Tekststørrelse</string>
     <!--configuration - about-->
