@@ -20,6 +20,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigura
 import cat.mvmike.minimalcalendarwidget.domain.configuration.isFirstDayOfWeekLocalePreferenceEnabled
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.ConfigurationIcon
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.MonthAndYearHeader
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GridTextSpace
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver.getSystemFirstDayOfWeek
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -124,6 +125,10 @@ object RedrawWidgetUseCase {
 
         val systemLocalDate = SystemResolver.getSystemLocalDate()
         val textSize = PercentageConfigurationItem.WidgetTextSize.get(context, appWidgetId)
+        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        val gridTextSpace = if (width > 0 && height > 0) GridTextSpace(width, height) else null
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
         val transparency = PercentageConfigurationItem.WidgetTransparency.get(context, appWidgetId)
         val firstDayOfWeek = when {
@@ -154,7 +159,8 @@ object RedrawWidgetUseCase {
             firstDayOfWeek = firstDayOfWeek,
             widgetTheme = widgetTheme,
             transparency = transparency,
-            textSize = textSize
+            textSize = textSize,
+            textSpace = gridTextSpace
         )
         DaysService.draw(
             context = context,
@@ -165,7 +171,8 @@ object RedrawWidgetUseCase {
             firstDayOfWeek = firstDayOfWeek,
             widgetTheme = widgetTheme,
             transparency = transparency,
-            textSize = textSize
+            textSize = textSize,
+            textSpace = gridTextSpace
         )
 
         redrawScope.launch(redrawCoroutineExceptionHandler) {

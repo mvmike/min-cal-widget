@@ -26,6 +26,7 @@ import cat.mvmike.minimalcalendarwidget.domain.getCalendars
 import cat.mvmike.minimalcalendarwidget.domain.getInstances
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.CellDay
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GridTextSpace
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.SystemResolver
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -40,7 +41,7 @@ object DaysService {
     private const val DAYS_IN_WEEK = 7
     private const val WEEK_NUMBER_RELATIVE_SIZE = 0.6f
 
-    fun draw(
+    internal fun draw(
         context: Context,
         widgetRemoteView: RemoteViews,
         appWidgetId: Int,
@@ -49,7 +50,8 @@ object DaysService {
         firstDayOfWeek: DayOfWeek,
         widgetTheme: Theme,
         transparency: Transparency,
-        textSize: TextSize
+        textSize: TextSize,
+        textSpace: GridTextSpace? = null
     ) {
         val systemZoneId = SystemResolver.getSystemZoneId()
         val widgetLocalDate = when (BooleanConfigurationItem.AllowPagination.get(context, appWidgetId)) {
@@ -100,6 +102,40 @@ object DaysService {
             }
         }
         val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
+        val showSymbols = instancesSymbolSet != SymbolSet.NONE && visibleInstanceSet.isNotEmpty()
+        val showWeekNumber = weekFields != null
+        var dateSize = textSize.relativeValue
+        if (textSpace != null) {
+            dateSize = GraphicResolver.fitGridText(
+                context,
+                textSpace,
+                variant,
+                showWeekNumber,
+                (1..31).map(Int::toString),
+                dateSize,
+                bold = true,
+                splitDay = showSymbols
+            )
+        }
+        if (showSymbols && textSpace != null) {
+            val symbolSize = GraphicResolver.fitGridText(
+                context,
+                textSpace,
+                variant,
+                showWeekNumber,
+                instancesSymbolSet.symbolLabels(),
+                dateSize * instancesSymbolSet.relativeSize,
+                bold = true,
+                splitDay = true
+            )
+            dateSize = minOf(dateSize, symbolSize / instancesSymbolSet.relativeSize)
+        }
+        val preferredWeekNumberSize = textSize.relativeValue * WEEK_NUMBER_RELATIVE_SIZE
+        val weekNumberSize = if (showWeekNumber && textSpace != null) {
+            GraphicResolver.fitGridText(context, textSpace, variant, true, (1..53).map(Int::toString), preferredWeekNumberSize, weekNumber = true)
+        } else {
+            preferredWeekNumberSize
+        }
 
         for (week in 0 until variant.numWeeks) {
             val weekRowRemoteView: RemoteViews = GraphicResolver.createDaysRow(context)
@@ -115,7 +151,7 @@ object DaysService {
                     cell = Cell(
                         text = "$weekNumber",
                         colour = weekNumberCell.textColour,
-                        relativeSize = textSize.relativeValue * WEEK_NUMBER_RELATIVE_SIZE
+                        relativeSize = weekNumberSize
                     )
                 )
             }
@@ -145,11 +181,7 @@ object DaysService {
                     )
 
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
-                val instancesSymbolRemoteView = when {
-                    instancesSymbolSet == SymbolSet.NONE -> null
-                    visibleInstanceSet.isEmpty() -> null
-                    else -> GraphicResolver.createDayLayout(context)
-                }
+                val instancesSymbolRemoteView = if (showSymbols) GraphicResolver.createDayLayout(context) else null
                 val isOutlined = isToday && outlineToday
                 GraphicResolver.addDayToDaysRow(
                     context = context,
@@ -161,7 +193,7 @@ object DaysService {
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
                             colour = dayCell.textColour,
-                            relativeSize = textSize.relativeValue,
+                            relativeSize = dateSize,
                             bold = isToday,
                             highlightDrawable = when {
                                 isToday && underlineToday -> widgetTheme.dayHighlightDrawable.get(
@@ -177,7 +209,7 @@ object DaysService {
                         instancesSymbolRemoteView to Cell(
                             text = instancesSymbol.toString(),
                             colour = dayInstancesColour,
-                            relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
+                            relativeSize = instancesSymbolSet.relativeSize * dateSize,
                             bold = true
                         )
                     )

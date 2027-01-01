@@ -26,6 +26,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TransparencyRa
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GridTextSpace
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.justRun
@@ -143,6 +144,61 @@ internal class DaysServiceTest : BaseTest() {
         }
         justRun { GraphicResolver.addToWidget(widgetRv, weekRv) }
 
+        val splitDay = instancesSymbolRemoteView != null
+        val showWeekNumber = testProperties.showWeekNumber
+        val textSpace = GridTextSpace(widthDp = 200, heightDp = 100).takeIf { splitDay || showWeekNumber }
+        val preferredSize = testProperties.textSize.relativeValue
+        val symbolScale = testProperties.instancesSymbolSet.relativeSize
+        val preferredWeekNumberSize = preferredSize * 0.6f
+        var expectedDateSize = preferredSize
+        var expectedWeekNumberSize = preferredWeekNumberSize
+        if (textSpace != null) {
+            val fittedDateSize = preferredSize / 2
+            every {
+                GraphicResolver.fitGridText(
+                    context,
+                    textSpace,
+                    variant,
+                    showWeekNumber,
+                    (1..31).map(Int::toString),
+                    preferredSize,
+                    bold = true,
+                    splitDay = splitDay
+                )
+            } returns fittedDateSize
+            expectedDateSize = fittedDateSize
+            if (splitDay) {
+                val fittedSymbolSize = fittedDateSize * symbolScale / 2
+                every {
+                    GraphicResolver.fitGridText(
+                        context,
+                        textSpace,
+                        variant,
+                        showWeekNumber,
+                        any(),
+                        fittedDateSize * symbolScale,
+                        bold = true,
+                        splitDay = true
+                    )
+                } returns fittedSymbolSize
+                expectedDateSize = fittedSymbolSize / symbolScale
+            }
+            if (showWeekNumber) {
+                expectedWeekNumberSize = preferredWeekNumberSize / 3
+                every {
+                    GraphicResolver.fitGridText(
+                        context,
+                        textSpace,
+                        variant,
+                        true,
+                        (1..53).map(Int::toString),
+                        preferredWeekNumberSize,
+                        weekNumber = true
+                    )
+                } returns expectedWeekNumberSize
+            }
+        }
+
         DaysService.draw(
             context = context,
             widgetRemoteView = widgetRv,
@@ -152,8 +208,16 @@ internal class DaysServiceTest : BaseTest() {
             firstDayOfWeek = testProperties.firstDayOfWeek,
             widgetTheme = testProperties.widgetTheme,
             transparency = testProperties.transparency,
-            textSize = testProperties.textSize
+            textSize = testProperties.textSize,
+            textSpace = textSpace
         )
+
+        if (textSpace != null) {
+            val expectedFitCalls = 1 + listOf(splitDay, showWeekNumber).count { it }
+            verify(exactly = expectedFitCalls) {
+                GraphicResolver.fitGridText(context, textSpace, variant, showWeekNumber, any(), any(), any(), any(), any())
+            }
+        }
 
         val queriesInstances = testProperties.instancesSymbolSet != SymbolSet.NONE && testProperties.isReadCalendarPermitted
         verifyGetSystemZoneId(times = if (queriesInstances) 2 else 1)
@@ -219,7 +283,7 @@ internal class DaysServiceTest : BaseTest() {
                         cell = Cell(
                             text = "$weekNumber",
                             colour = weekNumberCell.textColour,
-                            relativeSize = testProperties.textSize.relativeValue * 0.6f
+                            relativeSize = expectedWeekNumberSize
                         )
                     )
                 }
@@ -262,7 +326,7 @@ internal class DaysServiceTest : BaseTest() {
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
                             colour = cellDay.textColour,
-                            relativeSize = testProperties.textSize.relativeValue,
+                            relativeSize = expectedDateSize,
                             bold = isToday,
                             highlightDrawable = expectedDayProperties.highlightDrawable.takeIf { isToday && testProperties.underlineToday },
                             alignment = expectedDayProperties.alignment
@@ -275,7 +339,7 @@ internal class DaysServiceTest : BaseTest() {
                                     expectedDayProperties.eventSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
-                            relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
+                            relativeSize = expectedDateSize * symbolScale,
                             bold = true
                         )
                     )

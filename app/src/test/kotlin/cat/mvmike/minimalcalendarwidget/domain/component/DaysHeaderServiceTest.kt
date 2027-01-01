@@ -16,6 +16,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Transparency
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TransparencyRange
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GridTextSpace
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.justRun
@@ -66,10 +67,32 @@ internal class DaysHeaderServiceTest : BaseTest() {
         justRun { GraphicResolver.addDayToDaysHeaderRow(context, daysHeaderRowRv, any(), any()) }
         justRun { GraphicResolver.addToWidget(widgetRv, daysHeaderRowRv) }
         justRun { ActionableView.RowHeader.addListener(context, daysHeaderRowRv, appWidgetId, variant) }
+        val textSpace = GridTextSpace(widthDp = 200, heightDp = 100).takeIf { showWeekNumber }
+        val sharedSize = if (textSpace == null) {
+            textSize.relativeValue
+        } else {
+            val fittedSize = textSize.relativeValue / 2
+            every {
+                GraphicResolver.fitGridText(
+                    context,
+                    textSpace,
+                    variant,
+                    showWeekNumber,
+                    match { it.toList() == expectedDayHeaders },
+                    textSize.relativeValue
+                )
+            } returns fittedSize
+            fittedSize
+        }
 
-        DaysHeaderService.draw(context, widgetRv, appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize)
+        DaysHeaderService.draw(context, widgetRv, appWidgetId, variant, firstDayOfWeek, widgetTheme, transparency, textSize, textSpace)
 
         verifyShowWeekNumber()
+        if (textSpace != null) {
+            verify(exactly = 1) {
+                GraphicResolver.fitGridText(context, textSpace, variant, showWeekNumber, match { it.toList() == expectedDayHeaders }, textSize.relativeValue)
+            }
+        }
         verify(exactly = 1) { GraphicResolver.createDaysHeaderRow(context) }
         rotatedWeekDays.forEach {
             verify { context.getString(it.getExpectedResourceIdAndTranslation().first) }
@@ -95,7 +118,7 @@ internal class DaysHeaderServiceTest : BaseTest() {
                     cell = Cell(
                         text = it.second,
                         colour = widgetTheme.getCellHeader(it.first).textColour,
-                        relativeSize = textSize.relativeValue
+                        relativeSize = sharedSize
                     )
                 )
             }

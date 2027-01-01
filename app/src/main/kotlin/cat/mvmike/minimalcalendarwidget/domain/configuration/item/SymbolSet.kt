@@ -42,6 +42,8 @@ enum class SymbolSet(
 
     private fun getMaxValue() = values.size - 1
 
+    internal fun symbolLabels() = values.map(Char::toString)
+
     fun get(numOfInstances: Int): Char = when {
         numOfInstances <= 0 -> INSTANCES_SYMBOLS_EMPTY
         numOfInstances <= getMaxValue() -> values[numOfInstances - 1]

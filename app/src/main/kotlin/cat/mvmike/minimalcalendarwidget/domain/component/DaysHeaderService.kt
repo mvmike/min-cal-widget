@@ -15,12 +15,13 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.withTransparen
 import cat.mvmike.minimalcalendarwidget.domain.getAbbreviatedDisplayValue
 import cat.mvmike.minimalcalendarwidget.domain.intent.ActionableView.RowHeader
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GridTextSpace
 import java.time.DayOfWeek
 import java.util.Collections
 
 object DaysHeaderService {
 
-    fun draw(
+    internal fun draw(
         context: Context,
         widgetRemoteView: RemoteViews,
         appWidgetId: Int,
@@ -28,10 +29,19 @@ object DaysHeaderService {
         firstDayOfWeek: DayOfWeek,
         widgetTheme: Theme,
         transparency: Transparency,
-        textSize: TextSize
+        textSize: TextSize,
+        textSpace: GridTextSpace? = null
     ) {
         val daysHeaderRow: RemoteViews = GraphicResolver.createDaysHeaderRow(context)
         val showWeekNumber = BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)
+        val labels = getRotatedDaysOfWeek(firstDayOfWeek).associateWith {
+            it.getAbbreviatedDisplayValue(context).take(textSize.dayHeaderLabelLength)
+        }
+        val labelSize = if (textSpace == null) {
+            textSize.relativeValue
+        } else {
+            GraphicResolver.fitGridText(context, textSpace, variant, showWeekNumber, labels.values, textSize.relativeValue)
+        }
 
         if (showWeekNumber) {
             val cellHeader = widgetTheme.getCellHeader(DayOfWeek.MONDAY)
@@ -46,7 +56,7 @@ object DaysHeaderService {
             )
         }
 
-        getRotatedDaysOfWeek(firstDayOfWeek).forEach { dayOfWeek ->
+        labels.forEach { (dayOfWeek, label) ->
             val cellHeader = widgetTheme.getCellHeader(dayOfWeek)
             val backgroundWithTransparency = cellHeader.background
                 ?.let { GraphicResolver.getColourAsString(context, it) }
@@ -60,9 +70,9 @@ object DaysHeaderService {
                 daysHeaderRowRemoteView = daysHeaderRow,
                 dayHeaderBackgroundColour = backgroundWithTransparency,
                 cell = Cell(
-                    text = dayOfWeek.getAbbreviatedDisplayValue(context).take(textSize.dayHeaderLabelLength),
+                    text = label,
                     colour = cellHeader.textColour,
-                    relativeSize = textSize.relativeValue
+                    relativeSize = labelSize
                 )
             )
         }
