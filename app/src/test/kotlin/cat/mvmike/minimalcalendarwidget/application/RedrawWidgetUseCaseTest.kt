@@ -5,6 +5,7 @@ package cat.mvmike.minimalcalendarwidget.application
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.os.Bundle
 import android.util.Log
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.BaseTest
@@ -252,6 +253,10 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         justRun { constructedWith<RemoteViews>(EqMatcher(packageName), EqMatcher(layoutId)).removeAllViews(any()) }
 
         justRun { MigrateConfigurationUseCase.execute(context, appWidgetManager) }
+        val options = mockk<Bundle>()
+        every { appWidgetManager.getAppWidgetOptions(appWidgetId) } returns options
+        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) } returns 0
+        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) } returns 0
         justRun { ActionableView.ConfigurationIcon.addListener(context, any(), appWidgetId, variant) }
         justRun { ActionableView.MonthAndYearHeader.addListener(context, any(), appWidgetId, variant) }
 
@@ -294,6 +299,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
             binderProxyTransactionReleased.countDown()
         }
         verify { MigrateConfigurationUseCase.execute(context, appWidgetManager) }
+        verify { appWidgetManager.getAppWidgetOptions(appWidgetId) }
         verifyGetSystemLocalDate()
         verifyWidgetTextSize(appWidgetId)
         verifyWidgetTheme(appWidgetId)
