@@ -16,7 +16,13 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_alignParentStart="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeStepGranularity="1sp"
+            android:ellipsize="end"
             android:gravity="start|center_vertical"
+            android:maxLines="1"
             android:textSize="20sp" />
 
         <ImageView
