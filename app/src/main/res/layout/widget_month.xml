@@ -16,9 +16,9 @@
             android:id="@+id/month_and_year_header"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_weight="3"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMinTextSize="1sp"
             android:autoSizeMaxTextSize="20sp"
             android:autoSizeStepGranularity="1sp"
             android:ellipsize="end"
@@ -28,27 +28,30 @@
 
         <ImageView
             android:id="@+id/configuration_icon"
-            android:layout_width="30dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1.5"
             android:contentDescription="@string/configuration" />
 
         <ImageView
             android:id="@+id/previous_icon"
-            android:layout_width="30dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/previous"
             android:padding="5dp"
-            android:scaleType="fitCenter"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_previous"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/next_icon"
-            android:layout_width="30dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/next"
             android:padding="5dp"
-            android:scaleType="fitCenter"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_next"
             android:visibility="gone" />
 

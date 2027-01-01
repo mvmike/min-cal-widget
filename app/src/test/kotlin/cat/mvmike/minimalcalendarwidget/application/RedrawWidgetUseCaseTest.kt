@@ -253,10 +253,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         justRun { constructedWith<RemoteViews>(EqMatcher(packageName), EqMatcher(layoutId)).removeAllViews(any()) }
 
         justRun { MigrateConfigurationUseCase.execute(context, appWidgetManager) }
-        val options = mockk<Bundle>()
-        every { appWidgetManager.getAppWidgetOptions(appWidgetId) } returns options
-        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) } returns 0
-        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) } returns 0
+        mockEmptyWidgetOptions(appWidgetId)
         justRun { ActionableView.ConfigurationIcon.addListener(context, any(), appWidgetId, variant) }
         justRun { ActionableView.MonthAndYearHeader.addListener(context, any(), appWidgetId, variant) }
 
@@ -358,6 +355,7 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         val textSize = TextSize(40)
         val widgetTheme = Theme.DARK
         val transparency = Transparency(20)
+        mockEmptyWidgetOptions(appWidgetId)
         mockGetSystemLocalDate()
         mockWidgetTextSize(textSize)
         mockWidgetTheme(widgetTheme)
@@ -382,7 +380,15 @@ internal class RedrawWidgetUseCaseTest : BaseTest() {
         verifyFirstDayOfWeek()
         verify { LayoutService.draw(context, any(), widgetTheme, transparency) }
         verify { Log.w("RedrawWidgetUseCase", "Failed to redraw app widget $appWidgetId", exception) }
-        verify { appWidgetManager wasNot Called }
-        confirmVerified(MigrateConfigurationUseCase, LayoutService)
+        verify { appWidgetManager.getAppWidgetOptions(appWidgetId) }
+        verify(exactly = 0) { appWidgetManager.updateAppWidget(any<Int>(), any()) }
+        confirmVerified(MigrateConfigurationUseCase, LayoutService, appWidgetManager)
+    }
+
+    private fun mockEmptyWidgetOptions(appWidgetId: Int) {
+        val options = mockk<Bundle>()
+        every { appWidgetManager.getAppWidgetOptions(appWidgetId) } returns options
+        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) } returns 0
+        every { options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) } returns 0
     }
 }
