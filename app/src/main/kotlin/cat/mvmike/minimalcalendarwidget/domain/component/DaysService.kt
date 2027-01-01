@@ -104,18 +104,23 @@ object DaysService {
         val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
         val showSymbols = instancesSymbolSet != SymbolSet.NONE && visibleInstanceSet.isNotEmpty()
         val showWeekNumber = weekFields != null
-        var dateSize = textSpace?.fit(
-            context,
-            variant,
-            showWeekNumber,
-            (1..31).map(Int::toString),
-            textSize.relativeValue,
-            bold = true,
-            splitDay = showSymbols
-        ) ?: textSize.relativeValue
-        if (showSymbols && textSpace != null) {
-            val symbolSize = textSpace.fit(
+        var dateSize = textSize.relativeValue
+        if (textSpace != null) {
+            dateSize = GraphicResolver.fitGridText(
                 context,
+                textSpace,
+                variant,
+                showWeekNumber,
+                (1..31).map(Int::toString),
+                dateSize,
+                bold = true,
+                splitDay = showSymbols
+            )
+        }
+        if (showSymbols && textSpace != null) {
+            val symbolSize = GraphicResolver.fitGridText(
+                context,
+                textSpace,
                 variant,
                 showWeekNumber,
                 instancesSymbolSet.symbolLabels(),
@@ -127,7 +132,7 @@ object DaysService {
         }
         val preferredWeekNumberSize = textSize.relativeValue * WEEK_NUMBER_RELATIVE_SIZE
         val weekNumberSize = if (showWeekNumber && textSpace != null) {
-            textSpace.fit(context, variant, true, (1..53).map(Int::toString), preferredWeekNumberSize, weekNumber = true)
+            GraphicResolver.fitGridText(context, textSpace, variant, true, (1..53).map(Int::toString), preferredWeekNumberSize, weekNumber = true)
         } else {
             preferredWeekNumberSize
         }

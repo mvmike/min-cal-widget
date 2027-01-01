@@ -3,12 +3,15 @@
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
 import android.text.style.AlignmentSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -16,6 +19,10 @@ import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.Cell
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.Variant
+import kotlin.math.roundToInt
+
+private const val CELL_TEXT_SIZE_SP = 12f
 
 object GraphicResolver {
 
@@ -66,6 +73,36 @@ object GraphicResolver {
     }
 
     // DAYS HEADER
+
+    internal fun fitGridText(
+        context: Context,
+        textSpace: GridTextSpace,
+        variant: Variant,
+        showWeekNumber: Boolean,
+        labels: Iterable<String>,
+        preferredSize: Float,
+        bold: Boolean = false,
+        weekNumber: Boolean = false,
+        splitDay: Boolean = false
+    ): Float {
+        val metrics = context.resources.displayMetrics
+        val baseSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, CELL_TEXT_SIZE_SP, metrics).roundToInt().toFloat()
+        val paint = Paint().apply {
+            typeface = Typeface.create("sans-serif-light", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        }
+        val bounds = Rect()
+
+        val fittedSize = textSpace.fitWithinCell(variant, metrics.density, showWeekNumber, preferredSize, weekNumber, splitDay) { size, width, height ->
+            paint.textSize = (size * baseSize).coerceAtLeast(1f)
+            val font = paint.fontMetricsInt
+            font.bottom - font.top <= height && labels.all { label ->
+                paint.getTextBounds(label, 0, label.length, bounds)
+                paint.measureText(label) <= width &&
+                    maxOf(font.bottom, bounds.bottom) - minOf(font.top, bounds.top) <= height
+            }
+        }
+        return fittedSize.coerceAtLeast(minOf(1f / baseSize, preferredSize))
+    }
 
     fun createDaysHeaderRow(context: Context) = getById(context, R.layout.row)
 

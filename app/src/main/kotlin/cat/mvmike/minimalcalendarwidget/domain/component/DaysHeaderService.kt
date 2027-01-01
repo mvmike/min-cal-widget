@@ -37,9 +37,11 @@ object DaysHeaderService {
         val labels = getRotatedDaysOfWeek(firstDayOfWeek).associateWith {
             it.getAbbreviatedDisplayValue(context).take(textSize.dayHeaderLabelLength)
         }
-        val labelSize = textSpace
-            ?.fit(context, variant, showWeekNumber, labels.values, textSize.relativeValue)
-            ?: textSize.relativeValue
+        val labelSize = if (textSpace == null) {
+            textSize.relativeValue
+        } else {
+            GraphicResolver.fitGridText(context, textSpace, variant, showWeekNumber, labels.values, textSize.relativeValue)
+        }
 
         if (showWeekNumber) {
             val cellHeader = widgetTheme.getCellHeader(DayOfWeek.MONDAY)
